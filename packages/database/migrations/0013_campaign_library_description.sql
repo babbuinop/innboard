@@ -1,0 +1,1 @@
+ALTER TABLE `campaign_library` ADD `description` text;

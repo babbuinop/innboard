@@ -1,0 +1,12 @@
+node_modules
+dist
+out
+.turbo
+.logs
+data
+coverage
+pnpm-lock.yaml
+docs
+CLAUD[E].md
+packages/database/migrations
+packages/database/campaign-migrations

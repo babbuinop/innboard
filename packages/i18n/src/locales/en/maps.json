@@ -1,0 +1,165 @@
+{
+  "title": "Maps",
+  "open": "Maps",
+  "intro": "Dungeons hold maps. Upload a picture for each map, calibrate its grid and choose what the table shows.",
+  "session": {
+    "nothing": "Nothing to edit. Choose a map in the Table pane.",
+    "hint": "Click a room on the map to reveal or hide it.",
+    "tableIs": "On the table: {{name}}",
+    "tableEmpty": "Nothing on the table",
+    "noMaps": "No maps yet. Add them in Planning, under Maps.",
+    "playerView": "Player view",
+    "grid": "Grid",
+    "clear": "Clear the table",
+    "keyboard": "Map: tokens and rooms by keyboard",
+    "cursor": {
+      "square": "Column {{column}}, row {{row}}",
+      "holding": "Holding {{name}}",
+      "roomHidden": "{{name}}, hidden",
+      "roomShown": "{{name}}, revealed",
+      "keys": "Arrows move the cursor · Enter picks up, drops, or reveals and hides a room · Delete takes a token off · Esc lets go"
+    }
+  },
+  "table": {
+    "clear": "Show nothing"
+  },
+  "dungeon": {
+    "new": "New dungeon",
+    "name": "Dungeon name",
+    "defaultName": "Dungeon",
+    "delete": "Delete dungeon",
+    "confirmDelete": "Delete the dungeon “{{name}}”?",
+    "none": "No dungeons yet. Create the first one to add maps."
+  },
+  "map": {
+    "add": "Upload a picture map",
+    "name": "Map name",
+    "caption": "Title for the players (optional)",
+    "captionHint": "Shown to the players; the map name never is.",
+    "image": "Picture (PNG or JPEG)",
+    "upload": "Upload",
+    "show": "Show on table",
+    "onTable": "On the table",
+    "delete": "Delete",
+    "confirmDelete": "Delete the map “{{name}}”?",
+    "tooBig": "That file is over {{limit}} MB.",
+    "chooseFile": "Choose a picture first.",
+    "cancel": "Cancel"
+  },
+  "editor": {
+    "nameLabel": "Name (only you see it)",
+    "captionLabel": "Title for the players",
+    "save": "Save",
+    "fit": "Show the whole map",
+    "hint": "Drag to move. Scroll or pinch to zoom.",
+    "size": "{{width}} × {{height}} pixels",
+    "replace": "Replace the picture",
+    "loading": "Loading the map…",
+    "error": "The map could not be loaded.",
+    "back": "All maps",
+    "tools": "Map tools",
+    "select": "Select",
+    "playersView": "Players’ view",
+    "inspector": "Map settings",
+    "keys": "Arrows move the cursor · Enter picks up, drops, or chooses a room · Delete takes a copy off · Esc lets go"
+  },
+  "grid": {
+    "title": "Grid",
+    "show": "Show the grid",
+    "enabled": "This map has a grid",
+    "cellSize": "Square size (pixels)",
+    "offsetX": "Starts from the left (pixels)",
+    "offsetY": "Starts from the top (pixels)",
+    "squares": "{{columns}} × {{rows}} squares",
+    "apply": "Apply the grid",
+    "reset": "Undo changes",
+    "clipNote": "Areas that no longer fit are cut or removed.",
+    "hint": "Set the square size until the lines match the squares of the picture."
+  },
+  "areas": {
+    "hint": "A hidden area is covered for the players until you reveal it.",
+    "draw": "Draw an area",
+    "drawing": "Drag on the map to choose the squares.",
+    "default": "Area {{n}}",
+    "empty": "No areas yet.",
+    "hidden": "Hidden",
+    "revealed": "Revealed",
+    "name": "Area name (only you see it)",
+    "delete": "Delete area",
+    "squares": "{{width}} × {{height}} squares",
+    "confirmDelete": "Delete the area “{{name}}”?",
+    "chosen": "Chosen area",
+    "chosenRoom": "Chosen room",
+    "hiddenAtStart": "Hidden at start",
+    "choose": "Tap an area on the map or in the list to choose it."
+  },
+  "player": {
+    "title": "Player version",
+    "explain": "The same picture with the secrets painted over, at exactly the same size. Players only ever receive this one.",
+    "missing": "No player version: the players receive the original, including anything you meant to keep hidden.",
+    "present": "The players receive the player version.",
+    "upload": "Upload the player version",
+    "remove": "Remove the player version",
+    "large": "This picture is very large (over 16 megapixels). It may not load on an iPad or iPhone: consider shrinking it.",
+    "confirmRemove": "Remove the player version? The players will receive the original again."
+  },
+  "overlays": {
+    "title": "Overlays",
+    "hint": "Elements the drawing can add or take away, like a barricade. All are off until you switch them on.",
+    "on": "On",
+    "off": "Off",
+    "switchOn": "Switch on",
+    "switchOff": "Switch off"
+  },
+  "options": {
+    "title": "Display options",
+    "hint": "What the players see drawn on the map besides the rooms.",
+    "grid": "Draw the grid",
+    "coords": "Draw the coordinates",
+    "lights": "Draw the lighting"
+  },
+  "confirm": {
+    "yes": "Yes, delete",
+    "no": "Keep it"
+  },
+  "drawn": {
+    "roomsHint": "A hidden room is solid wall for the players until you reveal it.",
+    "noRooms": "The drawing has none.",
+    "title": "Add a drawn map",
+    "intro": "Drawn maps come from the campaign's pack. Choose a drawing no map uses yet.",
+    "drawing": "Drawing",
+    "name": "Name of the drawn map",
+    "caption": "Title shown to the players (optional)",
+    "add": "Add drawn map",
+    "none": "Every drawing of the pack already has a map.",
+    "noPack": "This campaign has no drawings to add: its pack is missing or could not be loaded.",
+    "broken": "Cannot be drawn",
+    "chooseRoom": "Tap a room on the map or in the list to choose it."
+  },
+  "card": {
+    "picture": "Picture",
+    "drawn": "Drawn",
+    "rooms_one": "{{count}} room",
+    "rooms_other": "{{count}} rooms",
+    "tokens_one": "{{count}} token",
+    "tokens_other": "{{count}} tokens",
+    "calibrate": "Calibrate the grid",
+    "noRooms": "No rooms",
+    "noCaption": "No caption"
+  },
+  "tabs": {
+    "map": "Map",
+    "grid": "Grid",
+    "areas": "Areas",
+    "rooms": "Rooms",
+    "players": "Players",
+    "display": "Display",
+    "tokens": "Tokens"
+  },
+  "strip": {
+    "label": "Every map",
+    "picture": "+ Picture",
+    "drawn": "+ Drawn",
+    "dungeon": "+ Dungeon"
+  }
+}

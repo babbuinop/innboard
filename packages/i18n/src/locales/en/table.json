@@ -1,0 +1,98 @@
+{
+  "connection": {
+    "connecting": "Connecting…",
+    "reconnecting": "Reconnecting…",
+    "ended": "Connection ended"
+  },
+  "closing": {
+    "title": "Until next time"
+  },
+  "join": {
+    "scan": "Phones: scan to open this page"
+  },
+  "idle": {
+    "scan": "Scan to join",
+    "waiting": "Waiting for a phone"
+  },
+  "view": {
+    "interactive": {
+      "title": "Table"
+    },
+    "display": {
+      "title": "Display"
+    },
+    "player": {
+      "title": "Player",
+      "empty": "Waiting for the GM to share something."
+    }
+  },
+  "map": {
+    "loading": "Loading the map…",
+    "error": "The map could not be loaded.",
+    "fit": "Show the whole map",
+    "whole": "Whole map",
+    "label": "Map",
+    "unavailable": "Map not available"
+  },
+  "character": {
+    "pick": {
+      "title": "Who are you playing?",
+      "hint": "Pick your character. One that is marked as taken belongs to another phone.",
+      "taken": "Taken",
+      "choose": "Play {{name}}",
+      "failed": "Could not take that character."
+    },
+    "playing": "Playing {{name}}",
+    "change": "Change character",
+    "changeAsk": "Change character…",
+    "cancel": "Cancel",
+    "menu": "{{name}}: character options",
+    "confirm": {
+      "title": "Stop playing {{name}}?",
+      "body": "{{name}} stays on the map and keeps the handouts, and another phone can then take {{name}}.",
+      "keep": "Keep playing {{name}}"
+    }
+  },
+  "handouts": {
+    "title": "Handouts",
+    "none": "Nothing yet.",
+    "new": "New",
+    "banner": {
+      "text_one": "New handout: {{title}}",
+      "text_other": "{{count}} new handouts, the newest: {{title}}",
+      "later": "Later",
+      "read": "Read"
+    },
+    "close": "Close",
+    "back": "Back to the map",
+    "dismiss": "Close",
+    "read": "Read {{title}}",
+    "readNew": "Read {{title}} (new)",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to screen"
+  },
+  "tokens": {
+    "refused": "That token cannot be moved.",
+    "unavailable": "Not connected. Try again in a moment.",
+    "moved": "{{name}} moved",
+    "undo": "Undo"
+  },
+  "phone": {
+    "tabs": {
+      "label": "Sections",
+      "character": "Character",
+      "characterUnread": "Character {{count}} unread",
+      "map": "Map"
+    },
+    "map": {
+      "findMe": "Find me",
+      "notOnMap": "Not on this map",
+      "wholeMap": "Whole map",
+      "empty": {
+        "title": "Nothing on the table yet",
+        "body": "The map appears here when the GM puts one out."
+      }
+    }
+  }
+}

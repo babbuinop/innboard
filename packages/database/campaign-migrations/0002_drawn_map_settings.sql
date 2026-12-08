@@ -1,0 +1,1 @@
+ALTER TABLE `maps` ADD `drawn_settings` text;

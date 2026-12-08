@@ -1,0 +1,19 @@
+{
+  "name": "@innboard/domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Domain entities, enumerations, identifiers and invariants. No framework dependencies.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@innboard/config": "workspace:*",
+    "@innboard/test-utils": "workspace:*"
+  }
+}

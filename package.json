@@ -1,0 +1,43 @@
+{
+  "name": "innboard",
+  "version": "1.0.0-beta.1",
+  "private": true,
+  "license": "MIT",
+  "description": "InnBoard: a local-first desktop application and LAN server for running tabletop RPG sessions.",
+  "packageManager": "pnpm@11.29.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "dev": "pnpm --filter @innboard/desktop dev",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "e2e": "pnpm --filter @innboard/e2e e2e",
+    "e2e:install": "pnpm --filter @innboard/e2e e2e:install",
+    "check": "node scripts/check.mjs",
+    "check:full": "node scripts/check.mjs --full",
+    "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
+    "e2e:ticket": "node scripts/e2e-ticket.mjs",
+    "e2e:release": "node scripts/e2e-release.mjs",
+    "release": "node scripts/release.mjs",
+    "publish:public": "node scripts/publish-public.mjs",
+    "package": "turbo run build --filter=@innboard/desktop && pnpm --filter @innboard/desktop run package"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.15.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "prettier": "3.10.1",
+    "tsup": "9.0.0",
+    "tsx": "4.23.15",
+    "turbo": "2.11.13",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.73.0",
+    "vitest": "5.1.1"
+  }
+}

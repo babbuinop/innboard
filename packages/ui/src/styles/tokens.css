@@ -1,0 +1,52 @@
+/*
+ * Design tokens (DESIGN_SYSTEM §3 and §16). The values repeat the design decision; a test checks
+ * them against DESIGN_SYSTEM.md. Dark is the default. Components never branch on the theme.
+ */
+:root {
+  --background: #111318;
+  --foreground: #f0eee8;
+  --foreground-secondary: #a6acb7;
+  --muted-foreground: #747d8b;
+
+  --card: #191d24;
+  --card-foreground: #f0eee8;
+  --secondary: #222833;
+  --secondary-foreground: #f0eee8;
+  --muted: #222833;
+  --popover: #2c3441;
+  --popover-foreground: #f0eee8;
+
+  --border: #343d4a;
+  --input: #343d4a;
+
+  --primary: #c6a66b;
+  --primary-hover: #d7b981;
+  --primary-foreground: #111318;
+  --accent: #3a3022;
+  --accent-foreground: #f0eee8;
+  --ring: #c6a66b;
+
+  --destructive: #cf6f72;
+  --destructive-foreground: #111318;
+  --success: #65a985;
+  --warning: #d5a75d;
+  --info: #76a9d4;
+
+  --radius: 8px;
+
+  /* A QR code stays dark on light in every theme, with a quiet zone, or scanners fail. */
+  --qr-background: #ffffff;
+  --qr-foreground: #000000;
+}
+
+[data-theme='light'] {
+  --background: #edeae2;
+  --foreground: #282722;
+  --foreground-secondary: #66645c;
+  --card: #f8f6f0;
+  --secondary: #e5e1d7;
+  --popover: #d9d4c8;
+  --border: #c8c1b4;
+  --primary: #80643a;
+  /* The remaining light values are defined when the light theme is scheduled. */
+}

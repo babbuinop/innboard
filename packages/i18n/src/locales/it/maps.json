@@ -1,0 +1,165 @@
+{
+  "title": "Mappe",
+  "open": "Mappe",
+  "intro": "I dungeon contengono le mappe. Carica un'immagine per ogni mappa, calibra la griglia e scegli cosa mostra il tavolo.",
+  "session": {
+    "nothing": "Niente da modificare. Scegli una mappa nel riquadro Tavolo.",
+    "hint": "Clicca una stanza sulla mappa per rivelarla o nasconderla.",
+    "tableIs": "Sul tavolo: {{name}}",
+    "tableEmpty": "Niente sul tavolo",
+    "noMaps": "Nessuna mappa per ora. Aggiungile in Preparazione, in Mappe.",
+    "playerView": "Vista dei giocatori",
+    "grid": "Griglia",
+    "clear": "Svuota il tavolo",
+    "keyboard": "Mappa: pedine e stanze da tastiera",
+    "cursor": {
+      "square": "Colonna {{column}}, riga {{row}}",
+      "holding": "In mano: {{name}}",
+      "roomHidden": "{{name}}, nascosta",
+      "roomShown": "{{name}}, rivelata",
+      "keys": "Le frecce spostano il cursore · Invio prende, lascia, o rivela e nasconde una stanza · Canc toglie una pedina · Esc annulla"
+    }
+  },
+  "table": {
+    "clear": "Non mostrare nulla"
+  },
+  "dungeon": {
+    "new": "Nuovo dungeon",
+    "name": "Nome del dungeon",
+    "defaultName": "Dungeon",
+    "delete": "Elimina dungeon",
+    "confirmDelete": "Eliminare il dungeon “{{name}}”?",
+    "none": "Ancora nessun dungeon. Creane uno per aggiungere mappe."
+  },
+  "map": {
+    "add": "Carica una mappa immagine",
+    "name": "Nome della mappa",
+    "caption": "Titolo per i giocatori (facoltativo)",
+    "captionHint": "Lo vedono i giocatori; il nome della mappa mai.",
+    "image": "Immagine (PNG o JPEG)",
+    "upload": "Carica",
+    "show": "Mostra sul tavolo",
+    "onTable": "Sul tavolo",
+    "delete": "Elimina",
+    "confirmDelete": "Eliminare la mappa “{{name}}”?",
+    "tooBig": "Il file supera {{limit}} MB.",
+    "chooseFile": "Scegli prima un'immagine.",
+    "cancel": "Annulla"
+  },
+  "editor": {
+    "nameLabel": "Nome (lo vedi solo tu)",
+    "captionLabel": "Titolo per i giocatori",
+    "save": "Salva",
+    "fit": "Mostra tutta la mappa",
+    "hint": "Trascina per spostare. Scorri o pizzica per ingrandire.",
+    "size": "{{width}} × {{height}} pixel",
+    "replace": "Sostituisci l'immagine",
+    "loading": "Caricamento della mappa…",
+    "error": "Impossibile caricare la mappa.",
+    "back": "Tutte le mappe",
+    "tools": "Strumenti della mappa",
+    "select": "Seleziona",
+    "playersView": "Vista dei giocatori",
+    "inspector": "Impostazioni della mappa",
+    "keys": "Le frecce muovono il cursore · Invio prende, posa o sceglie una stanza · Canc toglie una copia · Esc lascia"
+  },
+  "grid": {
+    "title": "Griglia",
+    "show": "Mostra la griglia",
+    "enabled": "Questa mappa ha una griglia",
+    "cellSize": "Dimensione del quadrato (pixel)",
+    "offsetX": "Parte da sinistra (pixel)",
+    "offsetY": "Parte dall'alto (pixel)",
+    "squares": "{{columns}} × {{rows}} quadrati",
+    "apply": "Applica la griglia",
+    "reset": "Annulla le modifiche",
+    "clipNote": "Le aree che non ci stanno più vengono tagliate o rimosse.",
+    "hint": "Regola la dimensione finché le linee coincidono con i quadrati dell'immagine."
+  },
+  "areas": {
+    "hint": "Un'area nascosta resta coperta per i giocatori finché non la riveli.",
+    "draw": "Disegna un'area",
+    "drawing": "Trascina sulla mappa per scegliere i quadrati.",
+    "default": "Area {{n}}",
+    "empty": "Ancora nessuna area.",
+    "hidden": "Nascosta",
+    "revealed": "Rivelata",
+    "name": "Nome dell'area (lo vedi solo tu)",
+    "delete": "Elimina area",
+    "squares": "{{width}} × {{height}} quadrati",
+    "confirmDelete": "Eliminare l'area “{{name}}”?",
+    "chosen": "Area scelta",
+    "chosenRoom": "Stanza scelta",
+    "hiddenAtStart": "Nascosta all’inizio",
+    "choose": "Tocca un’area sulla mappa o nell’elenco per sceglierla."
+  },
+  "player": {
+    "title": "Versione per i giocatori",
+    "explain": "La stessa immagine con i segreti coperti, esattamente della stessa dimensione. I giocatori ricevono solo questa.",
+    "missing": "Nessuna versione per i giocatori: ricevono l'originale, compreso ciò che volevi tenere nascosto.",
+    "present": "I giocatori ricevono la versione per i giocatori.",
+    "upload": "Carica la versione per i giocatori",
+    "remove": "Rimuovi la versione per i giocatori",
+    "large": "Questa immagine è molto grande (oltre 16 megapixel). Potrebbe non caricarsi su iPad o iPhone: valuta di ridurla.",
+    "confirmRemove": "Rimuovere la versione per i giocatori? I giocatori riceveranno di nuovo l'originale."
+  },
+  "overlays": {
+    "title": "Sovrapposizioni",
+    "hint": "Elementi che il disegno può aggiungere o togliere, come una barricata. Sono tutti spenti finché non li accendi.",
+    "on": "Acceso",
+    "off": "Spento",
+    "switchOn": "Accendi",
+    "switchOff": "Spegni"
+  },
+  "options": {
+    "title": "Opzioni di visualizzazione",
+    "hint": "Cosa vedono i giocatori disegnato sulla mappa oltre alle stanze.",
+    "grid": "Disegna la griglia",
+    "coords": "Disegna le coordinate",
+    "lights": "Disegna l'illuminazione"
+  },
+  "confirm": {
+    "yes": "Sì, elimina",
+    "no": "Tienilo"
+  },
+  "drawn": {
+    "roomsHint": "Una stanza nascosta è muro pieno per i giocatori finché non la riveli.",
+    "noRooms": "Il disegno non ne ha.",
+    "title": "Aggiungi una mappa disegnata",
+    "intro": "Le mappe disegnate vengono dal pack della campagna. Scegli un disegno che nessuna mappa usa ancora.",
+    "drawing": "Disegno",
+    "name": "Nome della mappa disegnata",
+    "caption": "Titolo mostrato ai giocatori (facoltativo)",
+    "add": "Aggiungi mappa disegnata",
+    "none": "Ogni disegno del pack ha già una mappa.",
+    "noPack": "Questa campagna non ha disegni da aggiungere: il pack manca o non si è potuto caricare.",
+    "broken": "Non si può disegnare",
+    "chooseRoom": "Tocca una stanza sulla mappa o nell’elenco per sceglierla."
+  },
+  "card": {
+    "picture": "Immagine",
+    "drawn": "Disegnata",
+    "rooms_one": "{{count}} stanza",
+    "rooms_other": "{{count}} stanze",
+    "tokens_one": "{{count}} pedina",
+    "tokens_other": "{{count}} pedine",
+    "calibrate": "Calibra la griglia",
+    "noRooms": "Nessuna stanza",
+    "noCaption": "Nessun titolo"
+  },
+  "tabs": {
+    "map": "Mappa",
+    "grid": "Griglia",
+    "areas": "Aree",
+    "rooms": "Stanze",
+    "players": "Giocatori",
+    "display": "Aspetto",
+    "tokens": "Pedine"
+  },
+  "strip": {
+    "label": "Tutte le mappe",
+    "picture": "+ Immagine",
+    "drawn": "+ Disegnata",
+    "dungeon": "+ Dungeon"
+  }
+}

@@ -1,0 +1,1 @@
+ALTER TABLE `campaign` ADD `description` text;

@@ -1,0 +1,123 @@
+{
+  "name": "Demo campaign",
+  "dungeon": "The Sunken Archive",
+  "maps": [
+    {
+      "name": "Entrance hall",
+      "caption": "Dust and broken shelves.",
+      "size": [400, 300],
+      "playerVersion": true,
+      "areas": [
+        {
+          "name": "Hidden vault",
+          "column": 3,
+          "row": 2,
+          "width": 2,
+          "height": 2,
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "name": "Reading room",
+      "caption": "Long tables, half flooded.",
+      "size": [300, 300],
+      "playerVersion": false,
+      "areas": [],
+      "tokens": [
+        {
+          "definition": "Skeleton",
+          "column": 2,
+          "row": 2,
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "drawnMap": {
+    "name": "The drowned gallery",
+    "caption": "Dripping arches.",
+    "drawingRef": "fictional/rooms"
+  },
+  "characters": ["Ada", "Bram"],
+  "tokenDefinitions": [
+    {
+      "name": "Skeleton",
+      "glyph": "S",
+      "color": "#cccccc"
+    }
+  ],
+  "handouts": {
+    "document": {
+      "title": "A water-stained letter",
+      "description": "Found in the entrance hall.",
+      "document": {
+        "heading": "To whoever keeps the archive",
+        "subtitle": "Undated",
+        "sections": [
+          {
+            "label": "Request",
+            "text": "Do not open the lower vault."
+          }
+        ],
+        "quote": "The water remembers."
+      }
+    },
+    "picture": {
+      "title": "A torn plan",
+      "size": [320, 240]
+    }
+  },
+  "notes": [
+    {
+      "name": "Warden Isolde",
+      "kind": "npc",
+      "content": "---\nkind: npc\naliases: [Isolde]\ntags: [archive]\nsummary: Keeper of the Sunken Archive.\n---\n# Warden Isolde\n\nShe lives in the [[Entrance hall]] and guards the [[Bronze key]].\n\n## Secrets\n\nShe flooded the archive herself.\n"
+    },
+    {
+      "name": "The drowned clerk",
+      "kind": "npc",
+      "content": "---\nkind: npc\ntags: [archive, undead]\nsummary: Still copying letters.\n---\n# The drowned clerk\n\nHe writes in the [[Reading room]] and knows [[A water-stained letter]] by heart.\n"
+    },
+    {
+      "name": "Bronze key",
+      "kind": "item",
+      "content": "---\nkind: item\ntags: [quest]\nsummary: Opens the lower vault.\n---\n# Bronze key\n\nKept by [[Warden Isolde]]. Opens the [[Archive lower vault]].\n"
+    },
+    {
+      "name": "Archive lower vault",
+      "kind": "location",
+      "content": "---\nkind: location\ntags: [archive]\nsummary: Sealed rooms under the archive.\n---\n# Archive lower vault\n\nBehind the hidden vault of the entrance hall.\n"
+    },
+    {
+      "name": "Archive skeleton",
+      "kind": "enemy",
+      "content": "---\nkind: enemy\nstats:\n  - name: HP\n    value: 13\n  - name: AC\n    value: 13\n---\n# Archive skeleton\n\nRises in the [[Reading room]].\n"
+    },
+    {
+      "name": "Water wraith",
+      "kind": "enemy",
+      "content": "---\nkind: enemy\nstats:\n  - name: HP\n    value: 30\n---\n# Water wraith\n\nGuards the [[Archive lower vault]].\n"
+    },
+    {
+      "name": "Session 1 - The flooded archive",
+      "kind": "session-script",
+      "content": "---\nkind: session-script\nsummary: The party reaches the archive.\n---\n# Session 1 - The flooded archive\n\n## Scene 1: The entrance\n\nThe party meets [[Warden Isolde]] in the [[Entrance hall]].\n\n## Scene 2: The reading room\n\nThe [[Archive skeleton]] rises. Show [[A water-stained letter]].\n\n## Scene 3: The gallery\n\nExplore [[The drowned gallery]] and find [[A torn plan]].\n"
+    },
+    {
+      "name": "The archive floods",
+      "kind": "key-moment",
+      "content": "---\nkind: key-moment\nwhen: Forty years ago\norder: 1\nlocked: false\n---\n# The archive floods\n\nCaused by [[Warden Isolde]].\n"
+    },
+    {
+      "name": "The lower vault opens",
+      "kind": "key-moment",
+      "content": "---\nkind: key-moment\nwhen: Soon\norder: 2\n---\n# The lower vault opens\n\nWith the [[Bronze key]].\n"
+    },
+    {
+      "name": "House rules",
+      "kind": "free",
+      "content": "# House rules\n\nNo file frontmatter here: this is a free note.\n"
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>InnBoard: run your tabletop session from your own computer</title>
+    <meta
+      name="description"
+      content="A free desktop app for game masters: maps, tokens, handouts and notes, shared with a tablet, a TV and the players' phones over your own Wi-Fi."
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #111318;
+        --text: #f0eee8;
+        --muted: #a6acb7;
+        --line: #343d4a;
+        --gold: #c6a66b;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          1.0625rem/1.6 system-ui,
+          sans-serif;
+      }
+      main,
+      footer {
+        max-width: 52rem;
+        margin: 0 auto;
+        padding: 1.5rem 1.25rem;
+      }
+      h1 {
+        font-size: 2.5rem;
+        line-height: 1.2;
+        margin: 1rem 0;
+      }
+      h2 {
+        margin-top: 2.5rem;
+      }
+      a {
+        color: var(--gold);
+      }
+      code {
+        overflow-wrap: anywhere;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+        border: 1px solid var(--line);
+        border-radius: 0.5rem;
+      }
+      figure {
+        margin: 2rem 0;
+      }
+      figure.phone {
+        max-width: 18rem;
+        margin-inline: auto;
+      }
+      figcaption {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      #download {
+        display: inline-block;
+        background: var(--gold);
+        color: var(--bg);
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        text-decoration: none;
+      }
+      li a,
+      footer a {
+        display: inline-block;
+        padding: 0.6rem 0;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>InnBoard</h1>
+      <p>
+        A free desktop app for game masters running a tabletop RPG session in person. You prepare in
+        private on your computer, then open the table: maps and tokens on a shared tablet and a TV,
+        handouts on the players' phones. Everything runs on your own Wi-Fi, with no account and no
+        internet needed to play. The players install nothing.
+      </p>
+
+      <p><a id="download" href="#downloads">Download InnBoard</a></p>
+      <p id="note"></p>
+
+      <h2 id="downloads">All downloads</h2>
+      <ul>
+        <li>
+          <a
+            href="https://github.com/babbuinop/innboard/releases/latest/download/InnBoard-arm64.dmg"
+            >macOS, Apple silicon (.dmg)</a
+          >
+        </li>
+        <li>
+          <a href="https://github.com/babbuinop/innboard/releases/latest/download/InnBoard-x64.dmg"
+            >macOS, Intel (.dmg)</a
+          >
+        </li>
+        <li>
+          <a href="https://github.com/babbuinop/innboard/releases/latest/download/InnBoard-x64.exe"
+            >Windows (.exe)</a
+          >
+        </li>
+        <li>
+          <a
+            href="https://github.com/babbuinop/innboard/releases/latest/download/InnBoard-x86_64.AppImage"
+            >Linux (.AppImage)</a
+          >
+        </li>
+      </ul>
+      <p>
+        You need macOS 13 or later, Windows 10 22H2 or 11, or a 64-bit Linux with glibc 2.35 or
+        later. InnBoard is in beta.
+      </p>
+
+      <figure>
+        <img
+          src="screenshots/console.png"
+          width="2560"
+          height="1600"
+          alt="The game master's planning screen: a list of notes, a graph linking a session script to its maps and handouts, and a timeline."
+        />
+        <figcaption>Planning: notes, maps and handouts, linked to each session.</figcaption>
+      </figure>
+      <figure class="phone">
+        <img
+          src="screenshots/phone.png"
+          width="786"
+          height="1318"
+          alt="A letter found in the game, open full screen on a player's phone."
+        />
+        <figcaption>A handout on a player's phone.</figcaption>
+      </figure>
+
+      <h2>The first time you open it</h2>
+      <p>The installers are not signed, so your system asks once before running them.</p>
+      <h3>macOS</h3>
+      <p>
+        Drag InnBoard into Applications, right-click it and choose <b>Open</b>. On macOS 15 or
+        later, try to open it (it is blocked), then go to <b>System Settings → Privacy &amp; Security</b> and press
+        <b>Open Anyway</b>. Allow incoming connections when asked.
+      </p>
+      <h3>Windows</h3>
+      <p>
+        When SmartScreen appears, press <b>More info</b>, then <b>Run anyway</b>. When the firewall
+        asks, allow InnBoard on <b>private</b> networks.
+      </p>
+      <h3>Linux</h3>
+      <p>
+        Make the file executable (<code>chmod +x InnBoard-*.AppImage</code>) and run it. If it does
+        not start, install FUSE 2 (<code>libfuse2</code>, or <code>libfuse2t64</code> on Ubuntu
+        24.04).
+      </p>
+    </main>
+    <footer><a href="https://github.com/babbuinop/innboard">Contribute / Source code</a></footer>
+    <script>
+      // Which installer suits this visitor, or null (a phone, a tablet, anything else).
+      function pick(agent, touchPoints) {
+        if (/iPhone|iPad|Android/.test(agent) || (/Macintosh/.test(agent) && touchPoints > 1))
+          return null;
+        // A browser cannot tell the two kinds of Mac apart: offer the newer one and say so.
+        if (/Macintosh/.test(agent))
+          return {
+            file: 'InnBoard-arm64.dmg',
+            label: 'Download for macOS',
+            note: 'For Apple silicon. On an Intel Mac, take the other macOS file below.',
+          };
+        if (/Windows/.test(agent))
+          return { file: 'InnBoard-x64.exe', label: 'Download for Windows', note: '' };
+        if (/Linux x86_64/.test(agent))
+          return { file: 'InnBoard-x86_64.AppImage', label: 'Download for Linux', note: '' };
+        return null;
+      }
+      const found = pick(navigator.userAgent, navigator.maxTouchPoints);
+      if (found) {
+        const button = document.getElementById('download');
+        button.href =
+          'https://github.com/babbuinop/innboard/releases/latest/download/' + found.file;
+        button.textContent = found.label;
+        document.getElementById('note').textContent = found.note;
+      } else {
+        document.getElementById('note').textContent =
+          'Pick a file below on the computer you run the game from.';
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "open": "Sessions",
+  "title": "Sessions",
+  "name": "Session {{number}} · {{date}}",
+  "live": "Running",
+  "length": { "minutes": "{{minutes}} min", "hours": "{{hours}} h {{minutes}} min" },
+  "list": {
+    "label": "Sessions, newest first",
+    "empty": "No sessions yet. Start one from the Session button."
+  },
+  "detail": {
+    "none": "Pick a session to read its notes.",
+    "titleLabel": "Title",
+    "titleHelp": "Empty: the session is called \"{{name}}\".",
+    "titleSave": "Set title",
+    "notesLabel": "Session notes",
+    "notesHelp": "What happened: a deal a character struck, a name learned. Saved as you type.",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "failed": "Not saved. Try typing again.",
+    "delete": "Delete session",
+    "deleteQuestion": "Delete “{{name}}” and its notes?",
+    "deleteRunning": "The running session cannot be deleted.",
+    "playedTitle": "Scenes played",
+    "playedNone": "No scene was marked played in this session."
+  }
+}

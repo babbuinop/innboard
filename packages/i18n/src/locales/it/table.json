@@ -1,0 +1,98 @@
+{
+  "connection": {
+    "connecting": "Connessione in corso…",
+    "reconnecting": "Riconnessione in corso…",
+    "ended": "Connessione terminata"
+  },
+  "closing": {
+    "title": "Alla prossima"
+  },
+  "join": {
+    "scan": "Telefoni: inquadra per aprire questa pagina"
+  },
+  "idle": {
+    "scan": "Inquadra per entrare",
+    "waiting": "In attesa di un telefono"
+  },
+  "view": {
+    "interactive": {
+      "title": "Tavolo"
+    },
+    "display": {
+      "title": "Schermo"
+    },
+    "player": {
+      "title": "Giocatore",
+      "empty": "In attesa che il GM condivida qualcosa."
+    }
+  },
+  "map": {
+    "loading": "Caricamento della mappa…",
+    "error": "Impossibile caricare la mappa.",
+    "fit": "Mostra tutta la mappa",
+    "whole": "Tutta la mappa",
+    "label": "Mappa",
+    "unavailable": "Mappa non disponibile"
+  },
+  "character": {
+    "pick": {
+      "title": "Chi interpreti?",
+      "hint": "Scegli il tuo personaggio. Uno segnato come preso appartiene a un altro telefono.",
+      "taken": "Preso",
+      "choose": "Gioca {{name}}",
+      "failed": "Non è stato possibile prendere quel personaggio."
+    },
+    "playing": "Stai interpretando {{name}}",
+    "change": "Cambia personaggio",
+    "changeAsk": "Cambia personaggio…",
+    "cancel": "Annulla",
+    "menu": "{{name}}: opzioni del personaggio",
+    "confirm": {
+      "title": "Smettere di interpretare {{name}}?",
+      "body": "{{name}} resta sulla mappa e conserva gli handout, e un altro telefono potrà prendere {{name}}.",
+      "keep": "Continua con {{name}}"
+    }
+  },
+  "handouts": {
+    "title": "Handout",
+    "none": "Ancora niente.",
+    "new": "Nuovo",
+    "banner": {
+      "text_one": "Nuovo handout: {{title}}",
+      "text_other": "{{count}} nuovi handout, l’ultimo: {{title}}",
+      "later": "Più tardi",
+      "read": "Leggi"
+    },
+    "close": "Chiudi",
+    "back": "Torna alla mappa",
+    "dismiss": "Chiudi",
+    "read": "Leggi {{title}}",
+    "readNew": "Leggi {{title}} (nuovo)",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci",
+    "fit": "Adatta allo schermo"
+  },
+  "tokens": {
+    "refused": "Quella pedina non può essere spostata.",
+    "unavailable": "Non sei connesso. Riprova tra un attimo.",
+    "moved": "{{name}}: pedina spostata",
+    "undo": "Annulla"
+  },
+  "phone": {
+    "tabs": {
+      "label": "Sezioni",
+      "character": "Personaggio",
+      "characterUnread": "Personaggio, {{count}} da leggere",
+      "map": "Mappa"
+    },
+    "map": {
+      "findMe": "Trovami",
+      "notOnMap": "Non sei su questa mappa",
+      "wholeMap": "Tutta la mappa",
+      "empty": {
+        "title": "Ancora niente sul tavolo",
+        "body": "La mappa compare qui quando il GM la mette sul tavolo."
+      }
+    }
+  }
+}

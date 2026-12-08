@@ -1,0 +1,5 @@
+{
+  "extends": "@innboard/config/tsconfig.base.json",
+  "include": ["src", "test", "vitest.config.ts", "drizzle.config.ts"],
+  "compilerOptions": { "types": ["node"] }
+}

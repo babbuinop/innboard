@@ -1,0 +1,35 @@
+# Unsigned installers (ADR-039). `pnpm package` builds this system's; CI builds all three.
+appId: app.innboard.desktop
+productName: InnBoard
+artifactName: InnBoard-${arch}.${ext}
+directories:
+  output: out
+files:
+  - dist/**
+  - '!**/*.map'
+# better-sqlite3 ships a Node-API binary for every target, so nothing is compiled while packaging.
+npmRebuild: false
+mac:
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  minimumSystemVersion: '13.0'
+  # Ad-hoc, not a developer identity: with no signature at all Apple silicon calls a downloaded app "damaged".
+  identity: '-'
+  hardenedRuntime: false
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+linux:
+  # A plain name, so CI can start the unpacked app.
+  executableName: innboard
+  target:
+    - target: AppImage
+      arch: [x64]
+# Names the updater files (latest*.yml) and where an installed copy looks for them (ADR-040). One channel until 1.0.
+detectUpdateChannel: false
+publish:
+  provider: github
+  owner: babbuinop
+  repo: innboard

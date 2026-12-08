@@ -1,0 +1,14 @@
+{
+  "name": "@innboard/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared TypeScript configuration and the test CPU caps.",
+  "files": [
+    "tsconfig.base.json",
+    "tsconfig.node.json",
+    "tsconfig.react.json",
+    "test-cpu.mjs",
+    "test-cpu.d.mts"
+  ]
+}

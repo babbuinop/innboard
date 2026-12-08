@@ -1,0 +1,28 @@
+# The landing page (ADR-040): `site/` as it is on `beta`. Pages' source must be set to "GitHub Actions".
+name: pages
+on:
+  push:
+    branches: [beta]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/beta'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - id: deployment
+        uses: actions/deploy-pages@v5

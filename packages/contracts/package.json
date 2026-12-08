@@ -1,0 +1,22 @@
+{
+  "name": "@innboard/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HTTP and realtime contracts (Zod schemas) shared by server and clients.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@innboard/domain": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@innboard/config": "workspace:*"
+  }
+}

@@ -1,0 +1,4 @@
+@import '@innboard/ui/styles.css';
+
+/* Scan the shared components as well as this app for utilities. */
+@source '../../../../packages/ui/src';

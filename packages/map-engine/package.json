@@ -1,0 +1,21 @@
+{
+  "name": "@innboard/map-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Map coordinate systems and, later, PixiJS rendering and tools.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@innboard/config": "workspace:*"
+  },
+  "dependencies": {
+    "pixi.js": "8.23.0"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@innboard/test-utils",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared test helpers, including the secret-search assertion.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@innboard/config": "workspace:*",
+    "@types/node": "26.6.6"
+  }
+}

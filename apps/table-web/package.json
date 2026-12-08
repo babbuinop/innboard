@@ -1,0 +1,41 @@
+{
+  "name": "@innboard/table-web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser shell for the interactive, display, player and join views.",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@innboard/client": "workspace:*",
+    "@innboard/contracts": "workspace:*",
+    "@innboard/domain": "workspace:*",
+    "@innboard/i18n": "workspace:*",
+    "@innboard/map-engine": "workspace:*",
+    "@innboard/ui": "workspace:*",
+    "i18next": "27.2.4",
+    "lucide-react": "1.77.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-i18next": "18.0.3",
+    "socket.io-client": "4.8.4"
+  },
+  "devDependencies": {
+    "@innboard/config": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "jsdom": "31.0.1",
+    "tailwindcss": "4.3.5",
+    "vite": "8.3.8"
+  }
+}

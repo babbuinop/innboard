@@ -1,0 +1,62 @@
+{
+  "title": "Dispositivi",
+  "class": { "INTERACTIVE": "Tablet", "DISPLAY": "TV", "PLAYER": "Telefono" },
+  "waiting": {
+    "title": "In attesa di te",
+    "empty": "Nessun dispositivo in attesa. Un nuovo dispositivo apre la pagina di collegamento, mostra un ID e compare qui.",
+    "hint": "L'ID sullo schermo del dispositivo è ciò che lo identifica. Il nome accanto è solo un'ipotesi."
+  },
+  "connected": {
+    "title": "Configurati",
+    "empty": "Nessun dispositivo è ancora configurato.",
+    "online": "Online",
+    "offline": "Offline",
+    "roundTrip": "{{ms}} ms",
+    "slow": "Collegamento lento: {{ms}} ms"
+  },
+  "assignAs": "Configura come {{class}}",
+  "label": {
+    "field": "Etichetta",
+    "save": "Salva etichetta",
+    "clear": "Cancella etichetta",
+    "placeholder": "es. TV del salotto"
+  },
+  "disconnect": "Scollega",
+  "session": {
+    "title": "Tavolo",
+    "start": "Avvia la sessione",
+    "end": "Termina la sessione",
+    "open": "Il tavolo è aperto su {{url}}",
+    "working": "Un momento…"
+  },
+  "qr": {
+    "title": "Codici QR",
+    "needSession": "Avvia la sessione per mostrare i codici QR.",
+    "join": "Pagina di collegamento",
+    "joinHelp": "Qualsiasi dispositivo può inquadrarlo per aprire la pagina di collegamento. Non contiene segreti.",
+    "tablet": "Tablet",
+    "tabletHelp": "Inquadralo con la fotocamera del tablet: vale 5 minuti, una sola volta.",
+    "tabletNew": "Nuovo QR per il tablet",
+    "tabletExpires": "Scade tra {{time}}",
+    "tabletExpired": "Scaduto",
+    "gm": "Un altro schermo GM",
+    "gmHelp": "Apre questa console su un altro schermo con la chiave. Mostralo solo a un dispositivo di cui ti fidi.",
+    "show": "Mostra",
+    "hide": "Nascondi",
+    "alt": "Codice QR: {{name}}"
+  },
+  "tv": {
+    "open": "Apri finestra TV",
+    "help": "Apre lo schermo della TV in una finestra su questo computer, già configurato. Trascinala sulla TV, oppure duplica lo schermo.",
+    "label": "TV su questo computer"
+  },
+  "curtain": {
+    "button": "Copri lo schermo",
+    "help": "Nasconde subito la console (anche: premi Esc due volte). Clicca il sipario per toglierlo.",
+    "label": "La console è coperta. Clicca per scoprirla."
+  },
+  "panel": {
+    "close": "Chiudi"
+  },
+  "error": { "action": "Non ha funzionato: {{message}}" }
+}

@@ -1,0 +1,57 @@
+{
+  "app": { "name": "InnBoard", "tagline": "Run the table, not the paperwork." },
+  "status": {
+    "backend": "Backend",
+    "database": "Database",
+    "mode": "Mode",
+    "running": "Running",
+    "connected": "Connected",
+    "unavailable": "Unavailable",
+    "degraded": "Degraded",
+    "backendUnavailable": "The backend is unavailable.",
+    "gmSignedOut": "This GM screen was signed out. Sign in again with the GM key, from the GM's computer.",
+    "checking": "Checking…",
+    "planning": "Planning (this computer only)",
+    "session": "Session (LAN open)"
+  },
+  "updates": {
+    "check": "Check for updates",
+    "ready": "An update is ready. It installs when you quit.",
+    "available": "A newer release is available.",
+    "restart": "Restart now",
+    "download": "Download"
+  },
+  "actions": { "retry": "Retry" },
+  "language": { "label": "Language", "en": "English", "it": "Italiano" },
+  "nav": {
+    "rail": "Console",
+    "menu": "Menu",
+    "closeMenu": "Close the menu",
+    "planning": "Planning",
+    "session": "Session",
+    "sessionStart": "Session (start it)",
+    "sessionLive": "Session (live)",
+    "backToSession": "Back to the session",
+    "library": "Library",
+    "campaign": "Campaign",
+    "settings": "Settings"
+  },
+  "session": {
+    "panes": {
+      "dock": "Panes",
+      "table": "Table",
+      "tokens": "Tokens and PCs",
+      "handouts": "Handouts",
+      "devices": "Devices",
+      "close": "Close {{pane}}",
+      "script": "Script",
+      "note": "Note",
+      "sessionNotes": "Session notes"
+    }
+  },
+  "join": {
+    "title": "Waiting for the GM",
+    "help": "The GM will tell this device what it is. In the console, look for this ID:",
+    "idLabel": "Device ID"
+  }
+}

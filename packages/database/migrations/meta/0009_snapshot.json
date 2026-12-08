@@ -1,0 +1,155 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "2450d744-72be-4613-91b4-dac5f00daabf",
+  "prevId": "ecd0e70d-5570-4e39-8c1a-cc7ce0b4101e",
+  "tables": {
+    "devices": {
+      "name": "devices",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "short_id": {
+          "name": "short_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "device_class": {
+          "name": "device_class",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "cookie_hash": {
+          "name": "cookie_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "character_id": {
+          "name": "character_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "last_seen_at": {
+          "name": "last_seen_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "devices_short_id_unique": {
+          "name": "devices_short_id_unique",
+          "columns": [
+            "short_id"
+          ],
+          "isUnique": true
+        },
+        "devices_cookie_hash_unique": {
+          "name": "devices_cookie_hash_unique",
+          "columns": [
+            "cookie_hash"
+          ],
+          "isUnique": true
+        },
+        "devices_character_id_unique": {
+          "name": "devices_character_id_unique",
+          "columns": [
+            "character_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "devices_status_check": {
+          "name": "devices_status_check",
+          "value": "\"devices\".\"status\" in ('WAITING', 'ASSIGNED', 'REVOKED')"
+        },
+        "devices_class_check": {
+          "name": "devices_class_check",
+          "value": "\"devices\".\"device_class\" is null or \"devices\".\"device_class\" in ('INTERACTIVE', 'PLAYER', 'DISPLAY')"
+        },
+        "devices_class_matches_status_check": {
+          "name": "devices_class_matches_status_check",
+          "value": "(\"devices\".\"status\" = 'WAITING' and \"devices\".\"device_class\" is null)\n        or (\"devices\".\"status\" = 'ASSIGNED' and \"devices\".\"device_class\" is not null)\n        or \"devices\".\"status\" = 'REVOKED'"
+        },
+        "devices_label_check": {
+          "name": "devices_label_check",
+          "value": "\"devices\".\"label\" is null or length(\"devices\".\"label\") between 1 and 40"
+        },
+        "devices_character_is_player_check": {
+          "name": "devices_character_is_player_check",
+          "value": "\"devices\".\"character_id\" is null\n        or (\"devices\".\"status\" = 'ASSIGNED' and \"devices\".\"device_class\" = 'PLAYER')"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

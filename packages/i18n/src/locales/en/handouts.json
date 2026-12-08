@@ -1,0 +1,119 @@
+{
+  "open": "Handouts",
+  "title": "Handouts",
+  "library": {
+    "title": "Library",
+    "hint": "Drafts stay with you. A published handout reaches the characters it is granted to.",
+    "empty": "No handouts yet.",
+    "new": "New document",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteQuestion": "Delete “{{title}}” for good?",
+    "editing": "Editing",
+    "showArchived": "Show archived ({{count}})",
+    "newPicture": "New picture",
+    "pictureSize": "{{width}} × {{height}} px"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "PUBLISHED": "Published",
+    "ARCHIVED": "Archived"
+  },
+  "editor": {
+    "newTitle": "New document handout",
+    "editTitle": "Edit “{{title}}”",
+    "public": "The table sees",
+    "private": "Only you see",
+    "title": "Title",
+    "titleHelp": "What the table finds it by.",
+    "description": "Description",
+    "descriptionHelp": "Optional: a caption or a transcription under the handout.",
+    "gmNotes": "GM notes",
+    "gmNotesHelp": "Where the text comes from, what it hides. Never leaves this console.",
+    "document": "Document",
+    "heading": "Heading",
+    "subtitle": "Subtitle",
+    "quote": "Quote",
+    "sections": "Sections",
+    "sectionsHelp": "Up to {{max}}, each a short label and a text.",
+    "sectionLabel": "Label of section {{n}}",
+    "sectionText": "Text of section {{n}}",
+    "addSection": "Add a section",
+    "removeSection": "Remove section {{n}}",
+    "create": "Create",
+    "save": "Save",
+    "close": "Close",
+    "picture": "Picture",
+    "previewAlt": "Preview of “{{title}}”",
+    "replace": "Replace the picture",
+    "replaceHelp": "The handout, its title and its notes stay; only the picture changes."
+  },
+  "actions": {
+    "publish": "Publish",
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "unpublish": "Unpublish"
+  },
+  "grants": {
+    "title": "Granted to",
+    "hint": "A grant takes effect only while the handout is published.",
+    "noCharacters": "No characters yet. Create them in Characters and tokens."
+  },
+  "show": {
+    "title": "Show on…"
+  },
+  "screens": {
+    "title": "Screens",
+    "hint": "What each screen shows. A handout replaces the map on a screen until you send it back.",
+    "tablet": "Tablet",
+    "tv": "TV {{name}}",
+    "map": "The map",
+    "back": "Back to the map"
+  },
+  "upload": {
+    "title": "New picture handout",
+    "file": "Picture (PNG or JPEG)",
+    "fileHelp": "PNG or JPEG, up to {{limit}} MB.",
+    "titleHelp": "Leave it empty to use the file's name.",
+    "chooseFile": "Choose a picture first.",
+    "tooBig": "That file is over {{limit}} MB. Choose a smaller one.",
+    "submit": "Upload"
+  },
+  "board": {
+    "drafts": "Drafts",
+    "draftsHint": "Only you see them.",
+    "published": "Published",
+    "publishedHint": "Reach the characters they are granted to.",
+    "archived": "Archived",
+    "archivedHint": "Off every phone, kept for later.",
+    "open": "Open “{{title}}”",
+    "grantedTo": "Granted to {{names}}",
+    "back": "All handouts"
+  },
+  "inPlace": {
+    "size": "Edit at the size of",
+    "phone": "A phone",
+    "tv": "The TV",
+    "titles": "Handout titles",
+    "addDocument": "+ Document",
+    "addPicture": "+ Picture",
+    "addSection": "+ Section",
+    "titlePlaceholder": "Title (what the table finds it by)",
+    "subtitlePlaceholder": "Subtitle (optional)",
+    "sectionLabelPlaceholder": "Section label",
+    "sectionTextPlaceholder": "Text",
+    "quotePlaceholder": "A quote (optional)",
+    "descriptionPlaceholder": "Caption or transcription under it (optional)",
+    "status": "Status",
+    "whoGetsIt": "Who gets it",
+    "notPublished": "They receive it once it is published.",
+    "yourNotes": "Your notes",
+    "onlyYou": "only you",
+    "replaceTap": "Tap the picture to replace it.",
+    "saved": "Saved",
+    "unsaved": "Unsaved changes",
+    "leave": "Leave without saving your changes?",
+    "discard": "Discard changes",
+    "keep": "Keep editing"
+  }
+}

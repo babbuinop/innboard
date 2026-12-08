@@ -1,0 +1,97 @@
+# Cross-system checks and unsigned installers (ADR-039). Only for `beta`, or by hand: never on `dev` pushes.
+name: installers
+on:
+  push:
+    branches: [beta]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: log-${{ matrix.os }}
+          path: .logs/check.log
+          include-hidden-files: true
+
+  installers:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            app: out/mac-arm64/InnBoard.app/Contents/MacOS/InnBoard
+          - os: windows-latest
+            app: out/win-unpacked/InnBoard.exe
+          - os: ubuntu-22.04
+            app: out/linux-unpacked/innboard
+            xvfb: xvfb-run -a
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @innboard/desktop run download-electron
+      - run: pnpm package
+      - name: Smoke test the built app
+        run: ${{ matrix.xvfb }} pnpm --filter @innboard/desktop smoke
+      - name: Smoke test the packaged app
+        run: INNBOARD_SMOKE_APP="$PWD/apps/desktop/${{ matrix.app }}" ${{ matrix.xvfb }} pnpm --filter @innboard/desktop smoke
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer-${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            apps/desktop/out/*.dmg
+            apps/desktop/out/*.exe
+            apps/desktop/out/*.AppImage
+            apps/desktop/out/latest*.yml
+            apps/desktop/out/*.blockmap
+
+  release:
+    needs: installers
+    # Released installers come only from `beta` (ADR-039, ADR-040); a run elsewhere stops at the artifacts.
+    if: github.ref == 'refs/heads/beta'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: installers
+          pattern: installer-*
+          merge-multiple: true
+      - name: Attach the installers to a draft release
+        run: |
+          tag="public-v$(node -p "require('./package.json').version")"
+          if ! gh release view "$tag" > /dev/null 2>&1; then
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "$tag" --notes ""
+          elif [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" != true ]; then
+            echo "$tag is already published: bump the version." >&2
+            exit 1
+          else
+            gh release edit "$tag" --target "$GITHUB_SHA"
+          fi
+          gh release upload "$tag" installers/* --clobber

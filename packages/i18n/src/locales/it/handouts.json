@@ -1,0 +1,119 @@
+{
+  "open": "Handout",
+  "title": "Handout",
+  "library": {
+    "title": "Libreria",
+    "hint": "Le bozze restano a te. Un handout pubblicato arriva ai personaggi a cui è concesso.",
+    "empty": "Nessun handout per ora.",
+    "new": "Nuovo documento",
+    "edit": "Modifica",
+    "delete": "Elimina",
+    "deleteQuestion": "Eliminare definitivamente «{{title}}»?",
+    "editing": "In modifica",
+    "showArchived": "Mostra gli archiviati ({{count}})",
+    "newPicture": "Nuova immagine",
+    "pictureSize": "{{width}} × {{height}} px"
+  },
+  "status": {
+    "DRAFT": "Bozza",
+    "PUBLISHED": "Pubblicato",
+    "ARCHIVED": "Archiviato"
+  },
+  "editor": {
+    "newTitle": "Nuovo handout documento",
+    "editTitle": "Modifica «{{title}}»",
+    "public": "Lo vede il tavolo",
+    "private": "Lo vedi solo tu",
+    "title": "Titolo",
+    "titleHelp": "Il nome con cui il tavolo lo ritrova.",
+    "description": "Descrizione",
+    "descriptionHelp": "Facoltativa: una didascalia o una trascrizione sotto l'handout.",
+    "gmNotes": "Note del GM",
+    "gmNotesHelp": "Da dove viene il testo, cosa nasconde. Non lascia mai questa console.",
+    "document": "Documento",
+    "heading": "Intestazione",
+    "subtitle": "Sottotitolo",
+    "quote": "Citazione",
+    "sections": "Sezioni",
+    "sectionsHelp": "Fino a {{max}}, ognuna con un'etichetta breve e un testo.",
+    "sectionLabel": "Etichetta della sezione {{n}}",
+    "sectionText": "Testo della sezione {{n}}",
+    "addSection": "Aggiungi una sezione",
+    "removeSection": "Rimuovi la sezione {{n}}",
+    "create": "Crea",
+    "save": "Salva",
+    "close": "Chiudi",
+    "picture": "Immagine",
+    "previewAlt": "Anteprima di «{{title}}»",
+    "replace": "Sostituisci l'immagine",
+    "replaceHelp": "L'handout, il titolo e le note restano; cambia solo l'immagine."
+  },
+  "actions": {
+    "publish": "Pubblica",
+    "archive": "Archivia",
+    "unarchive": "Riattiva",
+    "unpublish": "Ritira"
+  },
+  "grants": {
+    "title": "Concesso a",
+    "hint": "Una concessione ha effetto solo mentre l'handout è pubblicato.",
+    "noCharacters": "Ancora nessun personaggio. Creali in Personaggi e pedine."
+  },
+  "show": {
+    "title": "Mostra su…"
+  },
+  "screens": {
+    "title": "Schermi",
+    "hint": "Cosa mostra ogni schermo. Un handout sostituisce la mappa su uno schermo finché non la rimetti.",
+    "tablet": "Tablet",
+    "tv": "TV {{name}}",
+    "map": "La mappa",
+    "back": "Torna alla mappa"
+  },
+  "upload": {
+    "title": "Nuovo handout immagine",
+    "file": "Immagine (PNG o JPEG)",
+    "fileHelp": "PNG o JPEG, fino a {{limit}} MB.",
+    "titleHelp": "Lascialo vuoto per usare il nome del file.",
+    "chooseFile": "Scegli prima un'immagine.",
+    "tooBig": "Il file supera i {{limit}} MB. Scegline uno più piccolo.",
+    "submit": "Carica"
+  },
+  "board": {
+    "drafts": "Bozze",
+    "draftsHint": "Le vedi solo tu.",
+    "published": "Pubblicati",
+    "publishedHint": "Arrivano ai personaggi a cui sono concessi.",
+    "archived": "Archiviati",
+    "archivedHint": "Via da ogni telefono, tenuti per dopo.",
+    "open": "Apri «{{title}}»",
+    "grantedTo": "Concesso a {{names}}",
+    "back": "Tutti gli handout"
+  },
+  "inPlace": {
+    "size": "Scrivi alla misura di",
+    "phone": "Un telefono",
+    "tv": "La TV",
+    "titles": "Titoli degli handout",
+    "addDocument": "+ Documento",
+    "addPicture": "+ Immagine",
+    "addSection": "+ Sezione",
+    "titlePlaceholder": "Titolo (il nome con cui il tavolo lo ritrova)",
+    "subtitlePlaceholder": "Sottotitolo (facoltativo)",
+    "sectionLabelPlaceholder": "Etichetta della sezione",
+    "sectionTextPlaceholder": "Testo",
+    "quotePlaceholder": "Una citazione (facoltativa)",
+    "descriptionPlaceholder": "Didascalia o trascrizione sotto (facoltativa)",
+    "status": "Stato",
+    "whoGetsIt": "Chi lo riceve",
+    "notPublished": "Lo ricevono quando è pubblicato.",
+    "yourNotes": "Le tue note",
+    "onlyYou": "solo tu",
+    "replaceTap": "Tocca l'immagine per sostituirla.",
+    "saved": "Salvato",
+    "unsaved": "Modifiche non salvate",
+    "leave": "Uscire senza salvare le modifiche?",
+    "discard": "Scarta le modifiche",
+    "keep": "Continua a scrivere"
+  }
+}

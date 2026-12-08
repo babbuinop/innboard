@@ -1,0 +1,24 @@
+{
+  "name": "@innboard/client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The API client and the realtime connection shared by the browser applications.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@innboard/contracts": "workspace:*",
+    "@innboard/domain": "workspace:*",
+    "socket.io-client": "4.8.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@innboard/config": "workspace:*"
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1795457820453,
+      "tag": "0000_curly_typhoid_mary",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795460113555,
+      "tag": "0001_nosy_wind_dancer",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795463259636,
+      "tag": "0002_amusing_lord_tyger",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795512434920,
+      "tag": "0003_striped_star_brand",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795536543701,
+      "tag": "0004_true_captain_flint",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795538386227,
+      "tag": "0005_furry_vance_astro",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1795616813053,
+      "tag": "0006_fuzzy_bloodaxe",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1795617900777,
+      "tag": "0007_blue_shadowcat",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1795623660726,
+      "tag": "0008_opposite_garia",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1795789231885,
+      "tag": "0009_drop_installation_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1795789249843,
+      "tag": "0010_campaign_library",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1795812809092,
+      "tag": "0011_devices_lose_character",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1796552599153,
+      "tag": "0012_deep_stingray",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1796560575085,
+      "tag": "0013_campaign_library_description",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1796565884675,
+      "tag": "0014_campaign_library_archived",
+      "breakpoints": true
+    }
+  ]
+}

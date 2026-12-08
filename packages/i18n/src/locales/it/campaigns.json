@@ -1,0 +1,93 @@
+{
+  "library": {
+    "title": "Libreria campagne",
+    "description": "Scegli la campagna da preparare o da giocare. Ogni campagna è una cartella a sé.",
+    "loading": "Lettura della libreria…",
+    "empty": "Ancora nessuna campagna. Crea la prima.",
+    "open": "Apri",
+    "openNow": "Aperta ora",
+    "lastOpened": "Aperta l'ultima volta {{when}}",
+    "neverOpened": "Mai aperta",
+    "missing": "Cartella mancante",
+    "tooNew": "Serve un InnBoard più recente",
+    "locked": "Aperta in un altro InnBoard",
+    "locate": "Individua…",
+    "archive": "Archivia",
+    "archived": "Archiviate ({{count}})",
+    "unarchive": "Riattiva",
+    "remove": "Rimuovi dalla libreria",
+    "removeConfirm": "Rimuovere “{{name}}” dalla libreria? Non viene cancellato nulla: la cartella e tutto il suo contenuto restano dove sono.",
+    "removeYes": "Rimuovi",
+    "cancel": "Annulla",
+    "rebuild": "Ripristina da backup…"
+  },
+  "create": {
+    "title": "Nuova campagna",
+    "name": "Nome della campagna",
+    "submit": "Crea e apri"
+  },
+  "header": {
+    "export": "Esporta",
+    "label": "Campagna aperta",
+    "close": "Chiudi la campagna",
+    "describe": "Descrivi",
+    "descriptionLabel": "Breve descrizione",
+    "descriptionCount": "{{length}} / {{max}}",
+    "rename": "Rinomina",
+    "renameLabel": "Nome della campagna",
+    "save": "Salva",
+    "locked": "Termina la sessione per cambiare campagna."
+  },
+  "backup": {
+    "now": "Esegui backup ora",
+    "done": "Backup salvato.",
+    "failed": "Il backup automatico di questa campagna non è riuscito. Usa “Esegui backup ora” nella pagina della campagna.",
+    "title": "Backup",
+    "empty": "Ancora nessun backup.",
+    "auto": "Automatico",
+    "manual": "Manuale",
+    "restore": "Ripristina",
+    "restoreAsk": "Ripristinare il backup del {{date}}? La campagna torna a quel momento; prima viene salvato lo stato attuale.",
+    "restored": "Campagna ripristinata.",
+    "delete": "Elimina",
+    "deleteAsk": "Eliminare il backup del {{date}}?",
+    "unread": "Impossibile leggere i backup."
+  },
+  "import": {
+    "title": "Importa una campagna",
+    "file": "File di campagna esportata (.zip)"
+  },
+  "pack": {
+    "title": "Questa campagna contiene codice di disegno",
+    "body": "Le mappe disegnate sono create da codice salvato nella cartella della campagna. Gira su questo computer solo se lo consenti. Consentilo solo se ti fidi di chi ha creato questa campagna: il codice non si limita a disegnare e può accedere ai tuoi file. Finché non lo fai la campagna funziona con le mappe immagine e le mappe disegnate risultano «non disponibili».",
+    "confirm": "Consenti l'esecuzione",
+    "decline": "Non ora"
+  },
+  "studio": {
+    "title": "Studio"
+  },
+  "session": {
+    "needsCampaign": "Apri una campagna per avviare una sessione."
+  },
+  "add": {
+    "title": "Aggiungi da cartella",
+    "path": "Percorso della cartella",
+    "placeholder": "/percorso/completo/della/cartella/della/campagna",
+    "pick": "Scegli cartella…",
+    "submit": "Aggiungi"
+  },
+  "locate": {
+    "path": "Nuovo percorso della cartella",
+    "submit": "Individua"
+  },
+  "names": {
+    "title": "Nomi che non viaggerebbero",
+    "body": "Un altro computer li rifiuterebbe. Rinominali nella cartella della campagna: InnBoard non li rinomina mai al posto tuo."
+  },
+  "orphans": {
+    "title": "Backup senza campagna"
+  },
+  "rebuild": {
+    "path": "Cartella vuota in cui ricostruire la campagna"
+  }
+}

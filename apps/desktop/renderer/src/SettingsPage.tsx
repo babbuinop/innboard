@@ -1,0 +1,94 @@
+import type { ReactNode } from 'react';
+import { SUPPORTED_LOCALES, type SupportedLocale } from '@innboard/domain';
+import { useTranslation } from '@innboard/i18n/react';
+import { Button } from '@innboard/ui';
+import { storeLocale } from './locale.js';
+import { UpdateSetting } from './Updates.js';
+import type { StatusState } from './useBackendStatus.js';
+
+function StatusCard({ label, id, children }: { label: string; id: string; children: ReactNode }) {
+  return (
+    <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 text-xl font-semibold" data-testid={id}>
+        {children}
+      </p>
+    </div>
+  );
+}
+
+/** Settings: the console's language, how the application is doing, and its name. */
+export function SettingsPage({
+  result,
+  mode,
+}: {
+  result: StatusState;
+  /** `null` while neither the snapshot nor the backend has said. */
+  mode: 'PLANNING' | 'SESSION' | null;
+}) {
+  const { t, i18n } = useTranslation('common');
+  const ready = result.state === 'ready' ? result.status : null;
+
+  const choose = (locale: SupportedLocale) => {
+    storeLocale(locale);
+    void i18n.changeLanguage(locale);
+  };
+
+  return (
+    <main className="mx-auto flex max-w-3xl flex-col gap-8 p-8">
+      <h1 className="text-3xl font-semibold">{t('nav.settings')}</h1>
+      <div className="flex flex-col gap-2">
+        <p className="text-sm text-foreground-secondary">{t('language.label')}</p>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t('language.label')}>
+          {SUPPORTED_LOCALES.map((locale) => (
+            <Button
+              key={locale}
+              size="touch"
+              variant={i18n.language === locale ? 'default' : 'outline'}
+              aria-pressed={i18n.language === locale}
+              onClick={() => choose(locale)}
+            >
+              {t(`language.${locale}`)}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <UpdateSetting />
+
+      <section
+        aria-live="polite"
+        data-testid="status"
+        data-state={result.state}
+        className="grid gap-4 sm:grid-cols-3"
+      >
+        <StatusCard label={t('status.backend')} id="backend-status">
+          {ready
+            ? t('status.running')
+            : result.state === 'error'
+              ? t('status.unavailable')
+              : t('status.checking')}
+        </StatusCard>
+        <StatusCard label={t('status.database')} id="database-status">
+          {ready
+            ? ready.health.database === 'CONNECTED'
+              ? t('status.connected')
+              : t('status.unavailable')
+            : t('status.checking')}
+        </StatusCard>
+        <StatusCard label={t('status.mode')} id="mode-status">
+          {mode === null
+            ? t('status.checking')
+            : mode === 'SESSION'
+              ? t('status.session')
+              : t('status.planning')}
+        </StatusCard>
+      </section>
+
+      <div>
+        <p className="font-semibold">{t('app.name')}</p>
+        <p className="text-sm text-foreground-secondary">{t('app.tagline')}</p>
+      </div>
+    </main>
+  );
+}

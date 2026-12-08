@@ -1,0 +1,22 @@
+/* Inter is bundled with the application, never loaded from a CDN. Browsers fetch only the subsets a page uses. */
+@import '@fontsource-variable/inter/wght.css';
+@import 'tailwindcss';
+@import './tokens.css';
+@import './theme.css';
+
+@source '../';
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  [data-theme='light'] {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-background font-sans text-base text-foreground antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "@innboard/config/tsconfig.react.json",
+  "compilerOptions": { "types": ["vite/client", "node"] },
+  "include": [
+    "electron",
+    "renderer/src",
+    "renderer/test",
+    "test",
+    "scripts",
+    "vite.config.ts",
+    "tsup.config.ts",
+    "vitest.config.ts"
+  ]
+}

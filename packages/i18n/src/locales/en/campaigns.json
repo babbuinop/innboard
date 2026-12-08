@@ -1,0 +1,93 @@
+{
+  "library": {
+    "title": "Campaign library",
+    "description": "Choose the campaign to prepare or play. Each campaign is a folder of its own.",
+    "loading": "Reading the library…",
+    "empty": "No campaigns yet. Create the first one.",
+    "open": "Open",
+    "openNow": "Open now",
+    "lastOpened": "Last opened {{when}}",
+    "neverOpened": "Never opened",
+    "missing": "Folder missing",
+    "tooNew": "Needs a newer InnBoard",
+    "locked": "Open in another InnBoard",
+    "locate": "Locate…",
+    "archive": "Archive",
+    "archived": "Archived ({{count}})",
+    "unarchive": "Unarchive",
+    "remove": "Remove from library",
+    "removeConfirm": "Remove “{{name}}” from the library? Nothing is deleted: the folder and everything in it stay where they are.",
+    "removeYes": "Remove",
+    "cancel": "Cancel",
+    "rebuild": "Restore from backup…"
+  },
+  "create": {
+    "title": "New campaign",
+    "name": "Campaign name",
+    "submit": "Create and open"
+  },
+  "header": {
+    "export": "Export",
+    "label": "Open campaign",
+    "close": "Close campaign",
+    "describe": "Describe",
+    "descriptionLabel": "Short description",
+    "descriptionCount": "{{length}} / {{max}}",
+    "rename": "Rename",
+    "renameLabel": "Campaign name",
+    "save": "Save",
+    "locked": "End the session to change campaign."
+  },
+  "backup": {
+    "now": "Back up now",
+    "done": "Backup saved.",
+    "failed": "The automatic backup of this campaign failed. Use “Back up now” on the campaign page.",
+    "title": "Backups",
+    "empty": "No backups yet.",
+    "auto": "Automatic",
+    "manual": "Manual",
+    "restore": "Restore",
+    "restoreAsk": "Restore the backup of {{date}}? The campaign goes back to that moment; its current state is backed up first.",
+    "restored": "Campaign restored.",
+    "delete": "Delete",
+    "deleteAsk": "Delete the backup of {{date}}?",
+    "unread": "The backups could not be read."
+  },
+  "import": {
+    "title": "Import a campaign",
+    "file": "Exported campaign file (.zip)"
+  },
+  "pack": {
+    "title": "This campaign carries drawing code",
+    "body": "Drawn maps are made by code stored in the campaign folder. It runs on this computer only if you allow it. Allow it only if you trust whoever made this campaign: the code is not limited to drawing and can access your files. Until then the campaign works with image maps and drawn maps show “not available”.",
+    "confirm": "Allow it to run",
+    "decline": "Not now"
+  },
+  "studio": {
+    "title": "Studio"
+  },
+  "session": {
+    "needsCampaign": "Open a campaign to start a session."
+  },
+  "add": {
+    "title": "Add from folder",
+    "path": "Folder path",
+    "placeholder": "/full/path/to/the/campaign/folder",
+    "pick": "Choose folder…",
+    "submit": "Add"
+  },
+  "locate": {
+    "path": "New folder path",
+    "submit": "Locate"
+  },
+  "names": {
+    "title": "Names that would not travel",
+    "body": "Another computer would refuse these. Rename them in the campaign folder: InnBoard never renames them for you."
+  },
+  "orphans": {
+    "title": "Backups without a campaign"
+  },
+  "rebuild": {
+    "path": "Empty folder to rebuild the campaign in"
+  }
+}

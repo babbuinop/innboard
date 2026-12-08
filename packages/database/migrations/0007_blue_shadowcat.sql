@@ -1,0 +1,1 @@
+ALTER TABLE `handouts` ADD `asset_id` text REFERENCES assets(id);

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+out/
+data/
+.turbo/
+.DS_Store
+*.log
+.logs/
+test-results/
+playwright-report/

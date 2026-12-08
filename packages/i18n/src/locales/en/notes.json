@@ -1,0 +1,115 @@
+{
+  "folder": {
+    "npc": "NPCs",
+    "item": "Items",
+    "location": "Locations",
+    "enemy": "Enemies",
+    "session-script": "Session scripts",
+    "key-moment": "Key moments",
+    "free": "Notes"
+  },
+  "template": {
+    "npc": "---\nkind: npc\naliases: []\ntags: []\nsummary:\n---\n# {{name}}\n\n## Who they are\n\n## What they want\n\n## Secrets\n",
+    "item": "---\nkind: item\naliases: []\ntags: []\nsummary:\n---\n# {{name}}\n\n## What it is\n\n## What it does\n\n## Where it is\n",
+    "location": "---\nkind: location\naliases: []\ntags: []\nsummary:\n---\n# {{name}}\n\n## What it looks like\n\n## Who is here\n\n## Secrets\n",
+    "enemy": "---\nkind: enemy\naliases: []\nstats: []\ntags: []\nsummary:\n---\n# {{name}}\n\n## Description\n\n## Tactics\n",
+    "session-script": "---\nkind: session-script\ntags: []\nsummary:\n---\n# {{name}}\n\n## Scene 1\n\nWhat happens, and what it needs: link maps, handouts and notes with double brackets.\n\n## Scene 2\n",
+    "key-moment": "---\nkind: key-moment\nwhen:\ntags: []\nsummary:\n---\n# {{name}}\n\n## What happens\n\n## Who and what it involves\n",
+    "free": "---\nkind: free\ntags: []\nsummary:\n---\n# {{name}}\n\n"
+  },
+  "open": "Notes",
+  "title": "Notes",
+  "kind": {
+    "npc": "NPC",
+    "item": "Item",
+    "location": "Location",
+    "enemy": "Enemy",
+    "session-script": "Session script",
+    "key-moment": "Key moment",
+    "free": "Free note"
+  },
+  "tree": {
+    "label": "Notes by folder",
+    "top": "Top level",
+    "empty": "No notes yet. Make the first one above."
+  },
+  "new": {
+    "name": "New note: name",
+    "kind": "Kind",
+    "folder": "Folder",
+    "folderHelp": "The kind's own folder",
+    "create": "Create"
+  },
+  "editor": {
+    "label": "Note",
+    "none": "Pick a note, or make a new one.",
+    "source": "Source",
+    "preview": "Preview",
+    "sourceLabel": "Markdown source",
+    "save": "Save",
+    "unsaved": "Unsaved changes.",
+    "saveFirst": "Save first to rename or move.",
+    "suggestions": "Names to link",
+    "rename": "Rename to",
+    "renameDo": "Rename",
+    "move": "Folder",
+    "moveDo": "Move",
+    "delete": "Delete",
+    "startMoment": "Start a key moment from this note",
+    "momentName": "{{name}} (key moment)",
+    "deleteQuestion": "Delete “{{name}}”? Links to it stay, unresolved."
+  },
+  "guard": {
+    "question": "“{{name}}” has unsaved changes.",
+    "save": "Save and go on",
+    "discard": "Discard changes",
+    "keep": "Keep editing"
+  },
+  "preview": {
+    "unresolved": "no such name yet"
+  },
+  "backlinks": {
+    "title": "Linked from",
+    "none": "Nothing links here yet."
+  },
+  "manager": {
+    "title": "Campaign manager",
+    "graph": "Graph of links",
+    "legend": "Kinds",
+    "scripts": "Session scripts",
+    "noScripts": "No session scripts yet.",
+    "showAll": "Show all",
+    "focused": "Showing “{{name}}” and what it links.",
+    "all": "Showing the whole campaign.",
+    "inGraph": "(in the graph)",
+    "timeline": "Timeline",
+    "noMoments": "No key moments yet. Start one from a note.",
+    "momentFailed": "The key moment could not be changed.",
+    "unlock": "Unlock “{{name}}” to move it",
+    "lock": "Lock “{{name}}”",
+    "drag": "Move “{{name}}”: drag, or press the up or down arrow",
+    "played": "(played)",
+    "markNeedsSession": "Start a session to mark scenes played.",
+    "kind": {
+      "dungeon": "Dungeon",
+      "map": "Map",
+      "handout": "Handout"
+    }
+  },
+  "pane": {
+    "pickScript": "Session script",
+    "noScripts": "No session scripts yet.",
+    "noScenes": "This script has no scenes.",
+    "played": "played",
+    "loadFailed": "Could not load this.",
+    "search": "Search notes",
+    "searchNone": "No note found.",
+    "nothing": "Search for a note, or tap a link in the Script pane.",
+    "missing": "This note no longer exists.",
+    "sessionNone": "No session is running.",
+    "sessionNotesLabel": "Notes of this evening",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "failed": "Not saved. Try typing again."
+  }
+}

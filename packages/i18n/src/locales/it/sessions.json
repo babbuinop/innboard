@@ -1,0 +1,27 @@
+{
+  "open": "Sessioni",
+  "title": "Sessioni",
+  "name": "Sessione {{number}} · {{date}}",
+  "live": "In corso",
+  "length": { "minutes": "{{minutes}} min", "hours": "{{hours}} h {{minutes}} min" },
+  "list": {
+    "label": "Sessioni, dalla più recente",
+    "empty": "Nessuna sessione. Avviane una dal pulsante Sessione."
+  },
+  "detail": {
+    "none": "Scegli una sessione per leggerne le note.",
+    "titleLabel": "Titolo",
+    "titleHelp": "Vuoto: la sessione si chiama \"{{name}}\".",
+    "titleSave": "Imposta il titolo",
+    "notesLabel": "Note della sessione",
+    "notesHelp": "Cosa è successo: un patto stretto da un personaggio, un nome scoperto. Si salvano mentre scrivi.",
+    "saving": "Salvataggio…",
+    "saved": "Salvato.",
+    "failed": "Non salvato. Prova a scrivere ancora.",
+    "delete": "Elimina la sessione",
+    "deleteQuestion": "Eliminare «{{name}}» e le sue note?",
+    "deleteRunning": "La sessione in corso non si può eliminare.",
+    "playedTitle": "Scene giocate",
+    "playedNone": "Nessuna scena è stata segnata come giocata in questa sessione."
+  }
+}

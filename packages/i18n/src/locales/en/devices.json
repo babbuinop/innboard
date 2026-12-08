@@ -1,0 +1,60 @@
+{
+  "title": "Devices",
+  "class": { "INTERACTIVE": "Tablet", "DISPLAY": "TV", "PLAYER": "Phone" },
+  "waiting": {
+    "title": "Waiting for you",
+    "empty": "No device is waiting. A new device opens the join page, shows an ID and appears here.",
+    "hint": "The ID on the device's own screen is what identifies it. The name next to it is only a guess."
+  },
+  "connected": {
+    "title": "Set up",
+    "empty": "No device has been set up yet.",
+    "online": "Online",
+    "offline": "Offline",
+    "roundTrip": "{{ms}} ms",
+    "slow": "Slow link: {{ms}} ms"
+  },
+  "assignAs": "Set up as {{class}}",
+  "label": {
+    "field": "Label",
+    "save": "Save label",
+    "clear": "Clear label",
+    "placeholder": "e.g. Living room TV"
+  },
+  "disconnect": "Disconnect",
+  "session": {
+    "title": "Table",
+    "start": "Start session",
+    "end": "End session",
+    "open": "The table is open at {{url}}",
+    "working": "One moment…"
+  },
+  "qr": {
+    "title": "QR codes",
+    "needSession": "Start the session to show the QR codes.",
+    "join": "Join page",
+    "joinHelp": "Any device can scan it to open the join page. It contains no secret.",
+    "tablet": "Tablet",
+    "tabletHelp": "Scan it with the tablet's camera: valid for 5 minutes, one use only.",
+    "tabletNew": "New tablet QR",
+    "tabletExpires": "Expires in {{time}}",
+    "tabletExpired": "Expired",
+    "gm": "Another GM screen",
+    "gmHelp": "Opens this console on another screen with the key. Show it only to a device you trust.",
+    "show": "Show",
+    "hide": "Hide",
+    "alt": "QR code: {{name}}"
+  },
+  "tv": {
+    "open": "Open TV window",
+    "help": "Opens the TV screen in a window on this computer, already set up. Drag it to the TV, or mirror the display.",
+    "label": "TV on this computer"
+  },
+  "curtain": {
+    "button": "Cover the screen",
+    "help": "Hides the console at once (also: press Esc twice). Click the curtain to remove it.",
+    "label": "The console is covered. Click to uncover it."
+  },
+  "panel": { "close": "Close" },
+  "error": { "action": "That did not work: {{message}}" }
+}

@@ -1,0 +1,5 @@
+{
+  "extends": "@innboard/config/tsconfig.base.json",
+  "include": ["src", "test", "vitest.config.ts"],
+  "compilerOptions": { "lib": ["ES2023", "DOM"], "jsx": "react-jsx" }
+}

@@ -1,0 +1,1 @@
+ALTER TABLE `campaign_library` ADD `pack_confirmed` integer DEFAULT false NOT NULL;

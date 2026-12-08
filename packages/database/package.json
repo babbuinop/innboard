@@ -1,0 +1,29 @@
+{
+  "name": "@innboard/database",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SQLite persistence with Drizzle ORM: schema, migrations, repositories.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "db:generate": "drizzle-kit generate",
+    "db:generate:campaign": "drizzle-kit generate --config drizzle.campaign.config.ts"
+  },
+  "dependencies": {
+    "@innboard/application": "workspace:*",
+    "@innboard/domain": "workspace:*",
+    "better-sqlite3": "13.2.0",
+    "drizzle-orm": "0.45.4"
+  },
+  "devDependencies": {
+    "@innboard/config": "workspace:*",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "26.6.6",
+    "drizzle-kit": "0.31.11"
+  }
+}

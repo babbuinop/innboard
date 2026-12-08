@@ -1,0 +1,7 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+allowBuilds:
+  esbuild: true
+  # Squirrel installers only (electron-builder's optional helper); we build NSIS.
+  electron-winstaller: false

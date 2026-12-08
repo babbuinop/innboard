@@ -1,0 +1,22 @@
+{
+  "name": "@innboard/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end tests in real WebKit (Safari engine), against a real server on the LAN address.",
+  "scripts": {
+    "e2e:install": "playwright install webkit",
+    "e2e": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@innboard/config": "workspace:*",
+    "@innboard/desktop": "workspace:*",
+    "@innboard/server": "workspace:*",
+    "@innboard/test-utils": "workspace:*",
+    "@innboard/table-web": "workspace:*",
+    "@types/node": "26.6.6"
+  }
+}

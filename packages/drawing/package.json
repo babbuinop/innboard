@@ -1,0 +1,20 @@
+{
+  "name": "@innboard/drawing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Server-only: loads a campaign's pack code and renders its drawings to SVG (ADR-032).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@innboard/config": "workspace:*",
+    "@innboard/test-utils": "workspace:*",
+    "@types/node": "26.6.6"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "app": { "name": "InnBoard", "tagline": "Gestisci il tavolo, non le scartoffie." },
+  "status": {
+    "backend": "Backend",
+    "database": "Database",
+    "mode": "Modalità",
+    "running": "In esecuzione",
+    "connected": "Connesso",
+    "unavailable": "Non disponibile",
+    "degraded": "Degradato",
+    "backendUnavailable": "Il backend non è disponibile.",
+    "gmSignedOut": "Questa schermata del GM è stata disconnessa. Accedi di nuovo con la chiave del GM, dal computer del GM.",
+    "checking": "Controllo in corso…",
+    "planning": "Preparazione (solo questo computer)",
+    "session": "Sessione (LAN aperta)"
+  },
+  "updates": {
+    "check": "Cerca aggiornamenti",
+    "ready": "Un aggiornamento è pronto. Si installa alla chiusura.",
+    "available": "È disponibile una versione più recente.",
+    "restart": "Riavvia ora",
+    "download": "Scarica"
+  },
+  "actions": { "retry": "Riprova" },
+  "language": { "label": "Lingua", "en": "English", "it": "Italiano" },
+  "nav": {
+    "rail": "Console",
+    "menu": "Menu",
+    "closeMenu": "Chiudi il menu",
+    "planning": "Preparazione",
+    "session": "Sessione",
+    "sessionStart": "Sessione (avviala)",
+    "sessionLive": "Sessione (in corso)",
+    "backToSession": "Torna alla sessione",
+    "library": "Libreria",
+    "campaign": "Campagna",
+    "settings": "Impostazioni"
+  },
+  "session": {
+    "panes": {
+      "dock": "Riquadri",
+      "table": "Tavolo",
+      "tokens": "Pedine e PG",
+      "handouts": "Handout",
+      "devices": "Dispositivi",
+      "close": "Chiudi {{pane}}",
+      "script": "Copione",
+      "note": "Nota",
+      "sessionNotes": "Note di sessione"
+    }
+  },
+  "join": {
+    "title": "In attesa del GM",
+    "help": "Il GM dirà a questo dispositivo cosa deve essere. Nella console cerca questo ID:",
+    "idLabel": "ID del dispositivo"
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "folder": {
+    "npc": "PNG",
+    "item": "Oggetti",
+    "location": "Luoghi",
+    "enemy": "Nemici",
+    "session-script": "Copioni di sessione",
+    "key-moment": "Momenti chiave",
+    "free": "Note"
+  },
+  "template": {
+    "npc": "---\nkind: npc\naliases: []\ntags: []\nsummary:\n---\n# {{name}}\n\n## Chi è\n\n## Cosa vuole\n\n## Segreti\n",
+    "item": "---\nkind: item\naliases: []\ntags: []\nsummary:\n---\n# {{name}}\n\n## Cos'è\n\n## Cosa fa\n\n## Dove si trova\n",
+    "location": "---\nkind: location\naliases: []\ntags: []\nsummary:\n---\n# {{name}}\n\n## Com'è\n\n## Chi c'è\n\n## Segreti\n",
+    "enemy": "---\nkind: enemy\naliases: []\nstats: []\ntags: []\nsummary:\n---\n# {{name}}\n\n## Descrizione\n\n## Tattiche\n",
+    "session-script": "---\nkind: session-script\ntags: []\nsummary:\n---\n# {{name}}\n\n## Scena 1\n\nCosa succede e cosa serve: collega mappe, documenti e note con le doppie parentesi quadre.\n\n## Scena 2\n",
+    "key-moment": "---\nkind: key-moment\nwhen:\ntags: []\nsummary:\n---\n# {{name}}\n\n## Cosa succede\n\n## Chi e cosa coinvolge\n",
+    "free": "---\nkind: free\ntags: []\nsummary:\n---\n# {{name}}\n\n"
+  },
+  "open": "Note",
+  "title": "Note",
+  "kind": {
+    "npc": "PNG",
+    "item": "Oggetto",
+    "location": "Luogo",
+    "enemy": "Nemico",
+    "session-script": "Copione di sessione",
+    "key-moment": "Momento chiave",
+    "free": "Nota libera"
+  },
+  "tree": {
+    "label": "Note per cartella",
+    "top": "Livello principale",
+    "empty": "Ancora nessuna nota. Crea la prima qui sopra."
+  },
+  "new": {
+    "name": "Nuova nota: nome",
+    "kind": "Tipo",
+    "folder": "Cartella",
+    "folderHelp": "La cartella del tipo",
+    "create": "Crea"
+  },
+  "editor": {
+    "label": "Nota",
+    "none": "Scegli una nota, o creane una nuova.",
+    "source": "Sorgente",
+    "preview": "Anteprima",
+    "sourceLabel": "Sorgente Markdown",
+    "save": "Salva",
+    "unsaved": "Modifiche non salvate.",
+    "saveFirst": "Salva prima di rinominare o spostare.",
+    "suggestions": "Nomi da collegare",
+    "rename": "Rinomina in",
+    "renameDo": "Rinomina",
+    "move": "Cartella",
+    "moveDo": "Sposta",
+    "delete": "Elimina",
+    "startMoment": "Crea un momento chiave da questa nota",
+    "momentName": "{{name}} (momento chiave)",
+    "deleteQuestion": "Eliminare “{{name}}”? I collegamenti restano, non risolti."
+  },
+  "guard": {
+    "question": "“{{name}}” ha modifiche non salvate.",
+    "save": "Salva e prosegui",
+    "discard": "Scarta le modifiche",
+    "keep": "Continua a modificare"
+  },
+  "preview": {
+    "unresolved": "nome non ancora esistente"
+  },
+  "backlinks": {
+    "title": "Collegata da",
+    "none": "Nessuna nota rimanda qui."
+  },
+  "manager": {
+    "title": "Gestione campagna",
+    "graph": "Grafo dei collegamenti",
+    "legend": "Tipi",
+    "scripts": "Copioni di sessione",
+    "noScripts": "Ancora nessun copione di sessione.",
+    "showAll": "Mostra tutto",
+    "focused": "Mostro «{{name}}» e ciò che collega.",
+    "all": "Mostro l’intera campagna.",
+    "inGraph": "(nel grafo)",
+    "timeline": "Linea del tempo",
+    "noMoments": "Ancora nessun momento chiave. Creane uno da una nota.",
+    "momentFailed": "Non è stato possibile modificare il momento chiave.",
+    "unlock": "Sblocca “{{name}}” per spostarlo",
+    "lock": "Blocca “{{name}}”",
+    "drag": "Sposta “{{name}}”: trascina, o premi la freccia su o giù",
+    "played": "(giocata)",
+    "markNeedsSession": "Avvia una sessione per segnare le scene giocate.",
+    "kind": {
+      "dungeon": "Dungeon",
+      "map": "Mappa",
+      "handout": "Dispensa"
+    }
+  },
+  "pane": {
+    "pickScript": "Copione di sessione",
+    "noScripts": "Nessun copione di sessione per ora.",
+    "noScenes": "Questo copione non ha scene.",
+    "played": "giocata",
+    "loadFailed": "Impossibile caricare.",
+    "search": "Cerca note",
+    "searchNone": "Nessuna nota trovata.",
+    "nothing": "Cerca una nota, oppure tocca un link nel pannello Copione.",
+    "missing": "Questa nota non esiste più.",
+    "sessionNone": "Nessuna sessione in corso.",
+    "sessionNotesLabel": "Note di questa sera",
+    "saving": "Salvataggio…",
+    "saved": "Salvato.",
+    "failed": "Non salvato. Prova a scrivere ancora."
+  }
+}
