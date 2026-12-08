@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   report:
-    runs-on: macos-latest
+    # Linux: hosted Apple silicon Macs are often never free. Timings compare run to run on this machine, not with the Mac.
+    runs-on: ubuntu-22.04
     continue-on-error: true
     env:
       INNBOARD_PERF: '1'
@@ -22,6 +23,8 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm e2e:install
+      # WebKit on Linux needs system libraries the browser download does not bring.
+      - run: pnpm --filter @innboard/e2e exec playwright install-deps webkit
       - run: pnpm e2e:ticket tests/flows/performance.spec.ts --project "iPad (WebKit)" --project "Desktop Safari (WebKit)"
       - run: pnpm --filter @innboard/server exec vitest run test/campaigns/performance.test.ts
       - if: always()

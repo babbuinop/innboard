@@ -13,7 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         # macOS is added for `stable`: on the way there it is checked on the maintainer's own Mac.
-        os: ${{ fromJSON(github.ref == 'refs/heads/stable' && '["windows-latest","ubuntu-22.04","macos-latest"]' || '["windows-latest","ubuntu-22.04"]') }}
+        # Intel: hosted Apple silicon Macs are often never free.
+        os: ${{ fromJSON(github.ref == 'refs/heads/stable' && '["windows-latest","ubuntu-22.04","macos-15-intel"]' || '["windows-latest","ubuntu-22.04"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
