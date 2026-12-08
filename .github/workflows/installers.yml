@@ -30,8 +30,8 @@ jobs:
           include-hidden-files: true
 
   browser:
-    # Intel: GitHub's Apple silicon runners often never pick a job up.
-    runs-on: macos-15-intel
+    # Not Intel: its virtual GPU loses WebGL, and the drawn maps fail.
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -110,15 +110,20 @@ jobs:
           path: installers
           pattern: installer-*
           merge-multiple: true
+      - name: Check the updater feed
+        run: node scripts/release-assets.mjs feed installers "$(node -p "require('./package.json').version")"
       - name: Attach the installers to a draft release
         run: |
-          tag="public-v$(node -p "require('./package.json').version")"
+          version="$(node -p "require('./package.json').version")"
+          tag="public-v$version"
+          # The version's CHANGELOG section; a missing one stops the release here.
+          node scripts/release-assets.mjs notes "$version" > notes.md
           if ! gh release view "$tag" > /dev/null 2>&1; then
-            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "$tag" --notes ""
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md
           elif [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" != true ]; then
             echo "$tag is already published: bump the version." >&2
             exit 1
           else
-            gh release edit "$tag" --target "$GITHUB_SHA"
+            gh release edit "$tag" --target "$GITHUB_SHA" --notes-file notes.md
           fi
           gh release upload "$tag" installers/* --clobber

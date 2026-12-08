@@ -32,9 +32,19 @@ The first public beta needs a public home, a way for installed copies to receive
 
 Workflow output is plain text: the scripts turn the test tools' marks into words.
 
+## Amendment (2026-12-08, later): delivery
+
+- **One human gate: publishing the draft**, after the by-hand checklist. Everything before it is automated, everything after it automatic. The steps on the GM's computer (tag, publish, promote, push) stay as they are.
+- **The draft's notes are the version's CHANGELOG section**; a missing section fails the release job.
+- **The landing page deploys when a release is published**, not on a push of `beta`, so it never describes a download that is not out yet.
+- **CI checks the updater feed**: the `latest*.yml` files name files that are in the draft, with the right version and checksums. A real update (the previous beta moving to the new one on quit) is on the by-hand checklist.
+- **A bad release is fixed forward**: the updater never downgrades, so the cure is the next `beta.N`; the broken release's updater files are taken down at once so no further copy takes it. No staged rollout until there are users to stage across.
+- **The app is never signed with a paid developer account.** macOS stays on the banner and a manual update for good; Windows keeps its unsigned-app warning.
+- Package managers (Homebrew, winget, Flathub) are not planned before `v1.0.0`.
+
 ## Consequences
 
 - MIT allows commercial reuse, including a paid version by someone else. Accepted.
-- macOS users update by hand until the app is signed; signing is revisited with the channel split or when users ask.
+- macOS users update by hand: the app is never signed with a paid account (amendment above).
 - The application makes one outbound request per start, which the threat model records; it can be turned off.
 - The performance budgets (0.10 ticket 10) and the Windows and Linux checks on every `dev` publish wait for the public repository's free runners; on shared runners the budgets report, they do not fail the run.

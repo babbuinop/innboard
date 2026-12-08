@@ -1,8 +1,10 @@
-# The landing page (ADR-040): `site/` as it is on `beta`. Pages' source must be set to "GitHub Actions".
+# The landing page (ADR-040): `site/` as it is in the release just published, so it never describes a download
+# that is not out yet. Pages' source must be "GitHub Actions", and the `github-pages` environment must allow the
+# `public-v*` tags. By hand: Run workflow on `beta`.
 name: pages
 on:
-  push:
-    branches: [beta]
+  release:
+    types: [published]
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +13,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/beta'
+    if: github.event_name == 'release' || github.ref == 'refs/heads/beta'
     runs-on: ubuntu-22.04
     permissions:
       contents: read
