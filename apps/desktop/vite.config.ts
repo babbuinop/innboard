@@ -37,7 +37,8 @@ export default defineConfig({
     strictPort: true,
     // The backend of `pnpm dev`: the planning listener, which treats the dev server's proxy as the GM's own computer.
     proxy: {
-      '/api': 'http://127.0.0.1:47820',
+      // Not the string shorthand: it rewrites Host, which then no longer matches Origin and every write is a 403.
+      '/api': { target: 'http://127.0.0.1:47820' },
       '/socket.io': { target: 'http://127.0.0.1:47820', ws: true },
     },
   },

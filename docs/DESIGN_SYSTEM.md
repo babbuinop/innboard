@@ -790,7 +790,7 @@ Chosen by the GM on 2026-11-30 from three throwaway prototypes (variant B, relea
 - **No map on the table**: the Map tab says "Nothing on the table yet" and that the map appears when the GM puts one out.
 - **The connection drops**: a "Reconnecting…" bar across the top, over everything.
 - **The picker** (no character yet) keeps its content: a list of characters with their portraits, a taken one disabled and marked as taken by another phone.
-- **Until the portrait exists** (release 0.8: set in the studio; editing it from the phone comes later), every portrait slot shows the character's initial on a neutral frame. There are no statistics or HP until the Encounter module (1.3, ADR-036).
+- **Until the portrait exists** (release 0.8: set in the studio; editing it from the phone comes later), every portrait slot shows the character's initial on a neutral frame. There are no statistics or HP until the Encounter module (the Encounters beta, ADR-036).
 
 ## 9.7 Display Mode
 

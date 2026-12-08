@@ -2065,7 +2065,7 @@ The following features are intentionally outside the initial domain model but sh
 
 - Multiple campaign languages.
 - Character inventories.
-- Combat and initiative management (the `Encounter` module, planned for the 1.3 beta (ADR-036): creature definitions and N instances with hit points and initiative, reusing the token definition and instance model of §34).
+- Combat and initiative management (the `Encounter` module, planned for the Encounters beta (ADR-036): creature definitions and N instances with hit points and initiative, reusing the token definition and instance model of §34).
 - Dice rolling.
 - Advanced map geometry.
 - Walls and line-of-sight.

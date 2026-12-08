@@ -140,14 +140,18 @@ export class SqliteCampaignRecordRepository {
   constructor(private readonly db: AppDatabase) {}
 
   get(): CampaignRecord | null {
-    const row = this.db.select().from(campaign).where(eq(campaign.slot, 1)).get();
+    // `select *`, not the schema's columns: a folder is inspected before it is upgraded, so newer ones may be absent.
+    const row = this.db.get<
+      | { id: string; name: string; description?: string; created_at: number; updated_at: number }
+      | undefined
+    >(sql`select * from campaign where slot = 1`);
     return row
       ? {
           id: row.id,
           name: row.name,
-          description: row.description,
-          createdAt: iso(row.createdAt),
-          updatedAt: iso(row.updatedAt),
+          description: row.description ?? null,
+          createdAt: iso(row.created_at),
+          updatedAt: iso(row.updated_at),
         }
       : null;
   }

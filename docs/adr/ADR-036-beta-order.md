@@ -24,3 +24,7 @@ Decided with the GM on 2026-12-02: the tracker is not what the table misses most
 - The phone shows no statistics or hit points until 1.3.
 - The extraction of registered realtime command handlers no longer waits for encounters: it happens with the next realtime command, whichever feature adds it.
 - Finished release specs and the CHANGELOG keep their old "0.8" mentions as history.
+
+## Amendment (2026-12-08)
+
+Decided with the GM after `v1.0.0-beta.1`. The betas are **named milestones**, in this order: The Demo Table, Lamplight (visual update and in-app tour), The Assistant, The Cartographer (map editor, first part), The Dungeon Weaver (AI dungeons), Bring Your Hero (character sheets), Encounters, The Workshop (map editor, second part). Their version numbers follow ADR-027 as amended. **Cloud foundations leave the backlog**: not a priority for a tool whose point is the local table. ADR-011 still stands, so nothing done now may block a hosted deployment later. The AI's shape is ADR-041.

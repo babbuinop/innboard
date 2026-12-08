@@ -163,6 +163,10 @@ _Avoid_: grid setup
 A player character. For now it is only a name, and it always comes with a token of its own.
 _Avoid_: PC sheet
 
+**Character sheet**:
+The ruleset data a player brings for a Character (abilities, class, equipment). It belongs to a Character but is not the Character: the name, portrait and token stay the Character's own.
+_Avoid_: PC sheet, character (for the sheet)
+
 **Token**:
 One numbered disc on a map, such as Goblin 3.
 _Avoid_: piece, miniature, counter

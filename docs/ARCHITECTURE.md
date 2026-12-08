@@ -419,7 +419,7 @@ The backend is divided into functional modules.
 | Content | NPCs, items, locations and reusable content |
 | Maps | Maps, sources, grid, reveal areas, layers and revisions |
 | Tokens | Token definitions and numbered instances on maps (position only) |
-| Encounters | Creature definitions and N instances with hit points and initiative (beta 1.3, ADR-036) |
+| Encounters | Creature definitions and N instances with hit points and initiative (the Encounters beta, ADR-036) |
 | Handouts | Player-facing content and access grants |
 | Devices | Join waiting list, class assignment, authentication and device management |
 | Displays | Presentation targets and layouts |
@@ -1322,12 +1322,18 @@ Phases are **table-first**: each one is a vertical slice that ends with somethin
 - Ruleset extension interface
 - Release packaging and smoke tests on the packaged application
 
-### Phase 9 — The betas (releases 1.1 to 1.4, ADR-036)
+### Phase 9 — The betas (named milestones, ADR-036 as amended; tags `v1.0.0-beta.N`, ADR-027 as amended)
 
-- AI assistant (1.1): the GM's own provider key or a local model endpoint, no account
-- Advanced map editor (1.2)
-- Encounters (1.3): creature definitions and N instances with hit points and initiative, combat tracker views for the GM, the interactive tablet and the TV, secret filtering of enemy statistics
-- Cloud foundations (1.4)
+- The Demo Table: the demo campaign shipped in the app, covering every manual check, each with a test
+- Lamplight: the visual identity (skin, not layout) and an in-app tour on the demo
+- The Assistant: the AI graph (Assistant, RAG, Writer, Summarizer), OpenAI-compatible provider, local embeddings (ADR-041); target for the stable `v1.0.0`
+- The Cartographer: rooms and free fog on picture maps; dungeons drawn from scratch as declarative data (ADR-042)
+- The Dungeon Weaver: the Dungeon and Room filler nodes
+- Bring Your Hero: the first ruleset (SRD 5.2) and character sheets brought from the public builder
+- Encounters: creature definitions and N instances with hit points and initiative, combat tracker views for the GM, the interactive tablet and the TV, secret filtering of enemy statistics, the Creature node
+- The Workshop: walls, measurement, reusable assets
+
+Cloud synchronization is off the backlog; ADR-011 keeps it possible.
 
 ## 28. Architectural decisions
 
@@ -1375,6 +1381,8 @@ Each decision has a file in `docs/adr/` named `ADR-NNN-slug.md` with *Context*, 
 | ADR-038 | Backups, export and portable campaigns: one zip format, import forks, backups outside the folder, one name rule on every system | Accepted | `adr/ADR-038-backups-export-and-portable-campaigns.md` |
 | ADR-039 | Installers are built by CI from the `stable` branch (macOS, Windows, Linux; unsigned) | Accepted, amended by ADR-040 | `adr/ADR-039-installers-built-from-stable.md` |
 | ADR-040 | Going public: three public branches, updates, MIT and a landing page | Accepted | `adr/ADR-040-going-public.md` |
+| ADR-041 | The AI assistant is a LangGraph.js graph of specialized nodes (OpenAI-compatible provider, local embeddings, GM-only proposals) | Accepted | `adr/ADR-041-ai-graph-of-specialized-nodes.md` |
+| ADR-042 | Dungeons from the map editor and the AI are declarative data; AI-written code never runs | Accepted | `adr/ADR-042-dungeons-are-declarative-data.md` |
 
 ## 29. Open architectural decisions
 
@@ -1414,7 +1422,7 @@ Define whether extensions are built-in packages only or may eventually support t
 
 ### AI provider configuration
 
-Decided (ADR-036): no account; the GM enters their own provider key or a local model endpoint, and AI is off by default. Still open: where the key is stored and the consent workflow.
+Decided (ADR-036, ADR-041): no account; one OpenAI-compatible adapter (OpenRouter, Ollama, LM Studio, OpenAI), the key in Electron `safeStorage`, a notice at setup saying where the notes are sent, and AI off by default.
 
 ---
 

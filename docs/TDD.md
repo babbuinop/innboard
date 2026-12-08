@@ -382,7 +382,7 @@ The domain model must be independent of the UI and of any specific RPG ruleset.
 | MapLayer | A layer within a map |
 | TokenDefinition | What N identical tokens share: name, glyph or image, colour, PC flag, aura |
 | TokenInstance | One numbered placement of a definition on a map (position, hidden flag) |
-| Encounter | Creature definitions and instances with hit points and initiative (beta 1.3, ADR-036) |
+| Encounter | Creature definitions and instances with hit points and initiative (the Encounters beta, ADR-036) |
 | Handout | Content shared with players |
 | Device | A browser device with a class (`INTERACTIVE`, `DISPLAY`, `PLAYER`) assigned by the GM |
 | Display | A presentation output |

@@ -30,7 +30,8 @@ jobs:
           include-hidden-files: true
 
   browser:
-    runs-on: macos-latest
+    # Intel: GitHub's Apple silicon runners often never pick a job up.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -59,8 +60,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
-            app: out/mac-arm64/InnBoard.app/Contents/MacOS/InnBoard
+          # Intel builds both dmgs but starts only the x64 app: try the arm64 one by hand.
+          - os: macos-15-intel
+            app: out/mac/InnBoard.app/Contents/MacOS/InnBoard
           - os: windows-latest
             app: out/win-unpacked/InnBoard.exe
           - os: ubuntu-22.04
