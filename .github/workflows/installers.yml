@@ -1,4 +1,4 @@
-# Cross-system checks, browser tests and unsigned installers (ADR-039, ADR-040), for `beta` and `stable`.
+# Cross-system checks and unsigned installers (ADR-039, ADR-040), for `beta` and `stable`.
 name: installers
 on:
   push:
@@ -29,33 +29,10 @@ jobs:
           path: .logs/check.log
           include-hidden-files: true
 
-  browser:
-    # Not Intel: its virtual GPU loses WebGL, and the drawn maps fail.
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version-file: .nvmrc }
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm e2e:install
-      - name: Browser tests, once
-        if: github.ref != 'refs/heads/stable'
-        run: pnpm e2e:ticket --all
-      - name: Browser tests, three times
-        if: github.ref == 'refs/heads/stable'
-        run: pnpm e2e:release
-      - if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: log-browser
-          path: |
-            .logs/e2e-*.log
-            apps/e2e/test-results/
-          include-hidden-files: true
-
+  # No browser job: `pnpm release` already needs the browser tests green three times on the maintainer's Mac for
+  # the tagged commit, and the hosted Macs either never start (Apple silicon) or lose WebGL (Intel).
   installers:
-    needs: [check, browser]
+    needs: [check]
     strategy:
       fail-fast: false
       matrix:

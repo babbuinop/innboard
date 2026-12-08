@@ -26,7 +26,7 @@ The first public beta needs a public home, a way for installed copies to receive
 | `pnpm check` on Linux and Windows | yes | yes | yes |
 | `pnpm check` on macOS | | | yes |
 | Performance timings, report only | yes | | yes |
-| Browser tests (WebKit) | | once | three times |
+| Browser tests (WebKit) | | on the GM's Mac, three times, before the tag (`pnpm release`) | same |
 | Package and smoke test on all three systems | | yes | yes |
 | Draft release and landing page | | yes | decided at `v1.0.0` |
 
