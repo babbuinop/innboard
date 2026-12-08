@@ -1,8 +1,8 @@
-# Cross-system checks and unsigned installers (ADR-039). Only for `beta`, or by hand: never on `dev` pushes.
+# Cross-system checks, browser tests and unsigned installers (ADR-039, ADR-040), for `beta` and `stable`.
 name: installers
 on:
   push:
-    branches: [beta]
+    branches: [beta, stable]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-22.04]
+        # macOS is added for `stable`: on the way there it is checked on the maintainer's own Mac.
+        os: ${{ fromJSON(github.ref == 'refs/heads/stable' && '["windows-latest","ubuntu-22.04","macos-latest"]' || '["windows-latest","ubuntu-22.04"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -28,8 +29,32 @@ jobs:
           path: .logs/check.log
           include-hidden-files: true
 
+  browser:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm e2e:install
+      - name: Browser tests, once
+        if: github.ref != 'refs/heads/stable'
+        run: pnpm e2e:ticket --all
+      - name: Browser tests, three times
+        if: github.ref == 'refs/heads/stable'
+        run: pnpm e2e:release
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: log-browser
+          path: |
+            .logs/e2e-*.log
+            apps/e2e/test-results/
+          include-hidden-files: true
+
   installers:
-    needs: check
+    needs: [check, browser]
     strategy:
       fail-fast: false
       matrix:

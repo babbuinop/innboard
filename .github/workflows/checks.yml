@@ -1,0 +1,30 @@
+# `pnpm check` on every `dev` publish and on pull requests to it (ADR-040). Never given write rights or secrets.
+name: checks
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: log-${{ matrix.os }}
+          path: .logs/check.log
+          include-hidden-files: true

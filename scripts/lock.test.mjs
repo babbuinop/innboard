@@ -138,10 +138,11 @@ test(
     const run = holder(
       lockPath,
       'check',
-      "spawnSync(process.execPath, ['-e', 'setTimeout(() => {}, 5000)']);",
+      "spawnSync(process.execPath, ['-e', \"console.log('stepping'); setTimeout(() => {}, 5000)\"], { stdio: 'inherit' });",
       { detached: true },
     );
-    await waitFor(() => run.output().includes('acquired'), 'the run to take the lock');
+    // Not at "acquired": the signal could arrive before the step exists, and nothing would be interrupted.
+    await waitFor(() => run.output().includes('stepping'), 'the step to start');
     process.kill(-run.child.pid, 'SIGINT'); // the whole process group, as the terminal does
     const { out } = await run.exited;
     assert.ok(

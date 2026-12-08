@@ -143,7 +143,14 @@ describe('character portraits', () => {
       view: 'player',
     });
     await until(() => picker(phone.listening).ownCharacterId === mira, 'the claim');
-    await until(() => display(tv.listening).filter((c) => c.held).length === 2, 'both claims');
+    // Every device that is checked below must have heard of both claims, or an old snapshot reads as a leak.
+    const heard = (all: { held: boolean }[]) => all.filter((c) => c.held).length === 2;
+    await until(() => heard(display(tv.listening)), 'both claims on the TV');
+    await until(() => heard(display(tablet.listening)), 'both claims on the tablet');
+    await until(
+      () => picker(phone.listening).characters.filter((c) => c.portrait === null).length === 1,
+      'the other claim on the phone',
+    );
 
     const seen = (l: Listening) =>
       Object.fromEntries(picker(l).characters.map((c) => [c.name, c.portrait]));

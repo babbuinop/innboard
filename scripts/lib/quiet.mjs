@@ -1,7 +1,7 @@
 // Runs commands with their whole output in a log file and prints only the verdict (ADR-029).
 // Zero dependencies on purpose (ADR-022).
 import { spawnSync } from 'node:child_process';
-import { closeSync, mkdirSync, openSync, readFileSync, writeSync } from 'node:fs';
+import { closeSync, mkdirSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,6 +9,16 @@ export const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 
 const MAX_LINES = 40;
 const FAILURE = /(\bFAIL\b|\bERROR\b|error TS\d+|✗|×|✖|\bError:|AssertionError|ELIFECYCLE)/;
+
+/** Workflow output is plain text (ADR-040): the test tools' marks become words, other pictographs go. */
+export function plain(text) {
+  // A mark counts only where a tool puts it, at the start of a line (after turbo's prefix): "a × b" is a test name.
+  return text
+    .replace(/\x1b\[[0-9;]*m/g, '') // colours would hide a mark from the start of its line
+    .replace(/^((?:\S+:\S+:)?\s*)[✓✔](?=\s)/gm, '$1ok')
+    .replace(/^((?:\S+:\S+:)?\s*)[×✗✘✖](?=\s)/gm, '$1FAIL')
+    .replace(/\p{Extended_Pictographic}\uFE0F?/gu, '');
+}
 
 /** The lines worth reading after a failure: the ones that look like failures, else the end of the log. */
 export function failureExcerpt(text, max = MAX_LINES) {
@@ -53,6 +63,7 @@ export function runSteps(name, steps, { cwd = repoRoot } = {}) {
   } finally {
     closeSync(fd);
   }
+  writeFileSync(logPath, plain(readFileSync(logPath, 'utf8')));
   const seconds = Math.round((Date.now() - started) / 1000);
   if (failed === null) {
     console.log(`${name}: PASS (${seconds}s)`);

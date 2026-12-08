@@ -1438,3 +1438,7 @@ The architecture is successful when:
 - A future hosted backend remains technically feasible.
 
 **Final architectural direction:** InnBoard v1 should be a local-first Electron application backed by a modular Fastify server, with SQLite persistence, a shared TypeScript domain/application core, and browser-based LAN clients. Keep the system deliberately simple at deployment time, but strict about module boundaries, authorization, and synchronization.
+
+## Performance budgets
+
+Measured on a large campaign made on the spot (500 linked notes, 30 maps, 40 tokens, 6 phones, 2 tablets, a TV): the campaign opens in under 2 s, the Campaign manager draws its graph in under 1 s, a token moved on one tablet shows on another in under 300 ms. Run only with `INNBOARD_PERF=1`; they report `OK` or `OVER` and never fail a run (ADR-040).

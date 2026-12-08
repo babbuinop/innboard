@@ -57,7 +57,7 @@ const INPUT_URL = new URL('../../../fixtures/demo-campaign/demo.json', import.me
  * A small HTTP client of the GM: exchanges the key for a session, then sends its cookie. It is not the server's
  * `TestClient` on purpose: this package cannot depend on the server, and the e2e tests and the smoke test use it too.
  */
-class Gm {
+export class Gm {
   private cookie = '';
   constructor(
     private readonly base: string,

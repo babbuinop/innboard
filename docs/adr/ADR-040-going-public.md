@@ -19,6 +19,19 @@ The first public beta needs a public home, a way for installed copies to receive
 - **Licence: MIT**, no contributor agreement. Outside work still arrives as patches ported to `master` (ADR-031 amendment). Because the public commits have a neutral author, each contributor is credited in the list in `CONTRIBUTING.md`, added when the patch lands, unless they ask not to be. So that they also appear in the host's contributor graph, the next `dev` sync commit carries a `Co-authored-by` for them, the only exception to ADR-031's "no trailer". The GM asks for it with an empty commit of their own carrying `Credit: <id>+<login>@users.noreply.github.com`; the publish script reads that trailer only from commits the GM authored (a ported patch keeps its contributor as author, so nothing written in a patch is read), refuses any other kind of address, builds the trailer's name from the login, and runs it through the leak check. It remembers the last published `master` commit in a local ref (`refs/publish/dev-source`), so each credit goes out once.
 - **The landing page** is a static page kept on `master` (on the allowlist) and deployed to the host's pages from `beta`: what the product is, screenshots of the demo campaign only, a download button for the visitor's system, first-launch help for the unsigned-app warnings, and a link to the source. It is the address that is shared; the repository is one click further.
 
+## Amendment (2026-12-08): what runs on which branch
+
+| What runs | `dev` and pull requests to it | `beta` | `stable` |
+| --- | --- | --- | --- |
+| `pnpm check` on Linux and Windows | yes | yes | yes |
+| `pnpm check` on macOS | | | yes |
+| Performance timings, report only | yes | | yes |
+| Browser tests (WebKit) | | once | three times |
+| Package and smoke test on all three systems | | yes | yes |
+| Draft release and landing page | | yes | decided at `v1.0.0` |
+
+Workflow output is plain text: the scripts turn the test tools' marks into words.
+
 ## Consequences
 
 - MIT allows commercial reuse, including a paid version by someone else. Accepted.

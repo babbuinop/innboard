@@ -1,0 +1,28 @@
+# Performance timings on the large campaign (ADR-040): a report in the run's summary, never a red build.
+name: performance
+on:
+  push:
+    branches: [dev, stable]
+  pull_request:
+    branches: [dev]
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: macos-latest
+    continue-on-error: true
+    env:
+      INNBOARD_PERF: '1'
+      INNBOARD_PERF_REPORT: ${{ github.workspace }}/performance.txt
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm e2e:install
+      - run: pnpm e2e:ticket tests/flows/performance.spec.ts --project "iPad (WebKit)" --project "Desktop Safari (WebKit)"
+      - run: pnpm --filter @innboard/server exec vitest run test/campaigns/performance.test.ts
+      - if: always()
+        run: cat performance.txt | tee -a "$GITHUB_STEP_SUMMARY"
