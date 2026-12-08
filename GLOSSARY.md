@@ -52,6 +52,10 @@ _Avoid_: editor, planning dashboard, prep screen
 The list of campaigns the GM console knows, wherever their folders are. Removing a campaign from the library forgets where it is and never deletes it.
 _Avoid_: campaign list, recent campaigns
 
+**Demo campaign**:
+The fictional campaign that ships with InnBoard, in English and Italian, for a new GM to explore the app and for the checks done by hand. **Try the demo campaign** makes a fresh copy, which from then on is an ordinary campaign.
+_Avoid_: sample campaign, tutorial, example campaign
+
 **Table**:
 Everything the players see during a session: the shared screens and the phones.
 _Avoid_: game view, player side

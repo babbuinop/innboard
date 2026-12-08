@@ -29,3 +29,9 @@ Decided with the GM on 2026-12-06 and 2026-12-07. The alternatives were a custom
 - The database, notes and pack code are still copied whole in every backup: they are small, and they change every evening.
 - The same reader serves restore and import, so both get the same archive checks.
 - Remote or cloud backups (E12) can reuse the archive as their unit.
+
+## Amendment: the shipped demo campaign (2026-12-08)
+
+The demo campaign ships inside the app as one export per language, built at release time by running the demo builder through the public API; neither a database nor a zip is committed. **Try the demo campaign** is an ordinary import of that export, with one exception: its pack code is on without a confirmation, because it is part of the application the GM already runs. The exception belongs to that action alone. The same demo exported and imported by hand is confirmed like any other archive.
+
+The alternative was running the builder inside the app when the button is pressed, which would put the builder and its fixtures into the product.

@@ -235,8 +235,13 @@ function watchPageProblems(window: BrowserWindow): string[] {
     const level = first && typeof first === 'object' && 'message' in first ? first.level : args[1];
     const message =
       first && typeof first === 'object' && 'message' in first ? first.message : args[2];
-    // A machine with no GPU (the Linux runner): Pixi probes WebGPU, Chromium says this, the map still draws.
-    if (message === 'No available adapters.') return;
+    // A machine with no GPU (the Linux and Intel macOS runners): Pixi probes WebGPU, Chromium says one of these,
+    // Pixi falls back to WebGL and the map still draws (`mapStarted` checks that).
+    if (
+      message === 'No available adapters.' ||
+      message === 'Failed to create WebGPU Context Provider'
+    )
+      return;
     if (level === 'error' || level === 'warning' || level === 2 || level === 3)
       pageProblems.push(String(message));
   });
