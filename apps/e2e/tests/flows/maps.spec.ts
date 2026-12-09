@@ -339,7 +339,7 @@ test.describe('building a map in the GM console', () => {
     );
   });
 
-  test('creates a dungeon, uploads a map, calibrates the grid, draws an area and adds the player version', async ({
+  test('creates a dungeon, uploads a map, calibrates the grid, draws an area and adds the player version @check-8', async ({
     page,
     table,
   }) => {

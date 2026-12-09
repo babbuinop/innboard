@@ -141,7 +141,7 @@ const dungeonsOf = async (gm: TestClient) =>
     .dungeons.map((dungeon) => dungeon.name);
 
 describe('adding a campaign folder', () => {
-  it('adds a folder from anywhere on disk, with the name it carries, and opens it', async () => {
+  it('adds a folder from anywhere on disk, with the name it carries, and opens it @check-10', async () => {
     const { path, id } = await madeElsewhere('Forgotten Keep', 'Cellar');
     const here = await boot();
 

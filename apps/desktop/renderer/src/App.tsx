@@ -435,7 +435,9 @@ export function App({ api = defaultGmApi, realtime, createMapView, paneStore }: 
           />
         )}
         {page === 'sessions' && <SessionsScreen api={api} busy={gm.busy} act={gm.act} />}
-        {page === 'settings' && <SettingsPage result={result} mode={mode} />}
+        {page === 'settings' && (
+          <SettingsPage result={result} mode={mode} api={api} busy={gm.busy} act={gm.act} />
+        )}
       </ConsoleFrame>
       {curtain.covered && <Curtain onUncover={curtain.uncover} />}
     </>

@@ -159,6 +159,7 @@ export async function startServer(config: ServerConfig, logger?: Logger): Promis
         // The cause names files and code: it goes to the log, never to a device (ADR-032).
         (error) => log.warn({ err: error }, 'the campaign pack could not be used'),
         (error) => log.error({ err: error }, 'the backup before a migration failed'),
+        config.demoDir,
       ),
       slot: campaign,
       session,

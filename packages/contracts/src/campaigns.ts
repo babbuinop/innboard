@@ -1,8 +1,15 @@
 import { z } from 'zod';
+import { SUPPORTED_LOCALES } from '@innboard/domain';
 import { singleResponse } from './http.js';
 
 /** `POST /api/v1/campaigns` (API §8): a new campaign is only a name. The domain trims and checks its length. */
 export const createCampaignRequestSchema = z.object({ name: z.string().max(1000) }).strict();
+
+/** `POST /api/v1/campaigns/demo` (API §8): the language of the demo copy. */
+export const tryDemoRequestSchema = z.object({ language: z.enum(SUPPORTED_LOCALES) }).strict();
+
+/** `GET /api/v1/campaigns/demo`: whether this installation has made a demo copy. */
+export const demoStateResponseSchema = singleResponse(z.object({ tried: z.boolean() }));
 
 /** `POST /api/v1/campaigns/add-folder` and `…/:campaignId/locate` (API §8): the folder's absolute path. */
 export const campaignFolderRequestSchema = z.object({ path: z.string().max(10_000) }).strict();

@@ -231,7 +231,7 @@ test.describe('tokens at the table', () => {
     test.skip(table.lanUrl === null, table.noLanReason ?? 'No LAN address.');
   });
 
-  test('every device draws the visible tokens in their colours, and nothing at all of a hidden one', async ({
+  test('every device draws the visible tokens in their colours, and nothing at all of a hidden one @check-9', async ({
     page,
     table,
   }, testInfo) => {
@@ -274,7 +274,7 @@ test.describe('tokens at the table', () => {
     await expectDisc(canvas, cells.goblin, SKY);
   });
 
-  test('the tablet drags a PC and no other token, and a forged move of a monster is refused', async ({
+  test('the tablet drags a PC and no other token, and a forged move of a monster is refused @check-9', async ({
     page,
     table,
   }, testInfo) => {
@@ -316,7 +316,10 @@ test.describe('tokens at the table', () => {
     expect(problems).toEqual([]);
   });
 
-  test('a phone moves its own token and only that one', async ({ page, table }, testInfo) => {
+  test('a phone moves its own token and only that one @check-9', async ({
+    page,
+    table,
+  }, testInfo) => {
     test.skip(testInfo.project.name !== 'iPhone (WebKit)', 'A player’s phone only.');
     const problems = watchProblems(page);
     const { cells } = await setUpTable(table);
@@ -380,7 +383,7 @@ test.describe('tokens at the table', () => {
     expect(problems).toEqual([]);
   });
 
-  test('a phone chooses its character, and cannot take one another phone holds', async ({
+  test('a phone chooses its character, and cannot take one another phone holds @check-9', async ({
     page,
     table,
   }, testInfo) => {
@@ -499,7 +502,7 @@ test.describe('characters and tokens in the GM console', () => {
     expect(problems).toEqual([]);
   });
 
-  test('NPC copies are placed while planning, on a map the table is not showing', async ({
+  test('NPC copies are placed while planning, on a map the table is not showing @check-22', async ({
     page,
     table,
   }, testInfo) => {

@@ -270,7 +270,7 @@ test.describe('a drawn map on a device at the table', () => {
     await table.api('POST', `${table.scope}/characters`, { json: { name: 'Mira' } });
   });
 
-  test('is drawn on the screen: the rooms the GM revealed, a hidden room as nothing, and the tokens above', async ({
+  test('is drawn on the screen: the rooms the GM revealed, a hidden room as nothing, and the tokens above @check-12', async ({
     page,
     table,
   }, testInfo) => {
@@ -354,7 +354,7 @@ test.describe('a drawn map on a device at the table', () => {
     expect(problems).toEqual([]);
   });
 
-  test('a room the GM reveals and an overlay the GM switches on appear on the screen, and go again when switched back', async ({
+  test('a room the GM reveals and an overlay the GM switches on appear on the screen, and go again when switched back @check-13', async ({
     page,
     table,
   }, testInfo) => {

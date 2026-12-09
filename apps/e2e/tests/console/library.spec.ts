@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { buildDemoCampaign } from '@innboard/test-utils';
 import { expect, test, type TableServer } from '../fixtures.js';
 
@@ -220,7 +222,8 @@ test.describe('the campaign library', () => {
     await expect(badges('Entrance hall')).toHaveText([
       'On the table',
       'Picture',
-      '1 room',
+      '2 rooms',
+      '3 tokens',
       'Calibrate the grid',
     ]);
     await expect(badges('Reading room')).toHaveText([
@@ -244,5 +247,30 @@ test.describe('the campaign library', () => {
     await studio.getByTestId('nav-maps').click();
     await expect(page.getByRole('heading', { name: 'Maps', level: 1 })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Entrance hall' })).toHaveCount(0);
+  });
+
+  // Last in the file: its copy is also called "Demo campaign", which the test above builds for itself.
+  test('offers the demo in the library until it is tried, then in Settings @check-1', async ({
+    page,
+    table,
+  }) => {
+    execFileSync(process.execPath, ['--import', 'tsx', 'scripts/demo-exports.mts', table.demoDir], {
+      cwd: fileURLToPath(new URL('../../../../', import.meta.url)),
+    });
+    await table.stopSession();
+    await page.goto(`${table.planningUrl}/gm/`);
+    await page.getByTestId('nav-campaign').click();
+    await page.getByTestId('campaign-close').click();
+
+    await page.getByTestId('campaign-library').getByTestId('try-demo').click();
+    await expect(page.getByTestId('open-campaign')).toContainText('Demo campaign');
+
+    await page.getByTestId('nav-library').click();
+    await expect(page.getByTestId('campaign-open-now')).toBeVisible();
+    await expect(page.getByTestId('try-demo')).toHaveCount(0);
+
+    await page.getByTestId('nav-settings').click();
+    await page.getByTestId('try-demo').click();
+    await expect(page.getByTestId('open-campaign')).toContainText(/Demo campaign \d/);
   });
 });

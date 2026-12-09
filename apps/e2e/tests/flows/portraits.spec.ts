@@ -64,7 +64,7 @@ async function join(page: Page, table: TableServer, deviceClass: string): Promis
   await table.assign((await id.textContent())!, deviceClass);
 }
 
-test('a phone shows the portrait in its picker, its header and its Character tab; no portrait keeps the initial', async ({
+test('a phone shows the portrait in its picker, its header and its Character tab; no portrait keeps the initial @check-24', async ({
   page,
   table,
 }, testInfo) => {
@@ -84,7 +84,7 @@ test('a phone shows the portrait in its picker, its header and its Character tab
   await expectLoaded(page.getByTestId('character-frame').getByTestId('character-portrait'));
 });
 
-test('the Idle screen of the tablet and the TV shows the portrait beside the name of a free character', async ({
+test('the Idle screen of the tablet and the TV shows the portrait beside the name of a free character @check-24', async ({
   page,
   table,
 }, testInfo) => {

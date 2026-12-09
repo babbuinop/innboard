@@ -106,6 +106,17 @@ Characteristics:
 
 The visual system should work equally well for fantasy, science fiction, horror, and contemporary role-playing campaigns.
 
+## 2.3 Lamplight (E20)
+
+Decided 2026-12-08 and 2026-12-09, for the Lamplight skin. It replaces the direction in §2.2 when a surface gets its skin; until then the code still follows §2.2, §3.1, §3.3 and §4.1.
+
+- **Fantasy-heavier than §2.2**, through materials and light, not ornament. Materials: parchment and leather textures, ink lines, wax-seal badges (cartoon style, pastel colours, details still open). Light: lamp glow, warm edges, candlelit highlights. No decorative corners or engraved dividers. Genre neutrality is no longer a goal.
+- **Solid surfaces.** No glass effect: no translucent panels, no backdrop blur.
+- **Dark first**, light designed on the same idea (§3.4). TV always dark (§3.3).
+- **Hover opens panels on the console**; tap, click and keyboard focus open them on every device. Nothing is hover-only (§10).
+- **Components** follow the GM's references (icon rail with dot grid, collapsible tree with underlined tabs, cards with a glowing card for what matters, a floating dock opening a rich panel, inline chips opening a second card). Mood comes from the palette, not from the references.
+- Texture strength, glow strength and where the wax seal appears besides handouts are chosen per surface, on the real screens.
+
 ---
 
 # 3. Color system
@@ -157,7 +168,7 @@ Use semantic colors consistently:
 
 ## 3.3 Light theme
 
-A light theme should be supported as a future-compatible extension.
+Both themes ship with Lamplight (E20-US01): a device follows its system setting, the console also has a toggle kept on that device only, and the TV is always dark.
 
 Its direction should be inspired by parchment and paper rather than pure white.
 
@@ -174,9 +185,37 @@ Suggested foundation:
 | `text-secondary` | `#66645C` |
 | `accent` | `#80643A` |
 
-Dark theme is the initial default.
+Dark is the default when the system expresses no preference.
 
-The architecture should use semantic tokens so that introducing a light theme does not require rewriting components.
+## 3.4 Lamplight palette (E20)
+
+Decided 2026-12-09: **Midnight brass** (dark) and **Paper & brass** (light). Midnight blue is the night in dark and the ink in light; brass is the action colour in both, always with dark text on it. These values replace §3.1 and §3.3 when a surface gets its skin. Tokens marked *open* are set while designing the console.
+
+| Token | Dark | Light | Usage |
+|---|---|---|---|
+| `background` | `#151B26` | `#F4ECD8` | Application background |
+| inset | `#0E131B` | `#E8DCBE` | Rail, map ground, wells |
+| `surface-1` | `#1E2738` | `#FBF6EA` | Main panels |
+| `surface-2` | *open* | *open* | Secondary panels |
+| `surface-3` | `#2B3850` | `#D6DEEA` | Elevated and selected |
+| `border` (ink line) | text 20 % over background | text 32 % over background | Borders and separators |
+| `text-primary` | `#EEE3B0` | `#1E2738` | Primary text |
+| `text-secondary` | `#A9A58E` | `#4F5B70` | Secondary text |
+| `text-muted` | *open* | *open* | Supporting text |
+| `accent` (brass) | `#D4A853` | `#D4A853` | Primary actions, fill only |
+| text on accent | `#151B26` | `#151B26` | Labels on brass |
+| glow | `#E9B44C` | `#B8862E` | Lamp glow, active tab, selected edge |
+| `success` | `#8FB47E` | `#3E7A4E` | Success states |
+| `danger` | `#D9644A` | `#A8341F` | Errors and destructive actions |
+| `accent-hover`, `accent-subtle`, `warning`, `info` | *open* | *open* | |
+
+Rules:
+
+- Brass is a fill, never text, in either theme.
+- The light glow is about 2.8:1 on the background: outlines, underlines and glows only, never text.
+- The rejected palettes (the night-purple dark one and the cream, mint, blue-grey and orange light one) are not used.
+
+Components use semantic tokens only, so a theme or a design variant changes token values, never components.
 
 ---
 
@@ -196,6 +235,12 @@ The serif font should be used selectively for campaign titles, chapter headings,
 It must not be used for dense controls or small interface labels.
 
 Fonts are **bundled with the application** and served from the local server: no CDN, no external font service. Inter is self-hosted (variable `woff2`, Latin and Latin Extended so accented Italian and English both render). Georgia is a system font on Apple devices and is used only with a serif fallback stack. The interface must remain correct if a font fails to load.
+
+**Lamplight (E20), decided 2026-12-09**, replaces the pair above when a surface gets its skin:
+
+- **IM Fell English SC** for titles and headings only. It is small caps only, so titles read in capitals.
+- **Alice** for all other text, controls and labels included.
+- Both are OFL and bundled like Inter (Latin and Latin Extended). Each has a single weight: emphasis comes from size, colour or switching face, never a synthetic bold. Check the Italian accents and Alice at phone sizes when bundling.
 
 ## 4.2 Type scale
 

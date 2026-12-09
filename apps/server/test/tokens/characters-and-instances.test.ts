@@ -802,7 +802,7 @@ describe('secret search over everything a non-GM receives', () => {
 describe('Name on TV', () => {
   const nameOf = (l: Listening, label: string) => at(l, label)?.name;
 
-  it('the TV writes the definition name under every visible instance, no number, only when switched on', async () => {
+  it('the TV writes the definition name under every visible instance, no number, only when switched on @check-24', async () => {
     const t = await table();
     await t.gm.put('/api/v1/table/map', { body: { mapId: t.mapId }, view: 'gm' });
     const named = await t.definition('Marsh goblin', { nameOnTv: true });

@@ -85,6 +85,11 @@ function setup(
       }),
       create: async () => {},
       removeCreated: async () => {},
+      demoExport: () => {
+        throw new Error('not used');
+      },
+      demoTried: async () => false,
+      markDemoTried: async () => {},
       prepareImport: async () => {
         throw new Error('not used');
       },

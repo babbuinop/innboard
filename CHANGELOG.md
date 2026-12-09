@@ -2,6 +2,11 @@
 
 Releases follow ADR-027. Dates are the day the release was committed.
 
+## v1.0.0-beta.2 — The Demo Table (2026-12-09)
+
+- **The Demo Table.** **Try the demo campaign** in the library (and later in Settings) makes a separate, numbered, ordinary copy of a fictional campaign in the console's language (`en` or `it`) and opens it: a drawn map and a picture map, hidden rooms and tokens, two free characters, one published handout, a session script with linked notes. Its pack code runs without confirmation; a demo exported and imported by hand still asks. Built through the public API at build time and carried by the installers.
+- **Manual checks.** Every README check starts from "open the demo", and names its automated test or is marked hand-only; a script test fails when it is neither. The landing page's screenshots are retaken from the demo by a script.
+
 ## v1.0.0-beta.1 — First public beta (2026-12-08)
 
 The product is now **InnBoard**, public under the MIT licence (ADR-040).

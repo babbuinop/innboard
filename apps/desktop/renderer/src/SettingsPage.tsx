@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
+import type { Api } from '@innboard/client';
 import { SUPPORTED_LOCALES, type SupportedLocale } from '@innboard/domain';
 import { useTranslation } from '@innboard/i18n/react';
 import { Button } from '@innboard/ui';
 import { storeLocale } from './locale.js';
+import { TryDemo } from './TryDemo.js';
 import { UpdateSetting } from './Updates.js';
 import type { StatusState } from './useBackendStatus.js';
 
@@ -21,7 +23,13 @@ function StatusCard({ label, id, children }: { label: string; id: string; childr
 export function SettingsPage({
   result,
   mode,
+  api,
+  busy,
+  act,
 }: {
+  api: Api;
+  busy: boolean;
+  act(action: () => Promise<unknown>): Promise<void>;
   result: StatusState;
   /** `null` while neither the snapshot nor the backend has said. */
   mode: 'PLANNING' | 'SESSION' | null;
@@ -55,6 +63,15 @@ export function SettingsPage({
       </div>
 
       <UpdateSetting />
+
+      <TryDemo
+        api={api}
+        act={act}
+        disabled={busy || mode === 'SESSION'}
+        when="tried"
+        variant="outline"
+        reason={mode === 'SESSION' ? t('campaigns:header.locked') : undefined}
+      />
 
       <section
         aria-live="polite"

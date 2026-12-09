@@ -54,5 +54,13 @@ await waitFor(`${DEV_URL}/gm/`);
 const build = spawnSync('tsup', [], { stdio: 'inherit' });
 if (build.status !== 0) shutdown(build.status ?? 1);
 
+// What **Try the demo campaign** copies, rebuilt each time so it never goes stale.
+const demo = spawnSync(
+  process.execPath,
+  ['--import', 'tsx', 'scripts/demo-exports.mts', 'apps/desktop/dist/demo'],
+  { stdio: 'inherit', cwd: new URL('../../../', import.meta.url) },
+);
+if (demo.status !== 0) shutdown(demo.status ?? 1);
+
 const app = run(electron, ['.'], { env: { ...process.env, VITE_DEV_SERVER_URL: DEV_URL } });
 app.on('exit', (code) => shutdown(code ?? 0));

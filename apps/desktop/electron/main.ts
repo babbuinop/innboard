@@ -103,6 +103,8 @@ function configFor(): ServerConfig {
     // The table views for every device, and the GM console for the GM only (ADR-024).
     tableWebDir: join(__dirname, 'table'),
     gmAppDir: join(__dirname, 'gm'),
+    // Written by the build and by `pnpm dev` (scripts/demo-exports.mts).
+    demoDir: join(__dirname, 'demo'),
   };
 }
 
@@ -456,7 +458,7 @@ async function runRestartSmokeTest(
       const campaigns = await (await fetch('/api/v1/campaigns', { headers: { 'x-view': 'gm' } })).json();
       const scope = '/api/v1/campaigns/' + (campaigns.data.find((entry) => entry.open)?.id ?? 'none');
       const maps = await (await fetch(scope + '/maps', { headers: { 'x-view': 'gm' } })).json();
-      return {
+      const seen = {
         origin: location.origin,
         openName: el('open-campaign')?.textContent ?? null,
         library: !!el('campaign-library'),
@@ -465,8 +467,20 @@ async function runRestartSmokeTest(
         mapNames: (maps.data?.dungeons ?? []).flatMap((d) => d.maps.map((m) => m.name)),
         paneLayout: await window.innBoard?.paneLayout.load(),
       };
+      // Last, as it opens the copy: the proof that this build carries both demo exports (ADR-038, amendment).
+      const demoStatuses = [];
+      for (const language of ['en', 'it']) {
+        const demo = await fetch('/api/v1/campaigns/demo', {
+          method: 'POST',
+          headers: { 'x-view': 'gm', 'content-type': 'application/json' },
+          body: JSON.stringify({ language }),
+        });
+        demoStatuses.push(demo.status);
+      }
+      return { ...seen, demoStatuses };
     })()
   `)) as {
+    demoStatuses: number[];
     origin: string;
     openName: string | null;
     library: boolean;
@@ -483,6 +497,7 @@ async function runRestartSmokeTest(
     contentCameBack: observed.mapNames.includes('Smoke map'),
     // The pane layout is the application's own file, so it is still there after the app has been closed (§9.4.1).
     paneLayoutCameBack: observed.paneLayout === SMOKE_LAYOUT,
+    demoCopied: observed.demoStatuses.join() === '201,201',
     noPageErrors: pageProblems.length === 0,
   };
   console.log('SMOKE_RESULT ' + JSON.stringify({ restart: true, observed, checks, pageProblems }));

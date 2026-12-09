@@ -20,6 +20,8 @@ export interface ServerConfig {
   tableWebDir: string | null;
   /** The built GM console, served only to the GM at `/gm/`. */
   gmAppDir: string | null;
+  /** The demo campaign's exports, `demo-<language>.zip`, built with the application (ADR-038, amendment). */
+  demoDir: string | null;
 
   // Seams for tests; the defaults are what runs for real.
   /** A fixed GM key instead of a generated one. */
@@ -96,6 +98,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, entryDir: string): ServerConf
     },
     tableWebDir: env.INNBOARD_TABLE_DIR ? resolve(env.INNBOARD_TABLE_DIR) : null,
     gmAppDir: env.INNBOARD_GM_DIR ? resolve(env.INNBOARD_GM_DIR) : null,
+    demoDir: env.INNBOARD_DEMO_DIR ? resolve(env.INNBOARD_DEMO_DIR) : null,
     latency: env.INNBOARD_LATENCY === '1',
   };
 }

@@ -6,11 +6,7 @@ import {
   gmMapsResponseSchema,
   gmTokensModuleSchema,
 } from '@innboard/contracts';
-import {
-  expectNoSecret,
-  fictionalPackDir,
-  fictionalPackMarkers as marker,
-} from '@innboard/test-utils';
+import { demoMarkers as marker, expectNoSecret } from '@innboard/test-utils';
 import { Evening, type Device } from '../../src/harness/index.js';
 import {
   bootTestServer,
@@ -90,7 +86,7 @@ describe('an evening on the demo campaign', () => {
     // Beat 1: the table opens on the first map, with its hidden vault covered.
     await t.everyScreen('the first map, with its hidden area covered', (s) => {
       const map = t.tableMap(s);
-      return map?.id === entrance.id && map.covers.length === 1;
+      return map?.id === entrance.id && map.covers.length === 2 && t.tableTokens(s).length === 2;
     });
 
     // Beat 2: the GM switches to the drawn map. Nothing is revealed yet: no screen has the vault or the barricade.
@@ -111,7 +107,7 @@ describe('an evening on the demo campaign', () => {
     await t.everyScreen('the revealed rooms, and not the vault', async (s) => {
       const svg = await t.picture(s);
       return (
-        svg.includes('Annex') && !svg.includes(marker.vault) && !svg.includes(marker.barricade)
+        svg.includes(marker.annex) && !svg.includes(marker.vault) && !svg.includes(marker.barricade)
       );
     });
     expect(await t.picture(t.tv)).not.toBe(before);
@@ -180,12 +176,10 @@ describe('an evening on the demo campaign', () => {
       (s) => t.tableMap(s)?.id === gallery.id && t.tableTokens(s).length === 4,
     );
 
-    // Beat 7: a handout is published, granted to Ada alone, and shown on the tablet and the TV.
+    // Beat 7: a published handout is granted to Ada alone, and shown on the tablet and the TV.
     const handouts = gmHandoutsModuleSchema.parse(await t.data('/api/v1/handouts')).handouts;
     const letter = handouts.find((h) => h.title === 'A water-stained letter')!;
-    expect((await t.gm.post(`/api/v1/handouts/${letter.id}/publish`, { view: 'gm' })).status).toBe(
-      204,
-    );
+    expect(letter.status).toBe('PUBLISHED');
     expect(
       (await t.gm.put(`/api/v1/handouts/${letter.id}/grants/${t.characterId('Ada')}`)).status,
     ).toBe(204);
@@ -226,11 +220,11 @@ describe('an evening on the demo campaign', () => {
       marker.barricadeLabel, // the overlay's label, though the overlay itself was shown for a while
       gallery.name,
       reading.name,
-      'fictional/rooms',
+      'demo/gallery',
+      'Water wraith', // hidden on the table map
       'The Sunken Archive',
       'Demo campaign',
       'A torn plan', // a picture handout that was never published
-      fictionalPackDir,
       join(t.test.campaignDir(), 'pack'),
       t.test.campaignDir(),
     ];

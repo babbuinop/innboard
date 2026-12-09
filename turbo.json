@@ -2,6 +2,15 @@
   "$schema": "https://turborepo.com/schema.json",
   "tasks": {
     "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
+    "@innboard/desktop#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/fixtures/**",
+        "$TURBO_ROOT$/scripts/demo-exports.mts"
+      ],
+      "outputs": ["dist/**"]
+    },
     "typecheck": { "dependsOn": ["^typecheck"] },
     "lint": {},
     "test": { "dependsOn": ["^build"] },

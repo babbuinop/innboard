@@ -253,7 +253,7 @@ test.describe('a handout on the tablet', () => {
     expect(problems).toEqual([]);
   });
 
-  test('is closed by the table: the map comes back and the GM’s console sees it', async ({
+  test('is closed by the table: the map comes back and the GM’s console sees it @check-20', async ({
     page,
     browser,
     table,

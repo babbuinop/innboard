@@ -109,6 +109,8 @@ export function fakeApi(overrides: Partial<Record<keyof Api, unknown>> = {}): Ap
     nameProblems: reject,
     backups: async () => [],
     orphanBackups: async () => [],
+    demoTried: async () => false,
+    tryDemo: async () => 'demo',
     rebuildCampaign: reject,
     createCampaign: reject,
     openCampaign: reject,

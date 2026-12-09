@@ -297,7 +297,7 @@ test.describe('Session mode on the GM’s computer', () => {
     }
   });
 
-  test('edits another map without showing it, and Show on table is the only thing that moves the table', async ({
+  test('edits another map without showing it, and Show on table is the only thing that moves the table @check-25', async ({
     page,
     browser,
     table,
@@ -486,7 +486,7 @@ test.describe('Session mode on the GM’s computer', () => {
     expect(problems).toEqual([]);
   });
 
-  test('drags a token from the pane onto the map, moves it and takes it off, while the TV and the tablet follow', async ({
+  test('drags a token from the pane onto the map, moves it and takes it off, while the TV and the tablet follow @check-16', async ({
     page,
     browser,
     table,
@@ -572,7 +572,7 @@ test.describe('Session mode on the GM’s computer', () => {
     }
   });
 
-  test('places, moves and takes off a token and reveals a room from the keyboard', async ({
+  test('places, moves and takes off a token and reveals a room from the keyboard @check-21', async ({
     page,
     browser,
     table,
@@ -657,7 +657,7 @@ test.describe('Session mode on the GM’s iPad', () => {
     test.skip(testInfo.project.name !== IPAD, 'The GM’s own tablet.');
   });
 
-  test('drags tokens by touch pointer events: from the pane, on the map and off it', async ({
+  test('drags tokens by touch pointer events: from the pane, on the map and off it @check-18', async ({
     page,
     table,
   }) => {
@@ -694,7 +694,7 @@ test.describe('Session mode on the GM’s iPad', () => {
     expect(problems).toEqual([]);
   });
 
-  test('works by touch at the LAN address: a tap reveals a room, the dock opens and closes panes', async ({
+  test('works by touch at the LAN address: a tap reveals a room, the dock opens and closes panes @check-18', async ({
     page,
     table,
   }) => {

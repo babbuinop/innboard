@@ -337,7 +337,7 @@ describe('adding a drawn map from the pack, and a map that cannot be drawn', () 
     expect((await gm.get('/api/v1/maps')).status).toBe(200);
   });
 
-  it('marks a drawing that throws as broken for the GM, and tells the table only "not available"', async () => {
+  it('marks a drawing that throws as broken for the GM, and tells the table only "not available" @check-17', async () => {
     const t = await drawnTable();
     const broken = await t.drawn({ name: 'The broken floor', drawingRef: 'fictional/throws' });
     expect(broken.status).toBe(201);
@@ -514,7 +514,7 @@ describe('what the GM sets on a drawn map reaches every screen', () => {
     );
   });
 
-  it('redraws every screen when a display option is switched, and the GM sees the new state', async () => {
+  it('redraws every screen when a display option is switched, and the GM sees the new state @check-14', async () => {
     const t = await drawnTable();
     const { id } = await t.drawn(revealedHallAndAnnex);
     const { pictures } = await screens(t);

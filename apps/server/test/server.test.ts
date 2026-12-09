@@ -152,7 +152,7 @@ describe('Start and End session', () => {
     expect((await phone.get('/api/v1/system/network')).status).toBe(403);
   });
 
-  it('opens a LAN listener that answers, and closes it again; both are idempotent', async () => {
+  it('opens a LAN listener that answers, and closes it again; both are idempotent @check-3', async () => {
     const test = await boot();
     const gm = await gmOn(test.server.url);
     const before = networkResponseSchema.parse((await gm.get('/api/v1/system/network')).json).data;

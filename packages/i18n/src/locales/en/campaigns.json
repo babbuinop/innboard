@@ -1,4 +1,7 @@
 {
+  "demo": {
+    "try": "Try the demo campaign"
+  },
   "library": {
     "title": "Campaign library",
     "description": "Choose the campaign to prepare or play. Each campaign is a folder of its own.",

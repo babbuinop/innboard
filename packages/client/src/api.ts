@@ -8,6 +8,8 @@ import {
   campaignFolderRequestSchema,
   createCampaignRequestSchema,
   describeCampaignRequestSchema,
+  demoStateResponseSchema,
+  tryDemoRequestSchema,
   renameCampaignRequestSchema,
   createdResponseSchema,
   packDrawingsResponseSchema,
@@ -58,7 +60,12 @@ import {
   type SessionState,
   type ViewNameValue,
 } from '@innboard/contracts';
-import { MAX_IMAGE_BYTES, type ErrorCode, type ErrorDetail } from '@innboard/domain';
+import {
+  MAX_IMAGE_BYTES,
+  type ErrorCode,
+  type ErrorDetail,
+  type SupportedLocale,
+} from '@innboard/domain';
 import type { ZodType, z } from 'zod';
 
 /** The single-use code behind Open TV window (ADR-033). */
@@ -290,6 +297,18 @@ export function createApi({ view, fetchImpl, baseUrl = '', campaignId }: ApiOpti
         file: await response.blob(),
       };
     },
+    /** Whether this installation has made a demo copy. */
+    demoTried: async (): Promise<boolean> =>
+      data(await request('GET', '/api/v1/campaigns/demo', { schema: demoStateResponseSchema }))
+        .tried,
+    /** A fresh copy of the demo campaign in this language, opened; returns its id. */
+    tryDemo: async (language: SupportedLocale): Promise<string> =>
+      data(
+        await request('POST', '/api/v1/campaigns/demo', {
+          body: tryDemoRequestSchema.parse({ language }),
+          schema: createdResponseSchema,
+        }),
+      ).id,
     /** A new campaign from an export; returns its id. It is not opened. */
     importCampaign: async (file: Blob): Promise<string> =>
       data(

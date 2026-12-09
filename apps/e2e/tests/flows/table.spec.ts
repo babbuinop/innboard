@@ -35,7 +35,7 @@ async function shortIdOf(page: Page): Promise<string> {
 }
 
 test.describe('a device on the LAN', () => {
-  test('joins over plain HTTP, which is NOT a secure context, and shows its ID and the QR code', async ({
+  test('joins over plain HTTP, which is NOT a secure context, and shows its ID and the QR code @check-4', async ({
     page,
     table,
   }) => {
@@ -55,7 +55,7 @@ test.describe('a device on the LAN', () => {
     expect(problems).toEqual([]);
   });
 
-  test('moves on to its view by itself when the GM assigns it, and stays there after a reload', async ({
+  test('moves on to its view by itself when the GM assigns it, and stays there after a reload @check-5', async ({
     page,
     table,
   }, testInfo) => {
@@ -126,7 +126,7 @@ test.describe('a device on the LAN', () => {
     expect(key).toBe(403);
   });
 
-  test('becomes the tablet by opening the tablet QR link, once, and the token leaves the address bar', async ({
+  test('becomes the tablet by opening the tablet QR link, once, and the token leaves the address bar @check-6', async ({
     page,
     table,
   }) => {
@@ -145,7 +145,7 @@ test.describe('a device on the LAN', () => {
     await second.close();
   });
 
-  test('says so when the session ends, and recovers when it starts again', async ({
+  test('says so when the session ends, and recovers when it starts again @check-7', async ({
     page,
     table,
   }, testInfo) => {

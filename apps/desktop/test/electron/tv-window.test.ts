@@ -66,7 +66,7 @@ function fakeWindows() {
 }
 
 describe('Open TV window, in the main process (ADR-033)', () => {
-  it('joins, spends the code, and opens the display view with the cookie handed over out of band', async () => {
+  it('joins, spends the code, and opens the display view with the cookie handed over out of band @check-19', async () => {
     const server = fakeServer();
     const windows = fakeWindows();
     const tv = new TvWindows({
@@ -90,7 +90,7 @@ describe('Open TV window, in the main process (ADR-033)', () => {
     expect(windows.made[0]!.url).not.toMatch(/one-time-code|secretcookie|[?#]/);
   });
 
-  it('a second click brings the open window to the front and opens no second one', async () => {
+  it('a second click brings the open window to the front and opens no second one @check-19', async () => {
     const server = fakeServer();
     const windows = fakeWindows();
     const tv = new TvWindows({

@@ -1,123 +1,328 @@
 {
-  "name": "Demo campaign",
-  "dungeon": "The Sunken Archive",
+  "name": {
+    "en": "Demo campaign",
+    "it": "Campagna dimostrativa"
+  },
+  "dungeon": {
+    "en": "The Sunken Archive",
+    "it": "L'Archivio Sommerso"
+  },
   "maps": [
     {
-      "name": "Entrance hall",
-      "caption": "Dust and broken shelves.",
-      "size": [400, 300],
+      "name": {
+        "en": "Entrance hall",
+        "it": "Sala d'ingresso"
+      },
+      "caption": {
+        "en": "Dust and broken shelves.",
+        "it": "Polvere e scaffali rotti."
+      },
       "playerVersion": true,
       "areas": [
         {
-          "name": "Hidden vault",
-          "column": 3,
+          "name": {
+            "en": "Hidden vault",
+            "it": "Cripta nascosta"
+          },
+          "column": 10,
+          "row": 1,
+          "width": 4,
+          "height": 4,
+          "hidden": true
+        },
+        {
+          "name": {
+            "en": "Collapsed stair",
+            "it": "Scala crollata"
+          },
+          "column": 10,
+          "row": 5,
+          "width": 4,
+          "height": 4,
+          "hidden": true
+        }
+      ],
+      "art": "entrance-hall",
+      "tokens": [
+        {
+          "definition": {
+            "en": "Archive rat",
+            "it": "Ratto d'archivio"
+          },
+          "column": 6,
+          "row": 3,
+          "count": 2
+        },
+        {
+          "definition": {
+            "en": "Water wraith",
+            "it": "Spettro d'acqua"
+          },
+          "column": 11,
           "row": 2,
-          "width": 2,
-          "height": 2,
+          "count": 1,
           "hidden": true
         }
       ]
     },
     {
-      "name": "Reading room",
-      "caption": "Long tables, half flooded.",
-      "size": [300, 300],
+      "name": {
+        "en": "Reading room",
+        "it": "Sala di lettura"
+      },
+      "caption": {
+        "en": "Long tables, half flooded.",
+        "it": "Lunghi tavoli, mezzo allagati."
+      },
       "playerVersion": false,
       "areas": [],
       "tokens": [
         {
-          "definition": "Skeleton",
+          "definition": {
+            "en": "Skeleton",
+            "it": "Scheletro"
+          },
           "column": 2,
           "row": 2,
           "count": 3
         }
-      ]
+      ],
+      "art": "reading-room"
     }
   ],
   "drawnMap": {
-    "name": "The drowned gallery",
-    "caption": "Dripping arches.",
-    "drawingRef": "fictional/rooms"
+    "name": {
+      "en": "The drowned gallery",
+      "it": "La galleria annegata"
+    },
+    "caption": {
+      "en": "Dripping arches.",
+      "it": "Archi gocciolanti."
+    },
+    "drawingRef": "demo/gallery"
   },
-  "characters": ["Ada", "Bram"],
+  "characters": [
+    {
+      "name": "Ada",
+      "portrait": {
+        "background": [86, 110, 92],
+        "clothes": [150, 60, 60],
+        "hair": [60, 40, 30]
+      }
+    },
+    {
+      "name": "Bram",
+      "portrait": {
+        "background": [78, 92, 128],
+        "clothes": [90, 120, 70],
+        "hair": [190, 130, 60]
+      }
+    }
+  ],
   "tokenDefinitions": [
     {
-      "name": "Skeleton",
+      "name": {
+        "en": "Skeleton",
+        "it": "Scheletro"
+      },
       "glyph": "S",
       "color": "#cccccc"
+    },
+    {
+      "name": {
+        "en": "Archive rat",
+        "it": "Ratto d'archivio"
+      },
+      "nameOnTv": true,
+      "glyph": "R",
+      "color": "#a08060"
+    },
+    {
+      "name": {
+        "en": "Water wraith",
+        "it": "Spettro d'acqua"
+      },
+      "glyph": {
+        "en": "W",
+        "it": "A"
+      },
+      "color": "#5fa8c0"
     }
   ],
   "handouts": {
     "document": {
-      "title": "A water-stained letter",
-      "description": "Found in the entrance hall.",
+      "title": {
+        "en": "A water-stained letter",
+        "it": "Una lettera macchiata d'acqua"
+      },
+      "description": {
+        "en": "Found in the entrance hall.",
+        "it": "Trovata nella sala d'ingresso."
+      },
       "document": {
-        "heading": "To whoever keeps the archive",
-        "subtitle": "Undated",
+        "heading": {
+          "en": "To whoever keeps the archive",
+          "it": "A chi custodisce l'archivio"
+        },
+        "subtitle": {
+          "en": "Undated",
+          "it": "Senza data"
+        },
         "sections": [
           {
-            "label": "Request",
-            "text": "Do not open the lower vault."
+            "label": {
+              "en": "Request",
+              "it": "Richiesta"
+            },
+            "text": {
+              "en": "Do not open the lower vault.",
+              "it": "Non aprite la cripta inferiore."
+            }
           }
         ],
-        "quote": "The water remembers."
+        "quote": {
+          "en": "The water remembers.",
+          "it": "L'acqua ricorda."
+        }
       }
     },
     "picture": {
-      "title": "A torn plan",
-      "size": [320, 240]
+      "title": {
+        "en": "A torn plan",
+        "it": "Una pianta strappata"
+      }
     }
   },
   "notes": [
     {
-      "name": "Warden Isolde",
+      "name": {
+        "en": "Warden Isolde",
+        "it": "Custode Isolde"
+      },
       "kind": "npc",
-      "content": "---\nkind: npc\naliases: [Isolde]\ntags: [archive]\nsummary: Keeper of the Sunken Archive.\n---\n# Warden Isolde\n\nShe lives in the [[Entrance hall]] and guards the [[Bronze key]].\n\n## Secrets\n\nShe flooded the archive herself.\n"
+      "content": {
+        "en": "---\nkind: npc\naliases: [Isolde]\ntags: [archive]\nsummary: Keeper of the Sunken Archive.\n---\n# Warden Isolde\n\nShe lives in the [[Entrance hall]] and guards the [[Bronze key]].\n\n## Secrets\n\nShe flooded the archive herself.\n",
+        "it": "---\nkind: npc\naliases: [Isolde]\ntags: [archivio]\nsummary: Custodisce l'Archivio Sommerso.\n---\n# Custode Isolde\n\nVive nella [[Sala d'ingresso]] e sorveglia la [[Chiave di bronzo]].\n\n## Segreti\n\nHa allagato lei l'archivio.\n"
+      }
     },
     {
-      "name": "The drowned clerk",
+      "name": {
+        "en": "The drowned clerk",
+        "it": "Lo scrivano annegato"
+      },
       "kind": "npc",
-      "content": "---\nkind: npc\ntags: [archive, undead]\nsummary: Still copying letters.\n---\n# The drowned clerk\n\nHe writes in the [[Reading room]] and knows [[A water-stained letter]] by heart.\n"
+      "content": {
+        "en": "---\nkind: npc\ntags: [archive, undead]\nsummary: Still copying letters.\n---\n# The drowned clerk\n\nHe writes in the [[Reading room]] and knows [[A water-stained letter]] by heart.\n",
+        "it": "---\nkind: npc\ntags: [archivio, nonmorto]\nsummary: Sta ancora copiando lettere.\n---\n# Lo scrivano annegato\n\nScrive nella [[Sala di lettura]] e conosce a memoria [[Una lettera macchiata d'acqua]].\n"
+      }
     },
     {
-      "name": "Bronze key",
+      "name": {
+        "en": "Bronze key",
+        "it": "Chiave di bronzo"
+      },
       "kind": "item",
-      "content": "---\nkind: item\ntags: [quest]\nsummary: Opens the lower vault.\n---\n# Bronze key\n\nKept by [[Warden Isolde]]. Opens the [[Archive lower vault]].\n"
+      "content": {
+        "en": "---\nkind: item\ntags: [quest]\nsummary: Opens the lower vault.\n---\n# Bronze key\n\nKept by [[Warden Isolde]]. Opens the [[Archive lower vault]].\n",
+        "it": "---\nkind: item\ntags: [missione]\nsummary: Apre la cripta inferiore.\n---\n# Chiave di bronzo\n\nLa tiene [[Custode Isolde]]. Apre la [[Cripta inferiore dell'archivio]].\n"
+      }
     },
     {
-      "name": "Archive lower vault",
+      "name": {
+        "en": "Archive lower vault",
+        "it": "Cripta inferiore dell'archivio"
+      },
       "kind": "location",
-      "content": "---\nkind: location\ntags: [archive]\nsummary: Sealed rooms under the archive.\n---\n# Archive lower vault\n\nBehind the hidden vault of the entrance hall.\n"
+      "content": {
+        "en": "---\nkind: location\ntags: [archive]\nsummary: Sealed rooms under the archive.\n---\n# Archive lower vault\n\nBehind the hidden vault of the entrance hall.\n",
+        "it": "---\nkind: location\ntags: [archivio]\nsummary: Stanze sigillate sotto l'archivio.\n---\n# Cripta inferiore dell'archivio\n\nDietro la cripta nascosta della sala d'ingresso.\n"
+      }
     },
     {
-      "name": "Archive skeleton",
+      "name": {
+        "en": "Archive skeleton",
+        "it": "Scheletro d'archivio"
+      },
       "kind": "enemy",
-      "content": "---\nkind: enemy\nstats:\n  - name: HP\n    value: 13\n  - name: AC\n    value: 13\n---\n# Archive skeleton\n\nRises in the [[Reading room]].\n"
+      "content": {
+        "en": "---\nkind: enemy\nstats:\n  - name: HP\n    value: 13\n  - name: AC\n    value: 13\n---\n# Archive skeleton\n\nRises in the [[Reading room]].\n",
+        "it": "---\nkind: enemy\nstats:\n  - name: PF\n    value: 13\n  - name: CA\n    value: 13\n---\n# Scheletro d'archivio\n\nSi alza nella [[Sala di lettura]].\n"
+      }
     },
     {
-      "name": "Water wraith",
+      "name": {
+        "en": "Water wraith",
+        "it": "Spettro d'acqua"
+      },
       "kind": "enemy",
-      "content": "---\nkind: enemy\nstats:\n  - name: HP\n    value: 30\n---\n# Water wraith\n\nGuards the [[Archive lower vault]].\n"
+      "content": {
+        "en": "---\nkind: enemy\nstats:\n  - name: HP\n    value: 30\n---\n# Water wraith\n\nGuards the [[Archive lower vault]].\n",
+        "it": "---\nkind: enemy\nstats:\n  - name: PF\n    value: 30\n---\n# Spettro d'acqua\n\nSorveglia la [[Cripta inferiore dell'archivio]].\n"
+      }
     },
     {
-      "name": "Session 1 - The flooded archive",
+      "name": {
+        "en": "Session 1 - The flooded archive",
+        "it": "Sessione 1 - L'archivio allagato"
+      },
       "kind": "session-script",
-      "content": "---\nkind: session-script\nsummary: The party reaches the archive.\n---\n# Session 1 - The flooded archive\n\n## Scene 1: The entrance\n\nThe party meets [[Warden Isolde]] in the [[Entrance hall]].\n\n## Scene 2: The reading room\n\nThe [[Archive skeleton]] rises. Show [[A water-stained letter]].\n\n## Scene 3: The gallery\n\nExplore [[The drowned gallery]] and find [[A torn plan]].\n"
+      "content": {
+        "en": "---\nkind: session-script\nsummary: The party reaches the archive.\n---\n# Session 1 - The flooded archive\n\n## Scene 1: The entrance\n\nThe party meets [[Warden Isolde]] in the [[Entrance hall]].\n\n## Scene 2: The reading room\n\nThe [[Archive skeleton]] rises. Show [[A water-stained letter]].\n\n## Scene 3: The gallery\n\nExplore [[The drowned gallery]] and find [[A torn plan]].\n",
+        "it": "---\nkind: session-script\nsummary: Il gruppo raggiunge l'archivio.\n---\n# Sessione 1 - L'archivio allagato\n\n## Scena 1: L'ingresso\n\nIl gruppo incontra [[Custode Isolde]] nella [[Sala d'ingresso]].\n\n## Scena 2: La sala di lettura\n\nLo [[Scheletro d'archivio]] si alza. Mostra [[Una lettera macchiata d'acqua]].\n\n## Scena 3: La galleria\n\nIl gruppo esplora [[La galleria annegata]] e trova [[Una pianta strappata]].\n"
+      }
     },
     {
-      "name": "The archive floods",
+      "name": {
+        "en": "The archive floods",
+        "it": "L'archivio si allaga"
+      },
       "kind": "key-moment",
-      "content": "---\nkind: key-moment\nwhen: Forty years ago\norder: 1\nlocked: false\n---\n# The archive floods\n\nCaused by [[Warden Isolde]].\n"
+      "content": {
+        "en": "---\nkind: key-moment\nwhen: Forty years ago\norder: 1\nlocked: false\n---\n# The archive floods\n\nCaused by [[Warden Isolde]].\n",
+        "it": "---\nkind: key-moment\nwhen: Quarant'anni fa\norder: 1\nlocked: false\n---\n# L'archivio si allaga\n\nPer mano di [[Custode Isolde]].\n"
+      }
     },
     {
-      "name": "The lower vault opens",
+      "name": {
+        "en": "The lower vault opens",
+        "it": "La cripta inferiore si apre"
+      },
       "kind": "key-moment",
-      "content": "---\nkind: key-moment\nwhen: Soon\norder: 2\n---\n# The lower vault opens\n\nWith the [[Bronze key]].\n"
+      "content": {
+        "en": "---\nkind: key-moment\nwhen: Soon\norder: 2\n---\n# The lower vault opens\n\nWith the [[Bronze key]].\n",
+        "it": "---\nkind: key-moment\nwhen: Presto\norder: 2\n---\n# La cripta inferiore si apre\n\nCon la [[Chiave di bronzo]].\n"
+      }
     },
     {
-      "name": "House rules",
+      "name": {
+        "en": "House rules",
+        "it": "Regole della casa"
+      },
       "kind": "free",
-      "content": "# House rules\n\nNo file frontmatter here: this is a free note.\n"
+      "content": {
+        "en": "# House rules\n\nNo file frontmatter here: this is a free note.\n",
+        "it": "# Regole della casa\n\nQui non c'è frontmatter: è una nota libera.\n"
+      }
     }
-  ]
+  ],
+  "packTexts": {
+    "labels": {
+      "hall": {
+        "en": "Gallery",
+        "it": "Galleria"
+      },
+      "annex": {
+        "en": "Flooded annex",
+        "it": "Ala allagata"
+      },
+      "vault": {
+        "en": "Reliquary",
+        "it": "Reliquiario"
+      }
+    },
+    "barricade": {
+      "en": "Fallen shelves in the annex",
+      "it": "Scaffali crollati nell'ala"
+    }
+  }
 }

@@ -6,7 +6,7 @@ describe('decideQuit', () => {
     expect(decideQuit(false, null)).toBe('QUIT');
   });
 
-  it('asks first while a session runs', () => {
+  it('asks first while a session runs @check-11', () => {
     expect(decideQuit(true, null)).toBe('ASK');
   });
 

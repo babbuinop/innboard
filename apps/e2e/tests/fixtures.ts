@@ -34,6 +34,8 @@ export interface TableServer {
   planningUrl: string;
   /** The open campaign's content address, `/api/v1/campaigns/:campaignId` (API §6.5). */
   scope: string;
+  /** Where this server looks for the demo exports; empty until a spec builds them. */
+  demoDir: string;
   /** The LAN address a phone would use, or `null` when this computer has none. */
   lanUrl: string | null;
   noLanReason: string | null;
@@ -104,6 +106,7 @@ export const test = base.extend<object, { table: TableServer }>({
           INNBOARD_SESSION_PORT: String(sessionPort),
           INNBOARD_TABLE_DIR: tableWebDir,
           INNBOARD_GM_DIR: gmAppDir,
+          INNBOARD_DEMO_DIR: join(dataDir, 'demo'),
           INNBOARD_LOG_LEVEL: 'warn',
           // Every test page joins from this one computer; the production limits (5 a minute) would refuse them.
           INNBOARD_JOIN_PER_MINUTE: '1000',
@@ -181,6 +184,7 @@ export const test = base.extend<object, { table: TableServer }>({
         const scope = `/api/v1/campaigns/${campaignId}`;
         const server: TableServer = {
           planningUrl,
+          demoDir: join(dataDir, 'demo'),
           scope,
           lanUrl: null,
           noLanReason: null,

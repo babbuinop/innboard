@@ -136,7 +136,7 @@ describe('the layout as it is kept on disk', () => {
     order: ['table', 'tokens', 'devices', 'script', 'note', 'sessionNotes', 'handouts'] as const,
   };
 
-  it('comes back as it went out', () => {
+  it('comes back as it went out @check-21', () => {
     expect(parseStoredLayout(serializeLayout(kept))).toEqual(kept);
   });
 

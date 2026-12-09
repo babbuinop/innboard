@@ -558,6 +558,15 @@ All campaign endpoints are available to the GM.
 >
 > GM-computer-only like the other library routes, and, rebuild apart, allowed while a session runs. Apart from the cases above, a campaign that is not open is `409 CAMPAIGN_NOT_OPEN`. No route serves a backup file. Automatic backups need no route: End session makes one without waiting for it, and so does the open that closes a session left open. When an automatic one fails, the GM's `campaign` slice carries `backupFailed: true` until a backup of that campaign succeeds; no table device ever receives it.
 >
+> **The demo campaign (ADR-038, amendment).**
+>
+> ```text
+> GET  /api/v1/campaigns/demo   has this installation made a demo copy?   ->  200 { data: { tried } }
+> POST /api/v1/campaigns/demo   { language: "en" | "it" }                 ->  201 { data: { id } }
+> ```
+>
+> The server imports its own export for that language: the request carries no bytes and no path. Unlike an import, the copy's pack code is confirmed, its name is numbered when the library already has it, and it is opened. `tried` becomes true only on success, and a failure leaves no campaign. It is `409 SESSION_RUNNING` during a session, `404 NOT_FOUND` where no export is shipped, and GM-computer-only.
+>
 > **Export and import (release 0.10, ADR-038).**
 >
 > ```text

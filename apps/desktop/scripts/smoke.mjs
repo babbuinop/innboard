@@ -10,7 +10,8 @@ import { join } from 'node:path';
  * The person's real data folder is never read or written.
  *
  * It runs the app twice on the same folder (ADR-030): the first run starts on the campaign library with no campaign,
- * makes one and prepares it; the second starts the app again and expects that campaign open, with its content.
+ * makes one and prepares it; the second starts the app again and expects that campaign open, with its content, then
+ * makes a demo copy.
  */
 const userData = mkdtempSync(join(tmpdir(), 'innboard-smoke-'));
 // INNBOARD_SMOKE_APP is a packaged app's executable, to run that instead of the built folder.

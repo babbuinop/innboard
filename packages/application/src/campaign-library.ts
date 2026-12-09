@@ -6,8 +6,10 @@ import {
   cleanCampaignName,
   cleanFolderPath,
   DomainError,
+  nameKey,
   portableNameProblem,
   type CampaignId,
+  type SupportedLocale,
 } from '@innboard/domain';
 import type { CampaignScope, OpenCampaign } from './open-campaign.js';
 import type { Clock, IdGenerator, RuntimeInfo } from './ports.js';
@@ -189,6 +191,11 @@ export interface CampaignFolders<Scope extends CampaignScope = CampaignScope> {
   prepareRestore(id: CampaignId, file: string, folder: string): Promise<PreparedRestore>;
   /** Checks and builds an export as a new campaign with this id: `ARCHIVE_INVALID` leaves nothing. */
   prepareImport(bytes: AsyncIterable<Uint8Array>, id: CampaignId): Promise<PreparedImport>;
+  /** The shipped export of the demo campaign (ADR-038, amendment). `NOT_FOUND` where none is shipped. */
+  demoExport(language: SupportedLocale): AsyncIterable<Uint8Array>;
+  /** Whether this installation has made a demo copy. */
+  demoTried(): Promise<boolean>;
+  markDemoTried(): Promise<void>;
   /** Where a new campaign with this folder name goes: `<data>/campaigns/<folderName>`. */
   newFolderPath(folderName: string): string;
   /** Whether anything at all is at that path. */
@@ -325,35 +332,73 @@ export class CampaignLibraryService<Scope extends CampaignScope = CampaignScope>
   importCampaign(bytes: AsyncIterable<Uint8Array>): Promise<CampaignId> {
     return this.serially(async () => {
       this.requireNoSession();
-      const prepared = await this.deps.folders.prepareImport(bytes, this.deps.ids.next());
-      try {
-        const { id } = prepared.record;
-        const description = cleanCampaignDescription(prepared.record.description);
-        const name = cleanCampaignName(prepared.record.name);
-        const path = await this.freeFolder(name);
-        await prepared.moveTo(path);
-        try {
-          await this.deps.library.insert({
-            id,
-            path,
-            name,
-            description,
-            open: false,
-            lastOpenedAt: null,
-            createdAt: this.now,
-            packConfirmed: false, // someone else may have made the file
-            archived: false,
-          });
-        } catch (error) {
-          await this.deps.folders.removeCreated(path);
-          throw error;
-        }
-        this.deps.bus.commit();
-        return id;
-      } finally {
-        await prepared.discard();
-      }
+      // Someone else may have made the file: its pack code is not confirmed.
+      return (await this.importNow(bytes, false)).id;
     });
+  }
+
+  demoTried(): Promise<boolean> {
+    return this.deps.folders.demoTried();
+  }
+
+  /**
+   * **Try the demo campaign**: the shipped export imported with its pack confirmed (it is part of the application),
+   * its name numbered when taken, and opened. A failure leaves no campaign behind.
+   */
+  tryDemo(language: SupportedLocale): Promise<CampaignId> {
+    return this.serially(async () => {
+      this.requireNoSession();
+      const taken = new Set((await this.deps.library.list()).map((row) => nameKey(row.name)));
+      const before = this.deps.slot.record()?.id;
+      const { id, name, path } = await this.importNow(this.deps.folders.demoExport(language), true);
+      try {
+        await this.openEntry(id);
+        let numbered = name;
+        for (let n = 2; taken.has(nameKey(numbered)); n += 1) numbered = `${name} ${n}`;
+        if (numbered !== name) await this.renameNow(id, numbered);
+        await this.deps.folders.markDemoTried();
+      } catch (error) {
+        if (this.deps.slot.record()?.id === id) await this.closeNow();
+        await this.deps.library.remove(id);
+        await this.deps.folders.removeCreated(path);
+        // If the one open before cannot be reopened, the failure to report is still the first.
+        if (before) await this.openEntry(before).catch(() => undefined);
+        this.deps.bus.commit();
+        throw error;
+      }
+      return id;
+    });
+  }
+
+  private async importNow(bytes: AsyncIterable<Uint8Array>, packConfirmed: boolean) {
+    const prepared = await this.deps.folders.prepareImport(bytes, this.deps.ids.next());
+    try {
+      const { id } = prepared.record;
+      const description = cleanCampaignDescription(prepared.record.description);
+      const name = cleanCampaignName(prepared.record.name);
+      const path = await this.freeFolder(name);
+      await prepared.moveTo(path);
+      try {
+        await this.deps.library.insert({
+          id,
+          path,
+          name,
+          description,
+          open: false,
+          lastOpenedAt: null,
+          createdAt: this.now,
+          packConfirmed,
+          archived: false,
+        });
+      } catch (error) {
+        await this.deps.folders.removeCreated(path);
+        throw error;
+      }
+      this.deps.bus.commit();
+      return { id, name, path };
+    } finally {
+      await prepared.discard();
+    }
   }
 
   /** The folder for this name, numbered when it is taken. */

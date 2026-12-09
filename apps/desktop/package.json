@@ -1,13 +1,13 @@
 {
   "name": "@innboard/desktop",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "private": true,
   "license": "MIT",
   "type": "module",
   "description": "Electron desktop application: GM interface and local server lifecycle.",
   "main": "dist/main.cjs",
   "scripts": {
-    "build": "node scripts/clean.mjs && vite build && tsup",
+    "build": "node scripts/clean.mjs && vite build && tsup && node --import tsx ../../scripts/demo-exports.mts dist/demo",
     "dev": "node scripts/dev.mjs",
     "start": "electron .",
     "smoke": "node scripts/smoke.mjs",

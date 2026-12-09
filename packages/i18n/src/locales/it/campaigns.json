@@ -1,4 +1,7 @@
 {
+  "demo": {
+    "try": "Prova la campagna dimostrativa"
+  },
   "library": {
     "title": "Libreria campagne",
     "description": "Scegli la campagna da preparare o da giocare. Ogni campagna è una cartella a sé.",

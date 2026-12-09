@@ -1,5 +1,6 @@
 import {
   copyFileSync,
+  createReadStream,
   existsSync,
   readdirSync,
   readFileSync,
@@ -27,7 +28,7 @@ import {
   SqliteCampaignRecordRepository,
   sqliteCampaignRepositories,
 } from '@innboard/database';
-import { DomainError, nameKey } from '@innboard/domain';
+import { DomainError, nameKey, type SupportedLocale } from '@innboard/domain';
 import { CAMPAIGN_LOCK, CampaignLocks, readOrCreateInstallationId } from './campaign-lock.js';
 import { loadPack, type LoadedPack } from '@innboard/drawing';
 import { PackDrawings } from './campaign-drawings.js';
@@ -60,6 +61,8 @@ export const CAMPAIGN_PACK = 'pack';
  * folder copied to another computer carries an id that is not that computer's, and asks again (ticket audit-fixes/06).
  */
 const PACK_CONFIRMED_BY = '.pack-confirmed';
+/** In the data folder once a demo copy has been made. */
+const DEMO_TRIED = 'demo-tried';
 
 /** What a backup leaves out: the live database (a snapshot goes in), its copies, and what is this computer's own. */
 function leftOutOfBackups(path: string): boolean {
@@ -125,6 +128,8 @@ export class FileCampaignFolders implements CampaignFolders<ServerCampaignScope>
     /** Told why a campaign's pack could not be used; the campaign still opens (ADR-032). */
     private readonly onPackFailure: (error: unknown) => void = () => undefined,
     private readonly onBackupFailure: (error: unknown) => void = () => undefined,
+    /** Where the shipped demo exports are. */
+    private readonly demoDir: string | null = null,
   ) {
     this.dataDir = resolve(dataDir);
     this.root = resolve(dataDir, 'campaigns');
@@ -178,6 +183,20 @@ export class FileCampaignFolders implements CampaignFolders<ServerCampaignScope>
       database: CAMPAIGN_DATABASE,
       ours: [PACK_CONFIRMED_BY, CAMPAIGN_LOCK],
     });
+  }
+
+  demoExport(language: SupportedLocale): AsyncIterable<Uint8Array> {
+    const file = this.demoDir && join(this.demoDir, `demo-${language}.zip`);
+    if (!file || !existsSync(file)) throw new DomainError('NOT_FOUND');
+    return createReadStream(file);
+  }
+
+  async demoTried(): Promise<boolean> {
+    return statSync(join(this.dataDir, DEMO_TRIED), { throwIfNoEntry: false })?.isFile() ?? false;
+  }
+
+  async markDemoTried(): Promise<void> {
+    writeFileSync(join(this.dataDir, DEMO_TRIED), '');
   }
 
   newFolderPath(folderName: string): string {

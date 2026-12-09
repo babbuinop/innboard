@@ -373,7 +373,7 @@ describe('the table remembers where the last evening ended', () => {
   it('keeps the active map, what is revealed and what each screen shows, through a switch, a close and a restart', async () => {
     const w = await boot();
     const { tv } = await arrange(w);
-    const expected = { active: 'Reading room', hidden: [false], shownOn: [0, 1] };
+    const expected = { active: 'Reading room', hidden: [false, true], shownOn: [0, 1] };
     expect(await stateOf(w)).toEqual(expected);
 
     await cleoIn(w);

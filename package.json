@@ -1,6 +1,6 @@
 {
   "name": "innboard",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "private": true,
   "license": "MIT",
   "description": "InnBoard: a local-first desktop application and LAN server for running tabletop RPG sessions.",
@@ -21,6 +21,7 @@
     "check": "node scripts/check.mjs",
     "check:full": "node scripts/check.mjs --full",
     "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
+    "screenshots": "turbo run build --filter=@innboard/server --filter=@innboard/table-web --filter=@innboard/desktop && node --import tsx apps/e2e/screenshots.ts",
     "e2e:ticket": "node scripts/e2e-ticket.mjs",
     "e2e:release": "node scripts/e2e-release.mjs",
     "release": "node scripts/release.mjs",

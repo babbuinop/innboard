@@ -17,6 +17,7 @@ import { formatDateTime } from '@innboard/i18n';
 import { useTranslation } from '@innboard/i18n/react';
 import { Badge, Button, Card, CardContent, Input, Label } from '@innboard/ui';
 import { RestorableBackups } from './RestorableBackups.js';
+import { TryDemo } from './TryDemo.js';
 
 const UNAVAILABLE_LABEL = {
   MISSING: 'library.missing',
@@ -153,6 +154,17 @@ export function CampaignLibrary({
           </p>
         )}
       </div>
+
+      {entries !== null && (
+        // The one thing to press in an empty library; one choice among the campaigns otherwise.
+        <TryDemo
+          api={api}
+          act={act}
+          disabled={frozen}
+          when="untried"
+          variant={entries.length === 0 ? 'default' : 'outline'}
+        />
+      )}
 
       {entries === null ? (
         <p className="text-sm text-foreground-secondary">{t('library.loading')}</p>

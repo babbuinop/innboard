@@ -197,7 +197,7 @@ innboard/
 │   │   │   ├── modules/
 │   │   │   ├── infrastructure/
 │   │   │   ├── harness/      # the exported test harness (0.7, ADR-032): a real server on a throwaway campaign folder,
-│   │   │   │                 # devices, the importer and the secret search; test-server.ts, the real server on throwaway folders, which the server's own tests use too (it needs socket.io-client at run time, so the server package lists it as a dependency). Built to dist/harness.js, which a campaign pack
+│   │   │   │                 # devices, the importer and the secret search; demo-exports.ts builds the demo exports that Try the demo campaign copies; test-server.ts, the real server on throwaway folders, which the server's own tests use too (it needs socket.io-client at run time, so the server package lists it as a dependency). Built to dist/harness.js, which a campaign pack
 │   │   │   │                 # outside this repository imports by path; it carries no campaign content (README, "Testing a campaign pack")
 │   │   │   └── index.ts
 │   │   └── package.json
@@ -210,6 +210,7 @@ innboard/
 │   │   └── package.json
 │   │
 │   └── e2e/                  # Playwright (WebKit) against the real server on the LAN address
+│       ├── screenshots.ts    # run by hand: retakes the landing page's screenshots from the demo
 │       └── tests/            # specs by device: console/, tablet/, tv/, phone/, and flows/ for those that cross
 │                             # devices; fixtures.ts at the root. A folder appears with its first spec
 │
@@ -257,14 +258,14 @@ innboard/
 │   └── test-utils/
 │
 ├── fixtures/
-│   └── demo-campaign/        # fictional campaign used by tests: demo.json (inputs) and README; the builder is
-│                             # test-utils/src/demo-campaign.ts, driving the HTTP API; no real campaign content here
+│   └── demo-campaign/        # the fictional demo campaign: demo.json (inputs), pack/ (its drawings, shipped; the builder adds their words as texts.js) and README;
+│                             # built by test-utils/src/demo-campaign.ts (pictures: demo-art.ts); no real content
 │
-├── site/                     # the public landing page: static HTML, no build; demo-campaign screenshots (ADR-040)
+├── site/                     # the public landing page: static HTML, no build; demo-campaign screenshots, retaken by `pnpm screenshots` (ADR-040)
 │
 ├── scripts/                  # quiet check and check:full, e2e:ticket, e2e:release, release and their tests (ADR-029);
 │                             # lib/lock.mjs: one heavy run at a time across worktrees (ADR-035);
-│                             # demo-campaign.mts builds the demo campaign into a running throwaway server; italian-sheet.mjs writes the en/it sheet;
+│                             # demo-campaign.mts builds the demo campaign into a running throwaway server; demo-exports.mts writes its export per language, into the desktop's dist/demo at build and dev time; italian-sheet.mjs writes the en/it sheet;
 │
 ├── docs/
 │   ├── TDD.md

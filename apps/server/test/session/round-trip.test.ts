@@ -22,7 +22,7 @@ type GmDevices = {
 const gmView = (l: Listening) => l.snapshots.at(-1)?.modules.devices as GmDevices | undefined;
 
 describe('the round trip per device (ticket 0.8/02)', () => {
-  it('reaches the GM for a connected device, never for a disconnected one, and no other device', async () => {
+  it('reaches the GM for a connected device, never for a disconnected one, and no other device @check-23', async () => {
     // A short heartbeat, so a round trip is measured in a fraction of a second instead of after 15 s.
     const test = await bootTestServer({ heartbeatMs: 100 });
     servers.push(test);

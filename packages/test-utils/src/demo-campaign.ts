@@ -1,7 +1,8 @@
-import { cpSync, readFileSync } from 'node:fs';
+import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fictionalPackDir } from './fictional-pack.js';
-import { pngBytes, quadrants } from './images.js';
+import { fileURLToPath } from 'node:url';
+import { demoMapPicture, demoPlanPicture, demoPortrait, type DemoMapArt } from './demo-art.js';
+import type { Rgb } from './images.js';
 
 /**
  * Builds the fictional demo campaign (`fixtures/demo-campaign/`) into a running server, through its public HTTP
@@ -9,13 +10,28 @@ import { pngBytes, quadrants } from './images.js';
  * tests, the e2e tests and the smoke test, each against its own throwaway server.
  */
 
+export type DemoLanguage = 'en' | 'it';
+
+/** `demo.json` holds every text as `{ en, it }`; this is that file read in one language. */
+function inLanguage(value: unknown, language: DemoLanguage): unknown {
+  if (Array.isArray(value)) return value.map((item) => inLanguage(item, language));
+  if (typeof value !== 'object' || value === null) return value;
+  if ('en' in value) return (value as Record<DemoLanguage, string>)[language];
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [key, inLanguage(item, language)]),
+  );
+}
+
 interface DemoInput {
+  /** The words the pack draws with: written as `pack/texts.js`, so the pack's code is one for every language. */
+  packTexts: { labels: Record<string, string>; barricade: string };
   name: string;
   dungeon: string;
   maps: Array<{
     name: string;
     caption: string;
-    size: [number, number];
+    /** Which picture of `demo-art.ts` it is. */
+    art: DemoMapArt;
     playerVersion: boolean;
     areas: Array<{
       name: string;
@@ -25,17 +41,23 @@ interface DemoInput {
       height: number;
       hidden: boolean;
     }>;
-    tokens?: Array<{ definition: string; column: number; row: number; count: number }>;
+    tokens?: Array<{
+      definition: string;
+      column: number;
+      row: number;
+      count: number;
+      hidden?: boolean;
+    }>;
   }>;
-  /** A map drawn by the fictional pack (`pack/` is copied into the campaign folder before it opens). */
+  /** A map drawn by the demo's own pack (`pack/` is copied into the campaign folder before it opens). */
   drawnMap: { name: string; caption: string; drawingRef: string };
-  characters: string[];
+  characters: Array<{ name: string; portrait: { background: Rgb; clothes: Rgb; hair: Rgb } }>;
   /** Notes written through the notes routes: made from the kind's template, then given their text. */
   notes: Array<{ name: string; kind: string; content: string }>;
   tokenDefinitions: Array<{ name: string; glyph: string; color: string }>;
   handouts: {
     document: { title: string; description: string; document: Record<string, unknown> };
-    picture: { title: string; size: [number, number] };
+    picture: { title: string };
   };
 }
 
@@ -52,6 +74,20 @@ export interface DemoCampaign {
 }
 
 const INPUT_URL = new URL('../../../fixtures/demo-campaign/demo.json', import.meta.url);
+const PACK_URL = new URL('../../../fixtures/demo-campaign/pack/', import.meta.url);
+
+/** What the English demo's own pack draws and says, for the secret searches. Each colour marks one element. */
+export const demoMarkers = {
+  /** Drawn only inside the vault. */
+  vault: '#e8c861',
+  /** Drawn only inside the barricade overlay. */
+  barricade: '#a8432f',
+  /** Drawn only inside the annex. */
+  annex: '#4a7a8c',
+  /** Region and overlay labels as the GM sees them. */
+  vaultLabel: 'Reliquary',
+  barricadeLabel: 'Fallen shelves in the annex',
+} as const;
 
 /**
  * A small HTTP client of the GM: exchanges the key for a session, then sends its cookie. It is not the server's
@@ -105,8 +141,9 @@ export async function buildDemoCampaign(
   /** The GM key, or `null` from the GM's own computer, which needs none (the e2e specs). */
   gmKey: string | null,
   extraHeaders: Record<string, string> = {},
+  language: DemoLanguage = 'en',
 ): Promise<DemoCampaign> {
-  const input = JSON.parse(readFileSync(INPUT_URL, 'utf8')) as DemoInput;
+  const input = inLanguage(JSON.parse(readFileSync(INPUT_URL, 'utf8')), language) as DemoInput;
   const gm = new Gm(base, extraHeaders);
   if (gmKey !== null) await gm.call('POST', '/api/v1/gm/session', { json: { key: gmKey } });
 
@@ -119,7 +156,11 @@ export async function buildDemoCampaign(
   }>;
   const folder = library.find((entry) => entry.id === campaignId)?.path;
   if (!folder) throw new Error('Demo campaign: the new campaign is not in the library.');
-  cpSync(fictionalPackDir, join(folder, 'pack'), { recursive: true });
+  cpSync(fileURLToPath(PACK_URL), join(folder, 'pack'), { recursive: true });
+  writeFileSync(
+    join(folder, 'pack', 'texts.js'),
+    `export default ${JSON.stringify(input.packTexts)};\n`,
+  );
   await gm.call('POST', `/api/v1/campaigns/${campaignId}/open`);
 
   const scope = `/api/v1/campaigns/${campaignId}`;
@@ -134,15 +175,14 @@ export async function buildDemoCampaign(
 
   const mapIds: string[] = [];
   for (const map of input.maps) {
-    const [width, height] = map.size;
     const query = new URLSearchParams({ name: map.name, dungeonId, caption: map.caption });
     const id = await gm.idOf('POST', `${scope}/maps?${query}`, {
-      bytes: pngBytes(width, height, quadrants(width, height)),
+      bytes: demoMapPicture(map.art),
     });
     mapIds.push(id);
     if (map.playerVersion) {
       await gm.call('PUT', `${scope}/maps/${id}/player-asset`, {
-        bytes: pngBytes(width, height, () => [60, 60, 90]),
+        bytes: demoMapPicture(map.art, true),
       });
     }
     for (const area of map.areas)
@@ -154,31 +194,39 @@ export async function buildDemoCampaign(
           column: token.column,
           row: token.row,
           count: token.count,
+          hidden: token.hidden ?? false,
         },
       });
     }
   }
+
+  await gm.call('PUT', `${scope}/table/map`, { json: { mapId: mapIds[0] } });
 
   const drawnMapId = await gm.idOf('POST', `${scope}/maps/drawn`, {
     json: { ...input.drawnMap, dungeonId },
   });
 
   const characterIds: string[] = [];
-  for (const name of input.characters) {
-    characterIds.push(await gm.idOf('POST', `${scope}/characters`, { json: { name } }));
+  for (const { name, portrait } of input.characters) {
+    const id = await gm.idOf('POST', `${scope}/characters`, { json: { name } });
+    await gm.call('PUT', `${scope}/characters/${id}/portrait`, {
+      bytes: demoPortrait(portrait.background, portrait.clothes, portrait.hair),
+    });
+    characterIds.push(id);
   }
 
   const document = await gm.idOf('POST', `${scope}/handouts`, { json: input.handouts.document });
-  const [pictureWidth, pictureHeight] = input.handouts.picture.size;
+  // Published but granted to nobody; the picture stays a draft, so the GM sees both states.
+  await gm.call('POST', `${scope}/handouts/${document}/publish`);
   const picture = await gm.idOf(
     'POST',
     `${scope}/handouts/image?${new URLSearchParams({ title: input.handouts.picture.title })}`,
-    { bytes: pngBytes(pictureWidth, pictureHeight, () => [180, 150, 90]) },
+    { bytes: demoPlanPicture() },
   );
 
   for (const note of input.notes) {
     await gm.call('POST', `${scope}/notes`, {
-      json: { name: note.name, kind: note.kind, language: 'en' },
+      json: { name: note.name, kind: note.kind, language },
     });
     await gm.call('PUT', `${scope}/notes/${encodeURIComponent(note.name)}`, {
       json: { content: note.content },

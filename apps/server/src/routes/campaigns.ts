@@ -8,9 +8,11 @@ import {
   campaignLibraryResponseSchema,
   createCampaignRequestSchema,
   createdResponseSchema,
+  demoStateResponseSchema,
   describeCampaignRequestSchema,
   orphanBackupsResponseSchema,
   renameCampaignRequestSchema,
+  tryDemoRequestSchema,
 } from '@innboard/contracts';
 import { DomainError } from '@innboard/domain';
 import { requireGm, resolveContext } from '../auth.js';
@@ -43,6 +45,20 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: RouteDeps): v
     const { name } = parseBody(createCampaignRequestSchema, request.body);
     const created = await deps.campaigns.create(name);
     return reply.status(201).send(createdResponseSchema.parse({ data: { id: created.id } }));
+  });
+
+  app.get('/api/v1/campaigns/demo', async (request, reply) => {
+    await gm(request);
+    reply.header('cache-control', 'no-store');
+    return demoStateResponseSchema.parse({ data: { tried: await deps.campaigns.demoTried() } });
+  });
+
+  // Only the language: the server picks the export, so no bytes or path come from the client.
+  app.post('/api/v1/campaigns/demo', async (request, reply) => {
+    await gm(request);
+    const { language } = parseBody(tryDemoRequestSchema, request.body);
+    const id = await deps.campaigns.tryDemo(language);
+    return reply.status(201).send(createdResponseSchema.parse({ data: { id } }));
   });
 
   // Handed on as a stream, so nothing of it is read or written before the route has checked who is asking.
