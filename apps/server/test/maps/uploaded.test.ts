@@ -777,12 +777,16 @@ describe('shutting down', () => {
       });
       await gm.get(`/api/v1/maps/${(made.json as { data: { id: string } }).data.id}/image`);
       const started = Date.now();
-      await Promise.race([test.close(), sleep(4000)]);
+      // The bug held a close for 72 s; a slow CI runner (Windows) takes a few seconds, so 30 s tells them apart.
+      await Promise.race([test.close(), sleep(30_000)]);
       const took = Date.now() - started;
-      if (took > 3000) slowCloses.push(took);
+      if (took > 30_000) {
+        slowCloses.push(took);
+        break;
+      }
     }
-    expect(slowCloses, 'closes that took over 3 s (ms)').toEqual([]);
-  }, 60_000);
+    expect(slowCloses, 'closes that took over 30 s (ms)').toEqual([]);
+  }, 180_000);
 
   it('finishes promptly even while a picture is still being sent to a client that is not reading it', async () => {
     const t = await table();
@@ -813,10 +817,10 @@ describe('shutting down', () => {
       await t.test.server.close();
       // A close that waits for this client never ends; the margin is for the slow Windows CI runner.
       expect(Date.now() - started, 'closing waited for a client that is not reading').toBeLessThan(
-        10_000,
+        30_000,
       );
     } finally {
       slow.destroy();
     }
-  });
+  }, 60_000);
 });

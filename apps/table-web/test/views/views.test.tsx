@@ -143,7 +143,8 @@ describe('the join page and its realtime connection (a race the real browser fou
 
     act(() => state.options!.onDenied('join', 'UNAUTHORIZED'));
     await waitFor(() => expect(screen.getByTestId('device-id').textContent).toBe('M4N9'));
-    expect(state.connections).toBe(2);
+    // The connection opens in an effect after the render that shows the new id: wait for it.
+    await waitFor(() => expect(state.connections).toBe(2));
     expect(state.closed).toBeGreaterThanOrEqual(1);
   });
 
