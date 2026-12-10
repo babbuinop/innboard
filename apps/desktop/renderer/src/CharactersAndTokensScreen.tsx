@@ -205,6 +205,7 @@ export function CharactersAndTokensScreen({
     <main
       className="mx-auto flex max-w-6xl flex-col gap-10 p-8"
       data-testid="characters-tokens-screen"
+      data-tour="characters"
     >
       <h1 className="text-3xl font-semibold">{t('title')}</h1>
 

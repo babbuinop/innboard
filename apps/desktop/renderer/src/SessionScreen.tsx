@@ -132,6 +132,7 @@ export function SessionScreen({
       <div
         className="group absolute inset-0 focus-visible:outline-none"
         data-testid="session-map"
+        data-tour="session-map"
         // The keyboard's way to what a pointer does on the map: its keys go to the cursor, not to the page.
         {...(droppable && {
           ...hand.mapProps,

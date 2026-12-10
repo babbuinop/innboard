@@ -359,6 +359,16 @@ A brass d20 lying on a battle map: grid parchment, a dotted route, a soft contac
 - `packages/ui/brand/favicon.svg` is the small version for browser tabs (console and table pages): the die alone, larger, with heavier lines, as the letter, route and shadow vanish at 16 to 32 px.
 - Palette: parchment `#E2DACA`, grid `#D0C5AD`, brass `#B0935F`, face `#F0E8D6`, ink `#2E2A25`, route `#8C6458`.
 
+## 6.2 Merlin's hat
+
+Merlin's home in the console (E20-US06): a felt cone with a bent tip, a brass band and brass stars, outlined in brass. Chosen by the GM on 2026-12-10 (variant A, "star-sown cone") over a brass line engraving and a cone with a lit star; the GM's corrections were one deep blue felt for both themes and a brass outline (in both themes) instead of the text colour.
+
+- One component, `MerlinHat` in `packages/ui`, inline SVG with no image file: the console's corner button, the tour's pointer and, later, Merlin's icon. Its size comes from props; it is `aria-hidden`, so the button around it carries the label.
+- Colours are tokens: the felt is `--merlin-hat` (`#2F5F8A` in both themes), the band and stars `primary`, the outline `glow` (bright brass in dark, dark brass on paper, so it reads on both).
+- Idle motion: a 4 s sway of ±3° on its brim (`animate-hat-sway`), only under `motion-safe:`.
+- The corner button (`MerlinCorner`, E20-US06): 56 px, fixed 8 px from the bottom-right corner of every console page, in both modes; never on the tablet, phone or TV. Planning pages keep 64 px clear at their foot so the hat covers nothing; in Session mode it sits under the floating panes, which cover it rather than the other way round. It opens a `Popover` (`packages/ui`, Radix Dialog non-modal: Escape, its close button or a tap outside close it) with Merlin's line and **Replay the tour**, shown only where the console can make a demo copy and disabled during a session.
+- The tour (`TourOverlay`, E20-US02): the rest of the console dimmed with `bg-background/70` around the anchor (a `data-tour` attribute) and a margin of 8 px, the cut-out left open so the anchor stays usable; the hat (56 px) on a small anchor or just above a large one; the maps step opens a map with hidden rooms when there is one; a speech bubble on the popover's surface (`bg-popover`, `w-80`) under the anchor, else over it, with a step counter, **Skip**, **Back** and **Next** (**Done** on the last step) at the `touch` size and the focus on Next. It is never drawn over the curtain. The hat, the bubble and the spotlight glide in 500 ms; under `prefers-reduced-motion` they jump. While the tour runs the corner hat is hidden in its place, which is the last step's anchor. Seen in the dev gallery at `?open=tour` (a waiting step). A step with an effect (Start session, Open TV window, reveal a room, publish a handout, End session) adds a status line under its text in `text-foreground-secondary` ("I'll wait here until you do it", then "Done" or, after End session, that a backup was taken) and keeps **Next** disabled until the console's own state shows it done; the session steps open the session and the pane they point at. **Skip** during a running session leaves it running and shows a goodbye at the corner hat (no counter, only **Done**) saying how to end it.
+
 ---
 
 # 7. Component system
@@ -1269,7 +1279,7 @@ The values below repeat §3. §3 is the design decision; `tokens.css` is its onl
 
 Dark is the default and lives on `:root`; light is the `[data-theme="light"]` block. Components never branch on the theme (no `dark:` variants): switching themes only changes variables.
 
-`tokens.css` holds the whole set: the colours of §3.1 and §3.3, `--input`, `--ring` and `--glow`, the radii (`--radius-control`, `--radius-panel`, `--radius-float`), elevation (`--elev-1..3`), the faces (`--font-body`, `--font-heading`) and the Lamplight materials (`--texture-page`, `--texture-panel`, `--texture-rail`, `--glow-current`, `--glow-tab`). It is not repeated here; a test checks the §3.1 colours against it. The hooks that apply the materials and the glow (headings, `.bg-card`, `[data-rail]`, `aria-current="page"`, `aria-pressed`, the active tab) are in `packages/ui/src/styles/index.css`.
+`tokens.css` holds the whole set: the colours of §3.1 and §3.3, `--input`, `--ring` and `--glow` (also a colour utility, `glow`, for drawn lines, never text), `--merlin-hat` (§6.2), the radii (`--radius-control`, `--radius-panel`, `--radius-float`), elevation (`--elev-1..3`), the faces (`--font-body`, `--font-heading`) and the Lamplight materials (`--texture-page`, `--texture-panel`, `--texture-rail`, `--glow-current`, `--glow-tab`). It is not repeated here; a test checks the §3.1 colours against it. The hooks that apply the materials and the glow (headings, `.bg-card`, `[data-rail]`, `aria-current="page"`, `aria-pressed`, the active tab) are in `packages/ui/src/styles/index.css`.
 
 The contrast of `primary-foreground` on `primary`, and of every text token on its surface, is validated in the accessibility phase (§12, §18).
 

@@ -120,6 +120,8 @@ test.describe('prepare, then play', () => {
     // Play: the session plays this campaign, with nothing to copy or export.
     await page.getByTestId('session-start').click();
     await expect(page.getByTestId('lan-url')).toBeVisible();
+    // Merlin's hat is the console's, in Session mode too (E20-US06).
+    await expect(page.getByRole('button', { name: 'Merlin' })).toBeVisible();
 
     const phoneContext = await browser.newContext({ ...devices['iPhone 15'] });
     try {
@@ -144,8 +146,9 @@ test.describe('prepare, then play', () => {
       await tiles.click();
       await expect(phone.getByTestId('handout-reading')).toContainText('Oswin takes no coin');
       await expect(phone.getByTestId('handout-reading')).toContainText('At the old pier');
-      // The table never learns the campaign's name (story 53).
+      // The table never learns the campaign's name (story 53), and never shows Merlin's hat (E20-US06).
       expect(await phone.content()).not.toContain(CAMPAIGN);
+      await expect(phone.getByTestId('merlin-hat')).toHaveCount(0);
 
       // The evening ends. The GM closes the campaign and opens it again from the library.
       await page.getByTestId('session-end').click();

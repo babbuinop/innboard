@@ -37,6 +37,7 @@ export function CampaignLibrary({
   act,
   openId,
   locked,
+  onDemo,
 }: {
   api: Api;
   busy: boolean;
@@ -46,6 +47,8 @@ export function CampaignLibrary({
   openId: string | null;
   /** While a session runs the library can be read, and nothing in it changed (ADR-030). */
   locked: boolean;
+  /** Called once Try the demo campaign has made and opened the copy: the tour starts there. */
+  onDemo?(): void;
 }) {
   const { t, i18n } = useTranslation('campaigns');
   const nameId = useId();
@@ -73,8 +76,9 @@ export function CampaignLibrary({
     setOrphans(await api.orphanBackups());
   }, [api]);
 
-  // Read when the library appears. Opening a campaign replaces this screen, so it never needs reading again.
-  useEffect(() => void act(reload), [act, reload]);
+  // Read when the library appears, and again when another campaign opens: the tour keeps the library on screen while
+  // Try the demo campaign opens its copy.
+  useEffect(() => void act(reload), [act, reload, openId]);
 
   const open = (id: string) => act(() => api.openCampaign(id));
   const create = (campaignName: string) =>
@@ -162,6 +166,7 @@ export function CampaignLibrary({
           act={act}
           disabled={frozen}
           when="untried"
+          onMade={onDemo}
           variant={entries.length === 0 ? 'default' : 'outline'}
         />
       )}
@@ -179,7 +184,11 @@ export function CampaignLibrary({
               // The open campaign is closed from its own page before it can be moved or removed.
               const isOpen = entry.id === openId;
               return (
-                <li key={entry.id} data-testid={`campaign-${entry.id}`}>
+                <li
+                  key={entry.id}
+                  data-testid={`campaign-${entry.id}`}
+                  data-tour={isOpen ? 'library-open' : undefined}
+                >
                   <Card>
                     <CardContent className="flex flex-col gap-3 p-4">
                       <div className="flex flex-wrap items-center justify-between gap-3">

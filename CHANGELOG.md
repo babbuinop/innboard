@@ -2,6 +2,16 @@
 
 Releases follow ADR-027. Dates are the day the release was committed.
 
+## v1.0.0-beta.3.1 — Lamplight, the tour (2026-12-10)
+
+Two stories held back from `v1.0.0-beta.3` (ADR-027, amended 2026-12-10). No database migration.
+
+- **Merlin's hat.** A magician's hat in the console's bottom-right corner, on every page, in Planning and in Session mode; never on the tablet, the phone or the TV. Tapping it opens a card with Merlin's teaser line and **Replay the tour**.
+- **Merlin's tour.** The first **Try the demo campaign** starts a walk through the console on the new copy: the library, the campaign manager, the session script, a map with hidden rooms, the characters and their tokens, the handouts, then a real session. The session steps wait for the GM to press the real control (Start session, Open TV window in the desktop app, a reveal, publishing a handout, End session); the tour never presses anything itself. Skip always works, and leaves a running session as it is. Scripted text in `en` and `it`: no model, no network. **Replay the tour** makes a fresh demo copy and starts it again.
+- **Installers on the GM's Mac.** `publish:public --mac`, `--windows`, `--linux` build a beta's installers locally and upload them to the draft release, since hosted macOS runners never pick a job up (ADR-040).
+
+**Known limits.** Merlin does not answer questions yet (The Assistant, `beta.4`); a reload ends the tour without resuming it.
+
 ## v1.0.0-beta.3 — Lamplight (2026-12-10)
 
 - **Lamplight.** One visual language on the console, the tablet, the phone and the TV, in a dark and a light theme: the console has a Theme setting, the tablet a theme button on the map, the phone follows the system with a Theme row in its menu, the TV stays dark.

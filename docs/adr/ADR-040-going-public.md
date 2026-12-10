@@ -56,6 +56,16 @@ Replaces "macOS stays on the banner and a manual update for good" above. The ban
 
 Not documented by Apple, so checked by hand on each macOS release: that a replaced ad-hoc bundle starts without a warning on the current macOS. If a macOS version starts to refuse it, the fallback banner is the way back.
 
+## Amendment (2026-12-10): the macOS installers are built on the GM's Mac
+
+Hosted macOS runners never picked the job up (Apple silicon before, Intel now), even on the free public repository. A self-hosted runner was considered and rejected: on a public repository a pull request runs its own workflow files, so a fork could aim one at the GM's Mac, guarded only by an approval click.
+
+- **`pnpm publish:public --mac`** (after `--promote`, or alone) builds `beta` in a clean clone on the GM's Mac, signs the update zips, checks the macOS feed, and uploads the dmgs, zips, signatures and `latest-mac.yml` to the draft `public-v<version>`, creating it when there is none. It stops before the build when that release is already published.
+- **The private signing key leaves CI**: it lives in the GM's login Keychain; the repository secret `UPDATE_SIGNING_KEY` is no longer used.
+- **The workflow builds no macOS installer and runs no macOS check.** Its `prebuilt` job (once `mac`) fetches the files from the draft and fails unless `latest-mac.yml` ends with `# built from <the pushed commit>` (a YAML comment, ignored by the updater), so files from an earlier push of the same version never ship. There is no fallback: a red `prebuilt` job means run `--mac` and re-run it.
+- The macOS smoke test in CI goes too: the Mac is where the app is checked by hand.
+- **Windows and Linux optionally too**: `--windows` and `--linux` cross-build those installers in the same clean clone (better-sqlite3 ships prebuilt binaries for every system, and the NSIS build needs no Wine), stamp their feeds the same way and upload them. The workflow's `prebuilt` job (which replaces `mac`) fetches every system stamped with the pushed commit, and `installers` skips the build of a system fetched that way; one missing or stale is built in CI as before. A locally built Windows or Linux installer has no CI smoke test: it is checked by hand, like the Mac. `pnpm check` still runs on Windows and Ubuntu on every push.
+
 ## Consequences
 
 - MIT allows commercial reuse, including a paid version by someone else. Accepted.

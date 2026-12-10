@@ -26,3 +26,12 @@ export {
   type HandoutDocumentProps,
 } from './components/handout-document.js';
 export { HandoutPicture, type HandoutPictureProps } from './components/handout-picture.js';
+export { MerlinHat, type MerlinHatProps } from './components/merlin-hat.js';
+export {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+  type PopoverContentProps,
+} from './components/popover.js';

@@ -12,9 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS is added for `stable`: on the way there it is checked on the maintainer's own Mac.
-        # Intel: hosted Apple silicon Macs are often never free.
-        os: ${{ fromJSON(github.ref == 'refs/heads/stable' && '["windows-latest","ubuntu-22.04","macos-15-intel"]' || '["windows-latest","ubuntu-22.04"]') }}
+        # No macOS: the maintainer's own Mac checks it before every push.
+        os: [windows-latest, ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -33,40 +32,47 @@ jobs:
   # No browser job: `pnpm release` already needs the browser tests green three times on the maintainer's Mac for
   # the tagged commit, and the hosted Macs either never start (Apple silicon) or lose WebGL (Intel).
   installers:
-    needs: [check]
+    needs: [check, prebuilt]
+    # Also where `prebuilt` is skipped (`stable`, a dispatch on another branch); a system it fetched skips its steps.
+    if: ${{ !cancelled() && needs.check.result == 'success' && needs.prebuilt.result != 'failure' }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          # Intel builds both dmgs but starts only the x64 app: try the arm64 one by hand.
-          - os: macos-15-intel
-            app: out/mac/InnBoard.app/Contents/MacOS/InnBoard
           - os: windows-latest
             app: out/win-unpacked/InnBoard.exe
           - os: ubuntu-22.04
             app: out/linux-unpacked/innboard
             xvfb: xvfb-run -a
     runs-on: ${{ matrix.os }}
+    env:
+      PREBUILT: ${{ contains(fromJSON(needs.prebuilt.outputs.local || '[]'), matrix.os) }}
     defaults:
       run: { shell: bash }
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - if: env.PREBUILT == 'true'
+        run: echo "Built on the GM's Mac from this commit (the prebuilt job), so nothing to build and no CI smoke test."
+      - if: env.PREBUILT != 'true'
+        uses: actions/checkout@v7
+      - if: env.PREBUILT != 'true'
+        uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc }
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @innboard/desktop run download-electron
-      - run: pnpm package
-      - name: Sign the macOS update zips
-        if: runner.os == 'macOS'
-        env:
-          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
-        run: node scripts/sign-update.mjs apps/desktop/out/*.zip
+      - if: env.PREBUILT != 'true'
+        run: corepack enable
+      - if: env.PREBUILT != 'true'
+        run: pnpm install --frozen-lockfile
+      - if: env.PREBUILT != 'true'
+        run: pnpm --filter @innboard/desktop run download-electron
+      - if: env.PREBUILT != 'true'
+        run: pnpm package
       - name: Smoke test the built app
+        if: env.PREBUILT != 'true'
         run: ${{ matrix.xvfb }} pnpm --filter @innboard/desktop smoke
       - name: Smoke test the packaged app
+        if: env.PREBUILT != 'true'
         run: INNBOARD_SMOKE_APP="$PWD/apps/desktop/${{ matrix.app }}" ${{ matrix.xvfb }} pnpm --filter @innboard/desktop smoke
-      - uses: actions/upload-artifact@v7
+      - if: env.PREBUILT != 'true'
+        uses: actions/upload-artifact@v7
         with:
           name: installer-${{ matrix.os }}
           if-no-files-found: error
@@ -79,8 +85,59 @@ jobs:
             apps/desktop/out/latest*.yml
             apps/desktop/out/*.blockmap
 
+  # Hosted Macs never pick a job up (ADR-040, amendments of 2026-12-10): the GM's Mac builds the macOS installers, and
+  # Windows or Linux too if it wants, into the draft (`pnpm publish:public --mac [--windows] [--linux]`) before the push.
+  # This fetches each system whose feed ends with `# built from <this commit>`; macOS must be there, a missing or stale
+  # Windows or Linux is built by `installers` below.
+  prebuilt:
+    if: github.ref == 'refs/heads/beta'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write # a draft release is visible only with write access
+    env:
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      local: ${{ steps.fetch.outputs.local }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - name: Fetch the installers built on the GM's Mac
+        id: fetch
+        run: |
+          tag="public-v$(node -p "require('./package.json').version")"
+          fetched=()
+          mkdir prebuilt
+          # <matrix os> <feed> <file patterns>: the same names as PLATFORMS in scripts/publish-public.mjs.
+          while read -r os feed rest; do
+            read -ra patterns <<< "$rest" # split, never globbed: the patterns are for gh
+            dir="fetch-$os"
+            args=(--pattern "$feed")
+            for pattern in "${patterns[@]}"; do args+=(--pattern "$pattern"); done
+            if gh release download "$tag" --dir "$dir" "${args[@]}" \
+              && grep -qx "# built from $GITHUB_SHA" "$dir/$feed"; then
+              mv "$dir"/* prebuilt/
+              fetched+=("\"$os\"")
+              echo "$os: built on the GM's Mac from $GITHUB_SHA"
+            elif [ "$os" = macos ]; then
+              echo "No macOS installers built from $GITHUB_SHA in the draft $tag: run pnpm publish:public --mac on the GM's Mac, then re-run this job." >&2
+              exit 1
+            else
+              echo "$os: none built from $GITHUB_SHA in $tag, built in CI"
+            fi
+          done <<'LIST'
+          macos latest-mac.yml InnBoard-*.dmg InnBoard-*.dmg.blockmap InnBoard-*.zip InnBoard-*.zip.blockmap InnBoard-*.zip.sig
+          windows-latest latest.yml InnBoard-*.exe InnBoard-*.exe.blockmap
+          ubuntu-22.04 latest-linux.yml InnBoard-*.AppImage
+          LIST
+          echo "local=[$(IFS=,; echo "${fetched[*]}")]" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer-prebuilt
+          if-no-files-found: error
+          path: prebuilt/*
+
   release:
-    needs: installers
+    needs: [installers, prebuilt]
     # Released installers come only from `beta` (ADR-039, ADR-040); a run elsewhere stops at the artifacts.
     if: github.ref == 'refs/heads/beta'
     runs-on: ubuntu-22.04
@@ -90,6 +147,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
+        with: { persist-credentials: false }
       - uses: actions/download-artifact@v8
         with:
           path: installers

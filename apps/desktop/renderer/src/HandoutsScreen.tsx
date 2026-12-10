@@ -574,7 +574,11 @@ export function HandoutsScreen({
     const back = () => setEditing(null);
     if (editing === null) {
       return (
-        <main className="mx-auto flex max-w-6xl flex-col gap-8 p-8" data-testid="handouts-screen">
+        <main
+          className="mx-auto flex max-w-6xl flex-col gap-8 p-8"
+          data-testid="handouts-screen"
+          data-tour="handouts"
+        >
           <HandoutsBoard
             handouts={handouts?.handouts ?? null}
             characters={characters}

@@ -258,9 +258,10 @@ test.describe('the campaign library', () => {
     await page.getByTestId('campaign-close').click();
 
     await page.getByTestId('campaign-library').getByTestId('try-demo').click();
-    await expect(page.getByTestId('open-campaign')).toContainText('Demo campaign');
-
+    // The first try starts Merlin's tour on the library, where the copy is the open campaign.
+    await page.getByTestId('tour-skip').click();
     await page.getByTestId('nav-library').click();
+    await expect(page.locator('[data-tour="library-open"]')).toContainText('Demo campaign');
     await expect(page.getByTestId('campaign-open-now')).toBeVisible();
     await expect(page.getByTestId('try-demo')).toHaveCount(0);
 

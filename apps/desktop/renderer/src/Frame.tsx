@@ -245,6 +245,7 @@ function ConsoleRail({
 export function ConsoleFrame({
   actions,
   notices,
+  corner,
   children,
   ...rail
 }: RailProps & {
@@ -252,6 +253,8 @@ export function ConsoleFrame({
   actions: ReactNode;
   /** What went wrong, shown under the top bar so it is in sight wherever the page is scrolled. */
   notices: ReactNode;
+  /** Merlin's hat, in the bottom-right corner of every page. */
+  corner: ReactNode;
   children: ReactNode;
 }) {
   const { t } = useTranslation('common');
@@ -282,10 +285,13 @@ export function ConsoleFrame({
             {notices}
           </>
         )}
-        {/* Keyed by page, so a page opens at its top and not where the last one was left. */}
+        {/* Before the page, so a session pane on the same layer covers the hat, never the other way round. */}
+        {corner}
+        {/* Keyed by page, so a page opens at its top and not where the last one was left. The bottom padding in
+            Planning keeps the end of every page clear of the hat. */}
         <div
           key={rail.page}
-          className={cn('min-h-0 flex-1', session ? 'relative' : 'overflow-y-auto')}
+          className={cn('min-h-0 flex-1', session ? 'relative' : 'overflow-y-auto pb-16')}
         >
           {children}
         </div>

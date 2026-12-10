@@ -16,6 +16,7 @@ export function TryDemo({
   when,
   variant = 'default',
   reason,
+  onMade,
 }: {
   api: Api;
   act(action: () => Promise<unknown>): Promise<void>;
@@ -24,6 +25,8 @@ export function TryDemo({
   variant?: 'default' | 'outline';
   /** Why it is disabled, said only where there is a button. */
   reason?: string;
+  /** Called once the copy is made and open. */
+  onMade?(): void;
 }) {
   const { t, i18n } = useTranslation('campaigns');
   const [tried, setTried] = useState<boolean | null>(null);
@@ -40,9 +43,10 @@ export function TryDemo({
         data-testid="try-demo"
         disabled={disabled}
         onClick={() =>
-          void act(() =>
-            api.tryDemo(isSupportedLocale(i18n.language) ? i18n.language : DEFAULT_LOCALE),
-          )
+          void act(async () => {
+            await api.tryDemo(isSupportedLocale(i18n.language) ? i18n.language : DEFAULT_LOCALE);
+            onMade?.();
+          })
         }
       >
         <Sparkles className="size-4" aria-hidden="true" />

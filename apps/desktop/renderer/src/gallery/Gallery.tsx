@@ -11,6 +11,7 @@ import {
   HandoutPicture,
   Input,
   Label,
+  MerlinHat,
   QrCode,
   Sheet,
   SheetContent,
@@ -26,6 +27,12 @@ import {
   type BadgeProps,
   type ButtonProps,
 } from '@innboard/ui';
+import { createI18n } from '@innboard/i18n';
+import { I18nextProvider } from '@innboard/i18n/react';
+import { TourOverlay } from '../Tour.js';
+
+/** The tour's text is the console's, so its look reads the catalogs. */
+const TOUR_I18N = createI18n('en');
 
 /*
  * The dev gallery (docs/guides/design-workflow.md): every `packages/ui` component and the states the demo campaign
@@ -65,7 +72,12 @@ const BUTTON_VARIANTS: ReadonlyArray<NonNullable<ButtonProps['variant']>> = [
   'ghost',
   'destructive',
 ];
-const BUTTON_SIZES: ReadonlyArray<NonNullable<ButtonProps['size']>> = ['sm', 'default', 'lg', 'touch'];
+const BUTTON_SIZES: ReadonlyArray<NonNullable<ButtonProps['size']>> = [
+  'sm',
+  'default',
+  'lg',
+  'touch',
+];
 const BADGE_VARIANTS: ReadonlyArray<NonNullable<BadgeProps['variant']>> = [
   'default',
   'secondary',
@@ -74,10 +86,13 @@ const BADGE_VARIANTS: ReadonlyArray<NonNullable<BadgeProps['variant']>> = [
   'warning',
 ];
 
+const HAT_SIZES = [24, 44, 96] as const;
+
 const LOOKS = [
   ['Dark', '?theme=dark'],
   ['Light', '?theme=light'],
   ['Sheet open', '?open=sheet'],
+  ['Tour step', '?open=tour'],
 ] as const;
 
 const LETTER = {
@@ -109,7 +124,7 @@ function Row({ children }: { children: ReactNode }) {
 }
 
 export interface GalleryProps {
-  /** `?open=sheet` shows the sheet already open, so it can be screenshot from one address. */
+  /** `?open=sheet` shows the sheet already open, `?open=tour` a tour step, so each can be screenshot from one address. */
   open?: string | null;
 }
 
@@ -126,6 +141,37 @@ export function Gallery({ open = null }: GalleryProps) {
           ))}
         </nav>
       </header>
+      {open === 'tour' && (
+        // The tour's text is the console's, so this one look reads the catalogs.
+        <I18nextProvider i18n={TOUR_I18N}>
+          <TourOverlay
+            step={{ id: 'start', anchor: 'gallery-hat' }}
+            index={7}
+            count={13}
+            waiting
+            onBack={() => undefined}
+            onNext={() => undefined}
+            onSkip={() => undefined}
+          />
+        </I18nextProvider>
+      )}
+
+      <Section title="Merlin's hat">
+        <Row>
+          <div
+            id="merlin-hat"
+            data-tour="gallery-hat"
+            className="flex items-center gap-6 rounded-lg border border-border bg-card p-6"
+          >
+            {HAT_SIZES.map((size) => (
+              <MerlinHat key={size} size={size} />
+            ))}
+            <Button variant="outline" size="touch" aria-label="Merlin" className="rounded-full">
+              <MerlinHat size={32} />
+            </Button>
+          </div>
+        </Row>
+      </Section>
 
       <Section title="Colours">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
@@ -190,7 +236,12 @@ export function Gallery({ open = null }: GalleryProps) {
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="g-refused">Refused</Label>
-            <Input id="g-refused" defaultValue="??" aria-invalid="true" aria-describedby="g-refused-why" />
+            <Input
+              id="g-refused"
+              defaultValue="??"
+              aria-invalid="true"
+              aria-describedby="g-refused-why"
+            />
             <p id="g-refused-why" className="text-sm text-destructive">
               A name needs at least one letter.
             </p>
@@ -234,7 +285,10 @@ export function Gallery({ open = null }: GalleryProps) {
               <Button size="touch">Upload a picture map</Button>
             </CardContent>
           </Card>
-          <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-destructive bg-card p-3">
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-3 rounded-lg border border-destructive bg-card p-3"
+          >
             <p className="text-sm">The server could not be reached.</p>
             <Button variant="outline" size="touch">
               Try again

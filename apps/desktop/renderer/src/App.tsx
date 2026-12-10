@@ -19,6 +19,8 @@ import type { NoteTarget } from './NotePreview.js';
 import { ScriptPane } from './ScriptPane.js';
 import { SessionNotesPane } from './SessionNotesPane.js';
 import { frontPane, togglePane, type PaneId } from './pane-layout.js';
+import { MerlinCorner } from './MerlinCorner.js';
+import { GOODBYE, TOUR_STEPS, TourOverlay, type TourWorld } from './Tour.js';
 import { NotesScreen } from './NotesScreen.js';
 import { SessionScreen } from './SessionScreen.js';
 import { SessionsScreen } from './SessionsScreen.js';
@@ -112,6 +114,15 @@ export function App({ api = defaultGmApi, realtime, createMapView, paneStore }: 
     : null;
   /** The Planning page last chosen. What is shown also depends on whether a campaign is open. */
   const [chosenPage, setChosenPage] = useState<PlanningPage>('manager');
+  /** Merlin's tour: the step on screen, in memory only, so a reload ends it (E20-US02). */
+  const [tour, setTour] = useState<number | null>(null);
+  // No Open TV window step where the console cannot open one; the others still make sense without it.
+  const tourSteps = TOUR_STEPS.filter((step) => !step.tvWindow || openTv);
+  const tourStep = tour === null ? undefined : tourSteps[tour];
+  /** The world when each waiting step was first reached in this tour. */
+  const [tourSince, setTourSince] = useState<Record<string, TourWorld>>({});
+  /** Skip during a session: the hat back in its corner, saying how to end it. */
+  const [goodbye, setGoodbye] = useState(false);
   /** The map or handout a note's link asked for; the page it opens in picks it up. */
   const [openTarget, setOpenTarget] = useState<{
     page: 'maps' | 'handouts' | 'notes';
@@ -171,7 +182,10 @@ export function App({ api = defaultGmApi, realtime, createMapView, paneStore }: 
     if (!sessionLive) setViewingSession(false);
   }
 
-  const planningPage = noCampaign && CAMPAIGN_PAGES.has(chosenPage) ? 'library' : chosenPage;
+  // A tour step holds its page, even while the demo copy's snapshot opens the copy's own page.
+  const tourPage = tourStep?.page === 'session' ? undefined : tourStep?.page;
+  const wantedPage = tourPage ?? chosenPage;
+  const planningPage = noCampaign && CAMPAIGN_PAGES.has(wantedPage) ? 'library' : wantedPage;
   const page: ConsolePage = sessionLive && viewingSession ? 'session' : planningPage;
 
   const showPlanningPage = (next: PlanningPage) => {
@@ -179,6 +193,54 @@ export function App({ api = defaultGmApi, realtime, createMapView, paneStore }: 
     setOpenTarget(null);
     setViewingSession(false);
   };
+  const allMaps = gm.maps?.dungeons.flatMap((d) => d.maps) ?? [];
+  /** What the tour's waiting steps read: the snapshot only, never something the tour did. */
+  const tourWorld: TourWorld = {
+    sessionLive,
+    tvOnline: gm.devices?.devices.some((d) => d.deviceClass === 'DISPLAY' && d.online) ?? false,
+    hiddenRooms: allMaps.reduce(
+      (n, m) =>
+        n +
+        m.areas.filter((area) => area.hidden).length +
+        (m.drawn?.rooms.filter((room) => !room.revealed).length ?? 0),
+      0,
+    ),
+    publishedHandouts: gm.handouts?.handouts.filter((h) => h.status === 'PUBLISHED').length ?? 0,
+  };
+  const tourWaiting = tourStep?.waitsFor
+    ? !tourStep.waitsFor(tourWorld, tourSince[tourStep.id] ?? tourWorld)
+    : undefined;
+
+  /**
+   * Moves the tour to a step, and to its page or pane: screens only, never an action. Past the last step, or with
+   * `null`, the tour ends where it is.
+   */
+  const moveTour = (index: number | null) => {
+    const step = index === null ? undefined : tourSteps[index];
+    setTour(step ? index : null);
+    if (!step) return;
+    if (step.page === 'session') setViewingSession(true);
+    else if (step.page) showPlanningPage(step.page);
+    if (step.pane) showPane(step.pane);
+    if (step.waitsFor)
+      setTourSince((since) => (since[step.id] ? since : { ...since, [step.id]: tourWorld }));
+    // The maps step, and the reveal step in the session, open a map with hidden rooms when the campaign has one
+    // (the demo's Entrance hall).
+    const hidden = allMaps.find((m) => m.areas.some((area) => area.hidden));
+    if (step.id === 'maps' && hidden) setOpenTarget({ page: 'maps', name: hidden.name });
+    if (step.id === 'reveal' && hidden) setEditingId(hidden.id);
+  };
+  const startTour = () => {
+    setTourSince({});
+    setGoodbye(false);
+    moveTour(0);
+  };
+  const skipTour = () => {
+    setTour(null);
+    // Skip leaves the session running; the goodbye says how to end it.
+    if (sessionLive) setGoodbye(true);
+  };
+
   // The GM goes to the session as soon as it runs; choosing a Planning page meanwhile calls that off.
   const startSession = () => {
     setViewingSession(true);
@@ -241,6 +303,7 @@ export function App({ api = defaultGmApi, realtime, createMapView, paneStore }: 
         <Button
           size="touch"
           data-testid="session-start"
+          data-tour="session-start"
           disabled={!canStart}
           aria-describedby={noCampaign ? NEEDS_CAMPAIGN_ID : undefined}
           onClick={startSession}
@@ -272,6 +335,15 @@ export function App({ api = defaultGmApi, realtime, createMapView, paneStore }: 
         onSession={sessionLive ? () => setViewingSession(true) : startSession}
         actions={actions}
         notices={notices}
+        corner={
+          <MerlinCorner
+            api={api}
+            act={gm.act}
+            replayDisabled={gm.busy || sessionLive}
+            away={tour !== null || goodbye}
+            onReplay={startTour}
+          />
+        }
       >
         {page === 'session' && (
           <SessionScreen
@@ -344,6 +416,7 @@ export function App({ api = defaultGmApi, realtime, createMapView, paneStore }: 
               act={gm.act}
               openId={gm.campaign?.id ?? null}
               locked={sessionLive}
+              onDemo={startTour}
             />
           </main>
         )}
@@ -442,6 +515,29 @@ export function App({ api = defaultGmApi, realtime, createMapView, paneStore }: 
         )}
       </ConsoleFrame>
       {curtain.covered && <Curtain onUncover={curtain.uncover} />}
+      {/* Never over the curtain, which covers everything the mirrored screen shows. */}
+      {tour !== null && tourStep && !curtain.covered && (
+        <TourOverlay
+          step={tourStep}
+          index={tour}
+          count={tourSteps.length}
+          waiting={tourWaiting}
+          onBack={() => moveTour(tour - 1)}
+          onNext={() => moveTour(tour + 1)}
+          onSkip={skipTour}
+        />
+      )}
+      {goodbye && !curtain.covered && (
+        <TourOverlay
+          step={GOODBYE}
+          index={0}
+          count={1}
+          goodbye
+          onBack={() => undefined}
+          onNext={() => setGoodbye(false)}
+          onSkip={() => setGoodbye(false)}
+        />
+      )}
     </>
   );
 }

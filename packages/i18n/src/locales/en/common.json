@@ -22,8 +22,47 @@
     "download": "Download"
   },
   "actions": { "retry": "Retry" },
+  "merlin": {
+    "name": "Merlin",
+    "teaser": "I’m Merlin. From the next release I’ll answer your questions here. For now, I can walk you through the console again.",
+    "replay": "Replay the tour",
+    "close": "Close",
+    "tour": {
+      "counter": "{{n}} of {{count}}",
+      "next": "Next",
+      "back": "Back",
+      "skip": "Skip",
+      "done": "Done",
+      "library": "I made you a copy of the demo campaign, here in your library. Change anything in it: your own campaigns stay as they are.",
+      "tree": "This is the campaign manager. On the left are your notes, folder by folder: people, places, items and enemies.",
+      "graph": "The graph shows how your notes link to each other. Point at or tap a note, here or in the tree, and its preview card opens.",
+      "script": "A session script is the plan for an evening, scene by scene. Session 1 is ready for tonight.",
+      "maps": "These are your maps. The Entrance hall has two hidden rooms: the table sees only what you reveal.",
+      "characters": "Ada and Bram are free characters: each player picks one on their phone. Below them are the tokens you put on the maps.",
+      "handouts": "Handouts are letters and pictures for the players. One is published already; the other stays a draft until you publish it.",
+      "start": "Now a real session. Press Start session: the table opens on your network, and the phones, the tablet and the TV can join.",
+      "tv": "Press Open TV window. It shows on this computer what the TV at the table shows: drag it to a second screen, or keep it here.",
+      "reveal": "Here is the Entrance hall, on the table now. Tap a hidden room to reveal it: the TV and the phones show it at once.",
+      "publish": "This is the Handouts pane. Press Publish on the draft: once it is published, the players you grant it to read it on their phones.",
+      "devices": "In the Devices pane are the QR codes: players scan one with their phone to join, and the tablet has its own. There’s nothing to pair now.",
+      "endSession": "Last, press End session when the evening is over. The table closes and I take a backup of the campaign.",
+      "goodbye": "I’ll stop here. Your session is still running: press End session at the top right when the evening is over. Tap me to replay the tour.",
+      "end": "That’s the tour. I live here in the corner: tap me to replay it. From the next release I’ll answer your questions too.",
+      "status": {
+        "waiting": "I’ll wait here until you do it.",
+        "ready": "Done. Press Next when you’re ready.",
+        "sessionEnded": "The session is over, and a backup of the campaign was taken."
+      }
+    }
+  },
   "language": { "label": "Language", "en": "English", "it": "Italiano" },
-  "theme": { "label": "Theme", "current": "Theme: {{choice}}", "system": "Like the system", "dark": "Dark", "light": "Light" },
+  "theme": {
+    "label": "Theme",
+    "current": "Theme: {{choice}}",
+    "system": "Like the system",
+    "dark": "Dark",
+    "light": "Light"
+  },
   "nav": {
     "rail": "Console",
     "menu": "Menu",

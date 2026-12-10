@@ -88,6 +88,7 @@ export function FloatingPane({
       ref={section}
       aria-labelledby={titleId}
       data-testid={`pane-${id}`}
+      data-tour={`pane-${id}`}
       className="absolute flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-lg"
       style={{
         left: rect.x,

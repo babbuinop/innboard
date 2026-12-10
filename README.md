@@ -122,7 +122,7 @@ The automated tests run in WebKit on this computer. They cannot replace the real
 
 Every check starts from the demo campaign: **Try the demo campaign** is in the library the first time and in **Settings** afterwards, and each press makes a fresh copy, open and with **Entrance hall** on the table. A check ends with the tag in the title of its automated test (`pnpm e2e:ticket --grep @check-8 --project "Desktop Safari (WebKit)"` runs a browser one; most specs run on one project only), which covers its core and not the real devices, or with why it can only be done by hand.
 
-1. Open the demo for the first time: `pnpm build`, then `pnpm --filter @innboard/desktop start`, and press **Try the demo campaign** in the library. It opens by itself, and the button is in **Settings** from then on. Test: `@check-1`.
+1. Open the demo for the first time: `pnpm build`, then `pnpm --filter @innboard/desktop start`, and press **Try the demo campaign** in the library. It opens by itself, Merlin's tour starts on it, and the button is in **Settings** from then on. Walk the tour to the end, pressing each control it waits for; then tap the hat in the bottom-right corner and press **Replay the tour**: a fresh copy opens and the tour starts again (the tour's own test is `console/tour.spec.ts`). Test: `@check-1`.
 
 2. Open the demo and press **Start session**. The first time, macOS asks whether to allow incoming connections: **allow it**, or phones cannot connect. Hand only: the dialog belongs to macOS.
 

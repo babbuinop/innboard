@@ -28,12 +28,12 @@ export function releaseNotes(changelog, version) {
     .trim();
 }
 
-/** What is wrong with the updater files in `dir`: each must carry `version` and name files present there, with their size and sha512; each .zip needs a .sig that verifies against `publicKey`. */
-export function feedProblems(dir, version, publicKey) {
+/** What is wrong with the updater files in `dir`: each must carry `version` and name files present there, with their size and sha512; each .zip needs a .sig that verifies against `publicKey`. `required`: the feeds that must exist (the GM's Mac checks only its own). */
+export function feedProblems(dir, version, publicKey, required = REQUIRED_FEEDS) {
   const names = readdirSync(dir).sort();
-  const problems = REQUIRED_FEEDS.filter((feed) => !names.includes(feed)).map(
-    (feed) => `${feed} is missing`,
-  );
+  const problems = required
+    .filter((feed) => !names.includes(feed))
+    .map((feed) => `${feed} is missing`);
   for (const feed of names.filter((name) => /^latest.*\.yml$/.test(name))) {
     const text = readFileSync(join(dir, feed), 'utf8');
     const found = text.match(/^version: '?([^'\n]+)'?$/m)?.[1];

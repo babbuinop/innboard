@@ -54,13 +54,13 @@ export function MapsScreen({
 
   if (!selected) {
     return (
-      <main className="mx-auto flex max-w-6xl flex-col gap-8 p-8">
+      <main className="mx-auto flex max-w-6xl flex-col gap-8 p-8" data-tour="maps">
         <MapsGallery maps={maps} tokens={tokens} api={api} busy={busy} act={act} onOpen={open} />
       </main>
     );
   }
   return (
-    <main className="flex h-full flex-col">
+    <main className="flex h-full flex-col" data-tour="maps">
       <h1 className="sr-only">{t('title')}</h1>
       <MapEditor
         key={selected.id}

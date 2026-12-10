@@ -19,6 +19,9 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-ring: var(--ring);
+  /* The lamp glow as a colour, for drawn lines that must read on paper (Merlin's hat); never text. */
+  --color-glow: var(--glow);
+  --color-merlin-hat: var(--merlin-hat);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
@@ -46,6 +49,18 @@
   --animate-fade-in: fade-in 600ms ease both;
   --animate-rise-in: rise-in 500ms ease both;
   --animate-title-card: title-card 3000ms ease both;
+  /* Merlin's hat at rest (E20-US06): slow and small, so it never pulls the eye from the table. */
+  --animate-hat-sway: hat-sway 4s ease-in-out infinite;
+
+  @keyframes hat-sway {
+    0%,
+    100% {
+      transform: rotate(-3deg);
+    }
+    50% {
+      transform: rotate(3deg);
+    }
+  }
 
   @keyframes fade-in {
     from {

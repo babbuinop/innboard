@@ -362,6 +362,7 @@ export function CampaignManager({ api, onOpen, sessionLive, campaignId }: Campai
           scope="manager"
           label={t('tree.label')}
           testId="manager-tree"
+          tour="manager-tree"
           folders={folders}
           folderLabel={(folder) => (folder === '' ? t('tree.top') : folder)}
           count={(folder) => (index ?? []).filter((note) => note.folder === folder).length}
@@ -400,7 +401,11 @@ export function CampaignManager({ api, onOpen, sessionLive, campaignId }: Campai
 
         {/* Below xl the scripts and timeline go under the graph, so a small window keeps a usable map. */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col xl:flex-row">
-          <section aria-label={t('manager.graph')} className="relative min-h-0 min-w-0 flex-1">
+          <section
+            aria-label={t('manager.graph')}
+            className="relative min-h-0 min-w-0 flex-1"
+            data-tour="manager-graph"
+          >
             <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-2">
               <p className="mr-auto text-sm" role="status" data-testid="manager-focus">
                 {focusedName ? t('manager.focused', { name: focusedName }) : t('manager.all')}
@@ -453,6 +458,7 @@ export function CampaignManager({ api, onOpen, sessionLive, campaignId }: Campai
               aria-label={t('manager.scripts')}
               className="min-h-0 min-w-0 flex-1 overflow-y-auto p-3"
               data-testid="manager-scripts"
+              data-tour="manager-scripts"
             >
               <h2 className="mb-2 mt-1 text-base text-foreground-secondary">
                 {t('manager.scripts')}

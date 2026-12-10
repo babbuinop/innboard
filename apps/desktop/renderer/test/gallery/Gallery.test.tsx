@@ -18,4 +18,11 @@ describe('the dev gallery', () => {
     render(<Gallery open="sheet" />);
     expect(screen.getByRole('dialog', { name: 'A token' })).toBeTruthy();
   });
+
+  it('shows a tour step that waits for the GM from the address, for a screenshot', () => {
+    render(<Gallery open="tour" />);
+    expect(screen.getByRole('dialog', { name: 'Merlin' }).textContent).toContain('8 of 13');
+    expect(screen.getByTestId('tour-waiting').textContent).toContain('wait');
+    expect((screen.getByTestId('tour-next') as HTMLButtonElement).disabled).toBe(true);
+  });
 });

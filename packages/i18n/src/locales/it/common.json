@@ -22,8 +22,47 @@
     "download": "Scarica"
   },
   "actions": { "retry": "Riprova" },
+  "merlin": {
+    "name": "Merlin",
+    "teaser": "Sono Merlin. Dalla prossima versione risponderò qui alle tue domande. Per ora posso accompagnarti di nuovo nella console.",
+    "replay": "Rivedi il tour",
+    "close": "Chiudi",
+    "tour": {
+      "counter": "{{n}} di {{count}}",
+      "next": "Avanti",
+      "back": "Indietro",
+      "skip": "Salta",
+      "done": "Fatto",
+      "library": "Ti ho fatto una copia della campagna dimostrativa, qui nella tua libreria. Cambia quello che vuoi: le tue campagne restano come sono.",
+      "tree": "Questo è il gestore della campagna. A sinistra ci sono le tue note, cartella per cartella: persone, luoghi, oggetti e nemici.",
+      "graph": "Il grafo mostra come le note si collegano tra loro. Punta o tocca una nota, qui o nell’albero, e si apre la sua anteprima.",
+      "script": "Una scaletta di sessione è il piano di una serata, scena per scena. La Sessione 1 è pronta per stasera.",
+      "maps": "Queste sono le tue mappe. La Sala d’ingresso ha due stanze nascoste: il tavolo vede solo quello che riveli.",
+      "characters": "Ada e Bram sono personaggi liberi: ogni giocatore ne sceglie uno dal telefono. Sotto ci sono le pedine che metti sulle mappe.",
+      "handouts": "Gli handout sono lettere e immagini per i giocatori. Uno è già pubblicato; l’altro resta una bozza finché non lo pubblichi.",
+      "start": "Ora una sessione vera. Premi Avvia la sessione: il tavolo si apre sulla tua rete, e telefoni, tablet e TV possono collegarsi.",
+      "tv": "Premi Apri finestra TV. Mostra su questo computer quello che mostra la TV al tavolo: trascinala su un secondo schermo, o tienila qui.",
+      "reveal": "Ecco la Sala d’ingresso, ora sul tavolo. Tocca una stanza nascosta per rivelarla: la TV e i telefoni la mostrano subito.",
+      "publish": "Questo è il riquadro Handout. Premi Pubblica sulla bozza: una volta pubblicata, i giocatori a cui la concedi la leggono sul telefono.",
+      "devices": "Nel riquadro Dispositivi ci sono i codici QR: i giocatori ne inquadrano uno col telefono per collegarsi, e il tablet ha il suo. Ora non c’è niente da collegare.",
+      "endSession": "Infine, a fine serata premi Termina la sessione. Il tavolo si chiude e faccio un backup della campagna.",
+      "goodbye": "Mi fermo qui. La sessione è ancora in corso: premi Termina la sessione in alto a destra a fine serata. Toccami per rivedere il tour.",
+      "end": "Il tour finisce qui. Abito in questo angolo: toccami per rivederlo. Dalla prossima versione risponderò anche alle tue domande.",
+      "status": {
+        "waiting": "Aspetto qui finché non lo fai.",
+        "ready": "Fatto. Premi Avanti quando vuoi.",
+        "sessionEnded": "La sessione è finita, ed è stato fatto un backup della campagna."
+      }
+    }
+  },
   "language": { "label": "Lingua", "en": "English", "it": "Italiano" },
-  "theme": { "label": "Tema", "current": "Tema: {{choice}}", "system": "Come il sistema", "dark": "Scuro", "light": "Chiaro" },
+  "theme": {
+    "label": "Tema",
+    "current": "Tema: {{choice}}",
+    "system": "Come il sistema",
+    "dark": "Scuro",
+    "light": "Chiaro"
+  },
   "nav": {
     "rail": "Console",
     "menu": "Menu",

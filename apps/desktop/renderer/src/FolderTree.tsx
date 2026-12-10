@@ -9,6 +9,8 @@ export interface FolderTreeProps {
   scope: string;
   label: string;
   testId: string;
+  /** The tour's anchor (`data-tour`), where it points at this tree. */
+  tour?: string;
   /** Sorted; `''` is the top level. */
   folders: string[];
   folderLabel(folder: string): string;
@@ -115,6 +117,7 @@ export function FolderTree(props: FolderTreeProps) {
         aria-label={props.label}
         id={panel}
         data-testid={props.testId}
+        data-tour={props.tour}
         data-rail={rail ? 'true' : 'false'}
         onKeyDown={onKeyDown}
         className={`flex flex-col gap-2 overflow-y-auto border-r border-border bg-background p-2 ${

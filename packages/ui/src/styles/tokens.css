@@ -39,6 +39,8 @@
   --warning: #e0a458;
   --warning-foreground: #151b26;
   --info: #8fb0d4;
+  /* Merlin's hat's felt (E20-US06, DESIGN_SYSTEM §6.2): one deep blue for both themes, so the light block inherits it. */
+  --merlin-hat: #2f5f8a;
 
   /* Campaign graph communities (§3.4): ink-and-pigment, never brass; each 3:1 on the background (a test checks). */
   --graph-1: #5fa3a0;

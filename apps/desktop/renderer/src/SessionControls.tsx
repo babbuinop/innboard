@@ -36,6 +36,7 @@ export function SessionControls({
           size="touch"
           variant="ghost"
           data-testid="open-tv-window"
+          data-tour="open-tv-window"
           disabled={busy}
           onClick={onOpenTv}
           title={t('tv.help')}
@@ -56,6 +57,7 @@ export function SessionControls({
         size="touch"
         variant="outline"
         data-testid="session-end"
+        data-tour="session-end"
         disabled={busy}
         onClick={onEnd}
       >
