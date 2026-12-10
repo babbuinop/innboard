@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { NoteIndexEntryResponse } from '@innboard/contracts';
 import { noteKindOf, splitNote } from '@innboard/domain';
 import { useTranslation } from '@innboard/i18n/react';
+import { useNoteHover } from './noteHoverContext.js';
 
 export type NoteTarget = NonNullable<NoteIndexEntryResponse['links'][number]['resolved']>;
 
@@ -41,6 +42,7 @@ export function NotePreview({
   onOpen(target: NoteTarget): void;
 }) {
   const { t } = useTranslation('notes');
+  const hover = useNoteHover();
   const inline = (line: string): ReactNode[] => {
     const parts: ReactNode[] = [];
     let last = 0;
@@ -56,6 +58,7 @@ export function NotePreview({
             type="button"
             className="min-h-11 text-primary underline"
             onClick={() => onOpen(resolved)}
+            {...hover(resolved.type === 'note' ? resolved.name : null)}
           >
             {shown}
           </button>

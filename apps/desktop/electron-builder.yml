@@ -1,17 +1,24 @@
 # Unsigned installers (ADR-039). `pnpm package` builds this system's; CI builds all three.
 appId: app.innboard.desktop
 productName: InnBoard
+# The app icon is build/icon.png (1024 px, from packages/ui/brand/icon.svg by `pnpm icons`): electron-builder makes the .icns and .ico from it.
 artifactName: InnBoard-${arch}.${ext}
 directories:
   output: out
 files:
   - dist/**
   - '!**/*.map'
+# A shell cannot read the swap script inside the archive.
+asarUnpack:
+  - dist/swap-update.sh
 # better-sqlite3 ships a Node-API binary for every target, so nothing is compiled while packaging.
 npmRebuild: false
 mac:
   target:
     - target: dmg
+      arch: [arm64, x64]
+    # The macOS updater's download (ADR-040 amendment of 2026-12-09); signed by scripts/sign-update.mjs.
+    - target: zip
       arch: [arm64, x64]
   minimumSystemVersion: '13.0'
   # Ad-hoc, not a developer identity: with no signature at all Apple silicon calls a downloaded app "damaged".

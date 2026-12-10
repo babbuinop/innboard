@@ -57,6 +57,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @innboard/desktop run download-electron
       - run: pnpm package
+      - name: Sign the macOS update zips
+        if: runner.os == 'macOS'
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: node scripts/sign-update.mjs apps/desktop/out/*.zip
       - name: Smoke test the built app
         run: ${{ matrix.xvfb }} pnpm --filter @innboard/desktop smoke
       - name: Smoke test the packaged app
@@ -67,6 +72,8 @@ jobs:
           if-no-files-found: error
           path: |
             apps/desktop/out/*.dmg
+            apps/desktop/out/*.zip
+            apps/desktop/out/*.zip.sig
             apps/desktop/out/*.exe
             apps/desktop/out/*.AppImage
             apps/desktop/out/latest*.yml

@@ -28,10 +28,18 @@ function contentSecurityPolicy(): Plugin {
 
 export default defineConfig({
   root: 'renderer',
+  // The favicon (DESIGN_SYSTEM §6.1) is shared with table-web.
+  publicDir: '../../../packages/ui/brand',
   // The GM console is served at /gm/ and only to the GM (ADR-024).
   base: '/gm/',
   plugins: [react(), tailwindcss(), contentSecurityPolicy()],
-  build: { outDir: '../dist/gm', emptyOutDir: true, target: 'chrome140' },
+  build: {
+    outDir: '../dist/gm',
+    emptyOutDir: true,
+    target: 'chrome140',
+    // A font small enough to inline would become a data: URL, which font-src 'self' refuses.
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+  },
   server: {
     port: 5173,
     strictPort: true,

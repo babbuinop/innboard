@@ -24,6 +24,7 @@ export default defineConfig({
     'electron-updater',
   ],
   async onSuccess() {
+    await cp('scripts/swap-update.sh', 'dist/swap-update.sh');
     await cp('../../packages/database/migrations', 'dist/migrations', { recursive: true });
     await cp('../../packages/database/campaign-migrations', 'dist/campaign-migrations', {
       recursive: true,

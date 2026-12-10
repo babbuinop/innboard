@@ -211,6 +211,7 @@ function ConsoleRail({
         role={bare ? 'presentation' : undefined}
         aria-label={bare ? undefined : t('nav.rail')}
         data-state={open ? 'open' : 'closed'}
+        data-rail
         className={cn(
           'flex flex-col gap-1',
           bare

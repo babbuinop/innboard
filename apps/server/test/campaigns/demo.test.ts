@@ -65,10 +65,13 @@ describe('the demo campaign', () => {
     expect(maps.dungeons).toHaveLength(1);
     const demoMaps = maps.dungeons[0]!.maps;
     expect(demoMaps).toHaveLength(3);
-    // The third is drawn by the fictional pack, not uploaded: it has no picture of its own.
+    // The second and third are drawn by the fictional pack, not uploaded: they have no picture of their own.
     const drawn = demoMaps.filter((map) => map.source === 'DRAWING');
-    expect(drawn.map((map) => map.name)).toEqual(['The drowned gallery']);
-    expect(drawn[0]!.drawn?.rooms.map((room) => room.id)).toEqual(['hall', 'annex', 'vault']);
+    expect(drawn.map((map) => map.name)).toEqual(['Reading room', 'The drowned gallery']);
+    expect(drawn.map((map) => map.drawn?.rooms.map((room) => room.id))).toEqual([
+      ['reading', 'stacks', 'study'],
+      ['hall', 'annex', 'vault'],
+    ]);
     expect(demoMaps.filter((map) => map.hasPlayerVersion)).toHaveLength(1);
     expect(demoMaps.filter((map) => map.error !== null)).toEqual([]);
     expect(demoMaps.flatMap((map) => map.areas).filter((area) => area.hidden)).toHaveLength(2);

@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { SnapshotMessage } from '@innboard/contracts';
+import { setTheme } from '@innboard/ui';
 import {
   fakeApi,
   fakeMapEngine,
@@ -11,7 +12,13 @@ import {
 } from '../support/testing.js';
 import { TableViewScreen } from '../../src/views/TableViewScreen.js';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  // The Theme row writes storage and the root, and may follow the system; no test may inherit another's theme.
+  setTheme('dark', false);
+  window.localStorage.clear();
+});
 
 const holding = (id: string, name: string) => ({
   characters: [{ id, name, taken: true, portrait: null }],
@@ -243,9 +250,26 @@ describe('changing character', () => {
     expect(await screen.findByText('Not connected. Try again in a moment.')).toBeTruthy();
   });
 
+  // The steps themselves are the tablet's (stage.test.tsx); here, that the sheet offers them and stays open.
+  it('steps the theme from its sheet, which stays open', () => {
+    // A system that prefers dark: jsdom has no matchMedia.
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    open();
+    const theme = () => within(screen.getByTestId('character-menu')).getByTestId('theme-button');
+    expect(theme().textContent).toBe('Theme: Like the system');
+    fireEvent.click(theme());
+    fireEvent.click(theme());
+    expect(theme().textContent).toBe('Theme: Light');
+    expect(document.documentElement.dataset.theme).toBe('light');
+  });
+
   it('every choice is at least 44 px', () => {
     open();
-    for (const name of ['Change character…', 'Cancel'])
+    for (const name of ['Change character…', 'Theme: Like the system', 'Cancel'])
       expect(button(name).className).toMatch(/h-11/);
     fireEvent.click(button('Change character…'));
     for (const name of ['Change character', 'Keep playing Mira'])

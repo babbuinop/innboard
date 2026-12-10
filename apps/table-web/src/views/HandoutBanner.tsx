@@ -19,9 +19,10 @@ export function HandoutBanner({ announcement, onRead, onLater }: HandoutBannerPr
       {announcement && (
         <div
           data-testid="handout-banner"
-          className="flex flex-col gap-2 border-b border-border bg-accent px-3 py-2"
+          // A brass edge, so a note slid across the table is seen at a glance in a dim room.
+          className="flex flex-col gap-2 border-b-2 border-primary bg-card px-3 py-2"
         >
-          <p className="line-clamp-2 break-words text-sm font-medium">
+          <p className="line-clamp-2 break-words font-heading text-base">
             {t('handouts.banner.text', {
               count: announcement.count,
               title: announcement.handout.title,

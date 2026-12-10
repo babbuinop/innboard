@@ -1,6 +1,6 @@
 import type { PickerCharactersModule } from '@innboard/contracts';
 import { useTranslation } from '@innboard/i18n/react';
-import { Button } from '@innboard/ui';
+import { Button, cn } from '@innboard/ui';
 import { CharacterInitial } from './CharacterInitial.js';
 
 export interface CharacterPickerProps {
@@ -35,8 +35,9 @@ export function CharacterPicker({ characters, onChoose, failed, busy }: Characte
           <li key={character.id}>
             <Button
               size="touch"
-              variant={character.taken ? 'secondary' : 'default'}
-              className="w-full justify-between"
+              // Paper plates with a brass edge: a brass fill is for the one action that matters, not for every name.
+              variant={character.taken ? 'secondary' : 'outline'}
+              className={cn('w-full justify-between', !character.taken && 'border-input bg-card')}
               disabled={character.taken || busy}
               onClick={() => onChoose(character.id)}
             >

@@ -30,6 +30,8 @@
   },
   "tree": {
     "label": "Notes by folder",
+    "collapse": "Shrink the folder list to icons",
+    "expand": "Open the folder list",
     "top": "Top level",
     "empty": "No notes yet. Make the first one above."
   },
@@ -95,6 +97,14 @@
       "map": "Map",
       "handout": "Handout"
     }
+  },
+  "hover": {
+    "show": "Preview {{name}}",
+    "open": "Open note",
+    "loading": "Loading…",
+    "failed": "Could not load this.",
+    "links_one": "{{count}} note links here",
+    "links_other": "{{count}} notes link here"
   },
   "pane": {
     "pickScript": "Session script",

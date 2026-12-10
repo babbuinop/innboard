@@ -30,6 +30,8 @@
   },
   "tree": {
     "label": "Note per cartella",
+    "collapse": "Riduci l'elenco delle cartelle a icone",
+    "expand": "Apri l'elenco delle cartelle",
     "top": "Livello principale",
     "empty": "Ancora nessuna nota. Crea la prima qui sopra."
   },
@@ -95,6 +97,14 @@
       "map": "Mappa",
       "handout": "Dispensa"
     }
+  },
+  "hover": {
+    "show": "Anteprima di {{name}}",
+    "open": "Apri la nota",
+    "loading": "Caricamento…",
+    "failed": "Impossibile caricare.",
+    "links_one": "{{count}} nota collega qui",
+    "links_other": "{{count}} note collegano qui"
   },
   "pane": {
     "pickScript": "Copione di sessione",

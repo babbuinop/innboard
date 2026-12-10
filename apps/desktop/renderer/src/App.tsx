@@ -355,6 +355,7 @@ export function App({ api = defaultGmApi, realtime, createMapView, paneStore }: 
         )}
         {page === 'manager' && gm.campaign && (
           <CampaignManager
+            campaignId={gm.campaign.id}
             api={api}
             sessionLive={sessionLive}
             onOpen={(target) => {
@@ -418,6 +419,7 @@ export function App({ api = defaultGmApi, realtime, createMapView, paneStore }: 
         )}
         {page === 'notes' && (
           <NotesScreen
+            campaignId={gm.campaign?.id ?? ''}
             openName={openTarget?.page === 'notes' ? openTarget.name : undefined}
             maps={gm.maps}
             handouts={gm.handouts}

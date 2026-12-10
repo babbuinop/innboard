@@ -42,9 +42,23 @@ Workflow output is plain text: the scripts turn the test tools' marks into words
 - **The app is never signed with a paid developer account.** macOS stays on the banner and a manual update for good; Windows keeps its unsigned-app warning.
 - Package managers (Homebrew, winget, Flathub) are not planned before `v1.0.0`.
 
+## Amendment (2026-12-09): macOS updates itself, still unsigned
+
+Replaces "macOS stays on the banner and a manual update for good" above. The banner was chosen because electron-updater's macOS installer (Squirrel.Mac) installs only into an app signed with a developer identity. That rules out the standard installer, not an update: an application may replace its own bundle, and a file it downloads itself carries no quarantine flag, so Gatekeeper does not stop the new version. Only the first install meets the unsigned-app warning. Several unsigned Electron apps already do this.
+
+- **macOS installs updates itself, like Windows and Linux:** at start, at most once, the app reads `latest-mac.yml`, downloads the `.zip` for its architecture into its own data folder, checks it, and replaces its bundle **after it quits** (a restart is offered only when no session is running, as on the other systems). Squirrel.Mac is not used: the macOS path is our own code, in the same `Updates` decision.
+- **The swap** is a detached script started as the app quits. It waits for the app's process to end, unpacks the new bundle next to the old one with `ditto`, moves the old one aside, moves the new one in, deletes the old one only once the new one is in place, and puts the old one back on any failure. It does not reopen the app unless the GM asked for a restart.
+- **Every macOS update is signed with our own Ed25519 key**, not Apple's: CI signs each `.zip` with a private key held in the repository's secrets, and the app checks the signature with Node's `crypto` against the public key in its source, on top of the feed's sha512. An update with a missing or wrong signature is discarded silently, like a network failure. A stolen account can then publish a release but cannot get it installed on a Mac. (Windows and Linux keep electron-updater's sha512 check for now; signing them the same way is a later decision.)
+- **The banner stays as the fallback** wherever the bundle cannot be replaced: the app runs from a translocated path (started from the `.dmg` or from Downloads before being moved to Applications) or its folder is not writable. Then it links to the landing page as before.
+- **The installers add a `.zip` per architecture** next to each `.dmg`, and the feed check requires `latest-mac.yml` and a valid signature for each `.zip`.
+- Still **never signed with a paid developer account**; the ad-hoc signature (`identity: '-'`, needed on Apple silicon) is unchanged and travels inside the `.zip`.
+- **A lost private key** cannot be replaced from inside the app: a new key needs one manual download from the landing page. The key is backed up outside the repository; no rotation scheme until there is a reason.
+
+Not documented by Apple, so checked by hand on each macOS release: that a replaced ad-hoc bundle starts without a warning on the current macOS. If a macOS version starts to refuse it, the fallback banner is the way back.
+
 ## Consequences
 
 - MIT allows commercial reuse, including a paid version by someone else. Accepted.
-- macOS users update by hand: the app is never signed with a paid account (amendment above).
+- The app is never signed with a paid account. macOS users update by hand only when the bundle cannot be replaced; otherwise it updates on quit (amendment of 2026-12-09), at the cost of a signing key to keep safe.
 - The application makes one outbound request per start, which the threat model records; it can be turned off.
 - The performance budgets (0.10 ticket 10) and the Windows and Linux checks on every `dev` publish wait for the public repository's free runners; on shared runners the budgets report, they do not fail the run.

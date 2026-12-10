@@ -325,6 +325,21 @@ test('changing character asks first, and only a yes frees the hold', async ({ pa
   const cancel = page.getByRole('button', { name: 'Cancel' });
   await expectTouchTarget(change, 'Change character…');
   await expectTouchTarget(cancel, 'Cancel');
+  // The phone follows its system as it changes, and the sheet's Theme row steps the choice; the sheet stays open.
+  const html = page.locator('html');
+  const theme = page.getByRole('button', { name: /^Theme:/ });
+  await expectTouchTarget(theme, 'Theme');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html).not.toHaveAttribute('data-theme');
+  await theme.click();
+  await theme.click();
+  await expect(theme).toHaveText('Theme: Light');
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await theme.click();
+  await expect(theme).toHaveText('Theme: Like the system');
+  await expect(html).not.toHaveAttribute('data-theme');
   const sheet = (await page.getByTestId('character-menu').boundingBox())!;
   expect(Math.round(sheet.y + sheet.height), 'the sheet sits at the bottom').toBe(VIEWPORT.height);
   await cancel.click();

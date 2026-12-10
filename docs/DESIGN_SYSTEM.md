@@ -108,7 +108,7 @@ The visual system should work equally well for fantasy, science fiction, horror,
 
 ## 2.3 Lamplight (E20)
 
-Decided 2026-12-08 and 2026-12-09, for the Lamplight skin. It replaces the direction in §2.2 when a surface gets its skin; until then the code still follows §2.2, §3.1, §3.3 and §4.1.
+Decided 2026-12-08 and 2026-12-09, for the Lamplight skin. It replaces the direction in §2.2. Since the console skin (2026-12-09) it is the default for every surface; the tablet, phone and TV sessions refine it on their own screens.
 
 - **Fantasy-heavier than §2.2**, through materials and light, not ornament. Materials: parchment and leather textures, ink lines, wax-seal badges (cartoon style, pastel colours, details still open). Light: lamp glow, warm edges, candlelit highlights. No decorative corners or engraved dividers. Genre neutrality is no longer a goal.
 - **Solid surfaces.** No glass effect: no translucent panels, no backdrop blur.
@@ -125,39 +125,33 @@ Use semantic design tokens rather than hardcoded colors.
 
 ## 3.1 Dark theme
 
-<text color="secondary" weight="medium" size="xs">PROPOSED CORE PALETTE</text>
+Lamplight **Midnight brass**, variant C (§3.4), chosen 2026-12-09. `tokens.css` holds these exact values; a test checks them.
 
 | Token | Hex | Usage |
 |---|---|---|
-| `background` | `#111318` | Application background |
-| `surface-1` | `#191D24` | Main panels |
-| `surface-2` | `#222833` | Secondary panels |
-| `surface-3` | `#2C3441` | Elevated surfaces |
-| `border` | `#343D4A` | Borders and separators |
-| `text-primary` | `#F0EEE8` | Primary text |
-| `text-secondary` | `#A6ACB7` | Secondary text |
-| `text-muted` | `#747D8B` | Supporting text |
-| `accent` | `#C6A66B` | Primary accent |
-| `accent-hover` | `#D7B981` | Accent hover |
-| `accent-subtle` | `#3A3022` | Accent background |
-| `success` | `#65A985` | Success states |
-| `warning` | `#D5A75D` | Warning states |
-| `danger` | `#CF6F72` | Errors and destructive actions |
-| `info` | `#76A9D4` | Informational states |
+| `background` | `#151B26` | Application background |
+| `surface-1` | `#252C39` | Main panels (surface with 4 % brass) |
+| `surface-2` | `#303641` | Secondary panels, selected toggles |
+| `surface-3` | `#2B3850` | Elevated surfaces |
+| `border` | `#443D2E` | Borders and separators (glow 22 % over background) |
+| `text-primary` | `#EEE3B0` | Primary text |
+| `text-secondary` | `#A9A58E` | Secondary text, pane headings |
+| `text-muted` | `#A6A28C` | Supporting text (4.5:1 on every surface) |
+| `accent` | `#D4A853` | Brass: the primary action, fill only |
+| `accent-hover` | `#E2BB6C` | Brass hover |
+| `accent-subtle` | `#34363B` | Hover background |
+| `success` | `#8FB47E` | Success states |
+| `warning` | `#E0A458` | Warning states |
+| `danger` | `#EA866E` | Errors and destructive actions |
+| `info` | `#8FB0D4` | Informational states |
 
 ## 3.2 Color usage
 
-Gold is the primary brand accent.
+Brass (gold) is the primary brand accent. Since Lamplight (§3.4) it is a **fill for the one action that matters on a screen**, always with dark text, and the fill of a ticked checkbox.
 
-Use it for:
+Selected navigation items, active tools and chosen toggles use a surface step (`surface-2`) and the **lamp glow** edge, not a brass fill. Focus indicators are cream (dark) or ink (light), never brass, so focus and selection never look alike.
 
-- Primary actions
-- Selected navigation items
-- Active tools
-- Important highlights
-- Focus indicators
-
-Do not use gold for every interactive element.
+Do not use brass for every interactive element.
 
 Use semantic colors consistently:
 
@@ -168,51 +162,74 @@ Use semantic colors consistently:
 
 ## 3.3 Light theme
 
-Both themes ship with Lamplight (E20-US01): a device follows its system setting, the console also has a toggle kept on that device only, and the TV is always dark.
+Both themes ship with Lamplight (E20-US01): a device follows its system setting, the console also has a toggle kept on that device only, and the TV is always dark. The console has it in **Settings › Theme** (Like the system, Dark, Light); the tablet has a theme button on the Stage (§9.8.1) and the phone a **Theme** row in its character sheet (§9.6.1), each stepping through the same three. Each is kept in that device's own storage (`packages/ui/src/lib/theme.ts`). In `table-web` the tablet and the phone apply it; the TV never gets `data-theme`, so it stays dark.
 
 Its direction should be inspired by parchment and paper rather than pure white.
 
-Suggested foundation:
+Lamplight **Paper & brass**, variant C (§3.4): plain paper tones with grain and cloudy fibres, sepia ink lines, short paper shadows. Values in `tokens.css` under `[data-theme="light"]`:
 
 | Token | Hex |
 |---|---|
-| `background` | `#EDEAE2` |
-| `surface-1` | `#F8F6F0` |
-| `surface-2` | `#E5E1D7` |
-| `surface-3` | `#D9D4C8` |
-| `border` | `#C8C1B4` |
-| `text-primary` | `#282722` |
-| `text-secondary` | `#66645C` |
-| `accent` | `#80643A` |
+| `background` | `#F4ECD8` |
+| `surface-1` | `#FBF6EA` |
+| `surface-2` | `#F1E7CF` |
+| `surface-3` | `#D6DEEA` |
+| `border` | `#C1B6A1` |
+| `text-primary` | `#1E2738` |
+| `text-secondary` | `#4F5B70` |
+| `text-muted` | `#565E70` |
+| `accent` | `#D4A853` |
 
 Dark is the default when the system expresses no preference.
 
 ## 3.4 Lamplight palette (E20)
 
-Decided 2026-12-09: **Midnight brass** (dark) and **Paper & brass** (light). Midnight blue is the night in dark and the ink in light; brass is the action colour in both, always with dark text on it. These values replace §3.1 and §3.3 when a surface gets its skin. Tokens marked *open* are set while designing the console.
+Decided 2026-12-09: **Midnight brass** (dark) and **Paper & brass** (light), applied as **variant C** on the console the same day and made the default for every surface. Midnight blue is the night in dark and the ink in light; brass is the action colour in both, always with dark text on it. The values below are final and equal `tokens.css` (§3.1 and §3.3 repeat them).
 
 | Token | Dark | Light | Usage |
 |---|---|---|---|
 | `background` | `#151B26` | `#F4ECD8` | Application background |
-| inset | `#0E131B` | `#E8DCBE` | Rail, map ground, wells |
-| `surface-1` | `#1E2738` | `#FBF6EA` | Main panels |
-| `surface-2` | *open* | *open* | Secondary panels |
-| `surface-3` | `#2B3850` | `#D6DEEA` | Elevated and selected |
-| `border` (ink line) | text 20 % over background | text 32 % over background | Borders and separators |
+| inset | `#0E131B` | `#E8DCBE` | Not a token yet: the rail uses `surface-1` with its texture |
+| `surface-1` | `#252C39` | `#FBF6EA` | Main panels (dark: `#1E2738` with 4 % brass) |
+| `surface-2` | `#303641` | `#F1E7CF` | Secondary panels, chosen toggles |
+| `surface-3` | `#2B3850` | `#D6DEEA` | Elevated surfaces |
+| `border` (ink line) | `#443D2E` (glow 22 % over background) | `#C1B6A1` (sepia `#4A3820` 30 % over background) | Borders and separators, decorative |
+| `input` | `#9F7E3F` | `#8B7C66` | Input borders, 3:1 on their surface |
 | `text-primary` | `#EEE3B0` | `#1E2738` | Primary text |
-| `text-secondary` | `#A9A58E` | `#4F5B70` | Secondary text |
-| `text-muted` | *open* | *open* | Supporting text |
+| `text-secondary` | `#A9A58E` | `#4F5B70` | Secondary text, pane headings |
+| `text-muted` | `#A6A28C` | `#565E70` | Supporting text |
 | `accent` (brass) | `#D4A853` | `#D4A853` | Primary actions, fill only |
+| `accent-hover` | `#E2BB6C` | `#C99A40` | Brass hover |
+| `accent-subtle` | `#34363B` | `#EBDFC2` | Hover background |
 | text on accent | `#151B26` | `#151B26` | Labels on brass |
-| glow | `#E9B44C` | `#B8862E` | Lamp glow, active tab, selected edge |
-| `success` | `#8FB47E` | `#3E7A4E` | Success states |
-| `danger` | `#D9644A` | `#A8341F` | Errors and destructive actions |
-| `accent-hover`, `accent-subtle`, `warning`, `info` | *open* | *open* | |
+| glow | `#E9B44C` | `#A0731F` | Lamp glow: current page, chosen toggle, active tab |
+| focus ring | `#EEE3B0` | `#1E2738` | Keyboard focus, offset 3 px |
+| `success` | `#8FB47E` | `#357043` | Success states |
+| `warning` | `#E0A458` | `#8A5A12` | Warning states |
+| `danger` | `#EA866E` | `#A8341F` | Errors and destructive actions |
+| `info` | `#8FB0D4` | `#2F5F8A` | Informational states |
+
+**Console decisions, 2026-12-09** (variant C, after the contrast check): three of the first values were nudged for WCAG: dark `danger` `#D9644A` → `#EA866E` (5.4:1 on panels), light `success` `#3E7A4E` → `#357043`, light glow `#B8862E` → `#A0731F` (3.4:1). The focus ring is **not** brass, so a focused item never looks like the current one; the glow gives way to it while an item has focus. `text-secondary` and `text-muted` are now close: muted had to reach 4.5:1 on every surface, so hierarchy comes from size more than from colour.
+
+Materials and light, as chosen: dark has **brushed-metal fibres on the rail only** and a faint lamp-light pool on the page; light is **paper**: grain on panels and rail, grain and cloudy fibres on the page. The glow is a 1 px edge plus an 18 px halo on the current page (`aria-current="page"`), a chosen toggle (`aria-pressed`) and the active tab; the mode item (`aria-current="true"`) gets no glow. Selection toggles use `surface-2`, not brass. Radii: controls 8, panels 12, floating 16.
+
+**The table's surfaces, 2026-12-09** (the tablet session, variant **C · Brass and ink**): `table-web` sets `data-surface="table"` on the root, and `tokens.css` overrides a few tokens there, so the console keeps the values above. Controls are raised plates (`secondary` `#2B3850` / `#D6DEEA`) with a brass rim in `elev-3` (brass at 55 % in dark; the full glow in light, 3.6:1, because the plate itself is only 1.15:1 on paper); cards `#1E2738` / `#FBF6EA`; floating radius 20; the lamp-light pool is centred (a tablet lying flat has no top-left). The map canvas reads its colours from tokens (`--map-*`): a brass grid (sepia in light), hidden rooms in the page colour, names in the text colour with an outline of the opposite tone, token glyphs always dark with a cream outline. Behind a handout or the title card the Stage blurs and dims (`--stage-dim-*`): toward night in dark (brightness 0.5), toward paper in light (opacity 0.35), so the title over it reads in both. The phone (its session, 2026-12-09, no variants) keeps these values and reads handouts on paper: the open handout, the document tiles and the new-handout banner are on `card`, never on the slate of the controls. Brass fills only the one action that matters (Read, Close): the picker's free characters are paper plates with an ink edge (`border-input`: brass in dark, sepia in light, 3:1 in both), the banner has a 2 px brass edge and its text in the heading face, document tiles show their heading in the heading face, the map caption is an opaque card, and Cancel in the character sheet is a text button (the slate plate is the sheet's own colour on this surface). The TV (its session, 2026-12-09, no variants, always dark) keeps these values and adds a legibility pass for a dim room: the QR code sits in an 8 px brass frame (`ring-input`) and the waiting characters' initials have brass rims; the caption banner is 112 px high with a 2 px brass rule under it and a 48 px caption; a shown handout's card has a 2 px brass rim, its small labels are 24 px and the quote's bar is brass. Text stays cream (`foreground`) or `foreground-secondary` (about 6:1 on the card); brass is only ever a rim or a bar, never text. The tablet keeps its own thinner banner and card edge.
+
+**Graph colours, 2026-12-09** (Planning page): six muted pigments for the campaign graph's communities, reused by index beyond six; never brass, which stays the action fill. Each is at least 3:1 on `background` in its theme (`packages/ui/test/graph-colours.test.ts` checks; ratios 4.9–7.1 dark, 4.2–5.7 light). Cluster blobs use them at 18 % opacity. Node labels are 15 SVG units (about 12 px rendered), `foreground-secondary`, `foreground` for the focused node. Kind still shows through shape.
+
+| Token | Dark | Light |
+|---|---|---|
+| `graph-1` | `#5FA3A0` | `#2F7773` |
+| `graph-2` | `#C0756B` | `#9A4A41` |
+| `graph-3` | `#8497D0` | `#3F5A9A` |
+| `graph-4` | `#A98BB5` | `#7A4F8A` |
+| `graph-5` | `#8FAE8A` | `#4F7A45` |
+| `graph-6` | `#C28F6A` | `#8A5A35` |
 
 Rules:
 
 - Brass is a fill, never text, in either theme.
-- The light glow is about 2.8:1 on the background: outlines, underlines and glows only, never text.
+- The glow is never text; in light it is about 3.4:1, enough for an edge, not for type.
 - The rejected palettes (the night-purple dark one and the cream, mint, blue-grey and orange light one) are not used.
 
 Components use semantic tokens only, so a theme or a design variant changes token values, never components.
@@ -227,20 +244,20 @@ Use a highly readable sans-serif font for the application interface.
 
 Recommended combination:
 
-- **Inter:** primary UI font
-- **Georgia:** optional editorial or narrative accent
+- **Inter:** primary UI font (superseded by Lamplight, below)
+- **Georgia:** optional editorial or narrative accent (superseded by Lamplight, below; it stays only as the fallback face)
 
 The serif font should be used selectively for campaign titles, chapter headings, or atmospheric content.
 
 It must not be used for dense controls or small interface labels.
 
-Fonts are **bundled with the application** and served from the local server: no CDN, no external font service. Inter is self-hosted (variable `woff2`, Latin and Latin Extended so accented Italian and English both render). Georgia is a system font on Apple devices and is used only with a serif fallback stack. The interface must remain correct if a font fails to load.
+Fonts are **bundled with the application** and served from the local server: no CDN, no external font service. Georgia is a system font on Apple devices and is used only with a serif fallback stack. The interface must remain correct if a font fails to load.
 
-**Lamplight (E20), decided 2026-12-09**, replaces the pair above when a surface gets its skin:
+**Lamplight (E20), decided 2026-12-09**, replaces the pair above; since the console skin it is the only pair bundled (Inter is removed):
 
 - **IM Fell English SC** for titles and headings only. It is small caps only, so titles read in capitals.
 - **Alice** for all other text, controls and labels included.
-- Both are OFL and bundled like Inter (Latin and Latin Extended). Each has a single weight: emphasis comes from size, colour or switching face, never a synthetic bold. Check the Italian accents and Alice at phone sizes when bundling.
+- Both are OFL and bundled from `@fontsource` (Alice Latin and Latin Extended, IM Fell Latin, which covers the Italian accents). Each has a single weight: emphasis comes from size, colour or switching face, never a synthetic bold (`font-synthesis: none`). Alice at phone sizes is checked in the phone session.
 
 ## 4.2 Type scale
 
@@ -333,6 +350,14 @@ Rules:
 - Icons accompanying important actions should have accessible labels.
 
 For map tools, use recognizable and visually distinct icons.
+
+## 6.1 The app icon
+
+A brass d20 lying on a battle map: grid parchment, a dotted route, a soft contact shadow, and fine ink lines. Its front face carries an **I** in IM Fell English SC (the heading font), drawn as outlines so the file needs no font. Chosen by the GM on 2026-12-10 over the oil lamp (C5).
+
+- `packages/ui/brand/icon.svg` is the source. `pnpm icons` renders it to `apps/desktop/build/icon.png` (1024 px, transparent around the tile); electron-builder makes the `.icns` and `.ico` from that PNG.
+- `packages/ui/brand/favicon.svg` is the small version for browser tabs (console and table pages): the die alone, larger, with heavier lines, as the letter, route and shadow vanish at 16 to 32 px.
+- Palette: parchment `#E2DACA`, grid `#D0C5AD`, brass `#B0935F`, face `#F0E8D6`, ink `#2E2A25`, route `#8C6458`.
 
 ---
 
@@ -586,6 +611,10 @@ Suggested sections:
 
 The user should be able to associate existing campaign content with a session without duplicating it.
 
+### 9.3.1a Folder tree (E20-US04)
+
+The folder tree on the Planning page and the Notes page is one component (`FolderTree`). Folders **start collapsed** to a row (icon, name, count); click, tap, Enter or Space opens one, and the folder holding the focused note or script opens by itself. Each folder button has `aria-expanded` and controls its list; arrows, Home and End move between visible rows. The column can shrink to a **rail of folder icons**; clicking an icon opens the column on that folder, and a mouse hovering or focus inside also opens it (never hover-only). Open folders and the rail are kept per campaign and page in `localStorage` on this device. The list opens with a 150 ms height and opacity change (`grid-template-rows` 0fr to 1fr), none under reduced motion.
+
 ### 9.3.1 Studio pages (release 0.7.1)
 
 Chosen by the GM on 2026-11-30 from four throwaway prototypes (variant D, "B to browse, C to edit", release 0.7.1). The studio is the Planning side of the console (§8.1): its three pages sit inside the rail and the top bar. Each page is **browsed as a gallery** and **edited the way it is played**: a map in a full-screen editor like Session mode (§9.4.1), a handout in place, at the size the table reads it.
@@ -827,7 +856,7 @@ Chosen by the GM on 2026-11-30 from three throwaway prototypes (variant B, relea
 +-----------------------------------+
 ```
 
-- **The header** is always on top: the character's portrait (round) and name. Tapping it opens a bottom sheet with **Change character…** and **Cancel**. Changing character always asks first: "Stop playing Ada?", saying the character stays on the map and keeps its handouts, with **Change character** and **Keep playing Ada**.
+- **The header** is always on top: the character's portrait (round) and name. Tapping it opens a bottom sheet with **Change character…**, **Theme: …** (each tap steps Like the system, Dark, Light, and the sheet stays open; §3.3) and **Cancel**. Changing character always asks first: "Stop playing Ada?", saying the character stays on the map and keeps its handouts, with **Change character** and **Keep playing Ada**.
 - **The tabs** sit under the header as a segmented control: **Character** first and selected when the phone opens, **Map** second. Each half is a 44 px target. The Character tab shows the number of unread handouts.
 - **The Character tab**: the portrait (a 3:4 frame), the name, and that character's handouts as tiles in two columns. A picture shows the picture itself, and a document shows its heading. An unread tile carries a **New** badge. Tapping a tile opens the handout full screen with a large **Close** at the bottom (as in 0.5).
 - **A new handout does not open by itself.** A banner under the tabs names it, with **Read** and **Later**, on either tab. **Later**, or reading it from its tile, removes the banner. The tile keeps the **New** badge until it is read. With several, the banner names the newest and says how many: **Read** opens the newest and **Later** puts them all off, and either removes the banner; reading an older one from its tile only lowers the number.
@@ -925,7 +954,7 @@ Chosen by the GM on 2026-11-30 from three throwaway prototypes (variant B, "Stag
 |   |       (B)      (S2)   |   |                        |
 |   |       Bram            +---+                        |
 |   +-----------------------+                            |
-|            [ Bram moved   Undo ]       [ ⛶ Whole map ] |  undo, 6 s after a move here
+|            [ Bram moved   Undo ]  [ ◐ ][ ⛶ Whole map ] |  undo, 6 s after a move here
 +--------------------------------------------------------+
 
 a shown handout
@@ -942,7 +971,7 @@ a shown handout
 - **Names under the PCs' tokens**, outlined so they read on any floor; other tokens show their glyph only.
 - **Touch**: one finger pans, two fingers pinch, and **only the PCs' tokens drag** (ADR-034); a monster or NPC does not move under a finger. The square a dragged token will land on is highlighted, and a token moved from elsewhere glides to its new square. A revealed room fades in. Letting the table move NPCs too is a console option for a later release (a persisted setting is a migration, ADR-027).
 - **Undo**: after a move made on the tablet, a pill at the bottom says who moved, with **Undo**, for six seconds; it puts the token back on its previous square, and is offered only while the token is still where it was dropped.
-- **Whole map** (56 px, with its icon) at the bottom right: the only control on the map.
+- **Whole map** (56 px, with its icon) at the bottom right, and beside it the **theme** button (56 px, icon only, labelled "Theme: …"): each tap goes to the next of like the system, dark and light, kept on this tablet (GM, 2026-12-09). They are the only controls on the map; the theme button is also on the idle screen.
 - **A shown handout** is a card over the blurred, dimmed map, at the handout components' `screen` size, with a document scrolling inside the card. **Back to the map** at the bottom right lets the table close it (ADR-034); the GM's console sees it close.
 - **Idle** (no map on the table): the TV's idle screen (§9.7.1), the large **generic** join QR, "Scan to join", the table's address and the names of the characters no phone holds yet. The tablet is within reach, so a late phone scans it there.
 - **The connection drops**: a "Reconnecting…" pill at the top centre.
@@ -1011,6 +1040,10 @@ Hover should provide contextual information.
 Selection must remain visually distinct from hover.
 
 Important states must also be accessible without a mouse.
+
+Hover may also open a collapsed panel (the folder tree rail, §9.3.1a), but the same panel always opens by click, tap and focus.
+
+**Preview card (E20-US05).** Pointing at a note where the console lists it (a row of the Planning or Notes tree, a graph node, a link inside a note) opens a preview card beside it: name, kind with its legend shape, folder, the first lines of the text and how many notes link to it, and a button that opens the note. It opens on hover after 300 ms, on keyboard focus, and from a small eye button on each tree row (touch has no hover); it closes on Escape, on blur, on a tap outside, and 150 ms after the pointer leaves it, so the pointer can reach the card. The card is solid (`popover`, `shadow-lg` = `elev-3`), never glass, and a note is read once per visit and again when the notes change. It shows the GM's own text, secrets included: it is for the console only, never for the table, tablet or phone views.
 
 ## 11.2 Drag and drop
 
@@ -1222,7 +1255,7 @@ shadcn/ui expects its own variable names. The design tokens of §3 map as follow
 | `accent-hover` | `--primary-hover` | `hover:bg-primary-hover` |
 | text on gold | `--primary-foreground` | `text-primary-foreground` |
 | `accent-subtle` | `--accent`, `--accent-foreground` | `bg-accent` |
-| focus indicator (gold) | `--ring` | `ring-ring` |
+| focus indicator (cream / ink, §3.4) | `--ring` | `ring-ring` |
 | `danger` | `--destructive`, `--destructive-foreground` | `bg-destructive` |
 | `success`, `warning`, `info` | `--success`, `--warning`, `--info` (+ `-foreground`) | `bg-success`, … |
 
@@ -1234,54 +1267,9 @@ shadcn/ui expects its own variable names. The design tokens of §3 map as follow
 
 The values below repeat §3. §3 is the design decision; `tokens.css` is its only implementation, and if the two ever differ, `tokens.css` is corrected to match §3.
 
-Dark is the default and lives on `:root`; the light (parchment) theme is a future `[data-theme="light"]` block. Components never branch on the theme (no `dark:` variants): switching themes only changes variables.
+Dark is the default and lives on `:root`; light is the `[data-theme="light"]` block. Components never branch on the theme (no `dark:` variants): switching themes only changes variables.
 
-```css
-:root {
-  --background: #111318;
-  --foreground: #f0eee8;
-  --foreground-secondary: #a6acb7;
-  --muted-foreground: #747d8b;
-
-  --card: #191d24;
-  --card-foreground: #f0eee8;
-  --secondary: #222833;
-  --secondary-foreground: #f0eee8;
-  --muted: #222833;
-  --popover: #2c3441;
-  --popover-foreground: #f0eee8;
-
-  --border: #343d4a;
-  --input: #343d4a;
-
-  --primary: #c6a66b;
-  --primary-hover: #d7b981;
-  --primary-foreground: #111318;
-  --accent: #3a3022;
-  --accent-foreground: #f0eee8;
-  --ring: #c6a66b;
-
-  --destructive: #cf6f72;
-  --destructive-foreground: #111318;
-  --success: #65a985;
-  --warning: #d5a75d;
-  --info: #76a9d4;
-
-  --radius: 8px;
-}
-
-[data-theme="light"] {
-  --background: #edeae2;
-  --foreground: #282722;
-  --foreground-secondary: #66645c;
-  --card: #f8f6f0;
-  --secondary: #e5e1d7;
-  --popover: #d9d4c8;
-  --border: #c8c1b4;
-  --primary: #80643a;
-  /* The remaining light values are defined when the light theme is scheduled. */
-}
-```
+`tokens.css` holds the whole set: the colours of §3.1 and §3.3, `--input`, `--ring` and `--glow`, the radii (`--radius-control`, `--radius-panel`, `--radius-float`), elevation (`--elev-1..3`), the faces (`--font-body`, `--font-heading`) and the Lamplight materials (`--texture-page`, `--texture-panel`, `--texture-rail`, `--glow-current`, `--glow-tab`). It is not repeated here; a test checks the §3.1 colours against it. The hooks that apply the materials and the glow (headings, `.bg-card`, `[data-rail]`, `aria-current="page"`, `aria-pressed`, the active tab) are in `packages/ui/src/styles/index.css`.
 
 The contrast of `primary-foreground` on `primary`, and of every text token on its surface, is validated in the accessibility phase (§12, §18).
 
@@ -1316,8 +1304,8 @@ The contrast of `primary-foreground` on `primary`, and of every text token on it
   --radius-lg: 12px;
   --radius-xl: 16px;
 
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-serif: Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-heading);
 }
 ```
 
@@ -1357,6 +1345,8 @@ Rules:
 8. Shared components live in `packages/ui` as shadcn/ui components and use only the semantic utilities of §16: no raw colours, no arbitrary values.
 9. A component added from shadcn/ui is reviewed before it is merged: tokens only, English strings replaced by i18n keys, a `touch` size where `table-web` uses it.
 
+10. The landing page (`site/index.html`) is outside `packages/ui`: one static file that copies the app's token values (dark and light), with its own theme and language toggles. Its screenshots come from `pnpm screenshots` and are retaken whenever a surface's look changes.
+
 Each shared component should document:
 
 - Purpose
@@ -1375,7 +1365,7 @@ Each shared component should document:
 - Install Tailwind CSS and initialise shadcn/ui in `packages/ui` (`components.json`)
 - Confirm Tailwind 4 against the real iPad and iPhone (Safari 16.4 or later), or fall back to 3.4
 - Define color tokens (`tokens.css`) and the Tailwind theme (`theme.css`) from §16
-- Define typography (self-hosted Inter), spacing and sizing
+- Define typography (bundled Alice and IM Fell English SC), spacing and sizing
 - Define borders and elevation
 - Implement theme infrastructure
 

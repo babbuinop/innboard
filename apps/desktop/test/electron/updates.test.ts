@@ -5,19 +5,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Updates, updateAction, type Updater } from '../../electron/updates.js';
 
 describe('updateAction', () => {
-  it.each([
+  it.each<[string, boolean, boolean, string, boolean?]>([
     ['win32', false, true, 'restart'],
     ['win32', true, true, 'on-quit'],
     ['linux', false, true, 'restart'],
     ['linux', true, true, 'on-quit'],
-    ['darwin', false, true, 'link'],
-    ['darwin', true, true, 'link'],
+    ['darwin', false, true, 'restart'],
+    ['darwin', true, true, 'on-quit'],
+    ['darwin', false, true, 'link', false],
+    ['darwin', true, true, 'link', false],
     ['win32', false, false, 'none'],
     ['linux', true, false, 'none'],
     ['darwin', false, false, 'none'],
-  ] as const)('%s, session running %s, setting %s: %s', (platform, running, enabled, action) => {
-    expect(updateAction(platform, running, enabled)).toBe(action);
-  });
+    ['darwin', false, false, 'none', false],
+  ])(
+    '%s, session running %s, setting %s, replaceable %s: %s',
+    (platform, running, enabled, action, replaceable = true) => {
+      expect(updateAction(platform, running, enabled, replaceable)).toBe(action);
+    },
+  );
 });
 
 describe('Updates', () => {
@@ -86,6 +92,69 @@ describe('Updates', () => {
     expect(updater.autoInstallOnAppQuit).toBe(false);
     heard['update-available']!();
     expect(updates.state().found).toBe('available');
+  });
+
+  describe('macOS replacing its own bundle', () => {
+    function installer(downloads: Promise<boolean>) {
+      return { download: vi.fn(() => downloads), installOnQuit: vi.fn(), restart: vi.fn() };
+    }
+    const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    it('downloads at start, offers a restart, installs on quit and restarts through the installer', async () => {
+      const { updater } = fake();
+      const mac = installer(Promise.resolve(true));
+      const changed = vi.fn();
+      const updates = new Updates(updater, 'darwin', join(folder, 'update-check'), changed, mac);
+      updates.check();
+      updates.check();
+      await flush();
+      expect(mac.download).toHaveBeenCalledTimes(1);
+      expect(updater.checkForUpdates).not.toHaveBeenCalled();
+      expect(updates.state().found).toBe('ready');
+      expect(updates.mayRestart(false)).toBe(true);
+      expect(updates.mayRestart(true)).toBe(false);
+      updates.beforeQuit();
+      expect(mac.installOnQuit).not.toHaveBeenCalled();
+      updates.willQuit();
+      expect(mac.installOnQuit).toHaveBeenCalledTimes(1);
+      updates.restart();
+      expect(mac.restart).toHaveBeenCalledTimes(1);
+      expect(updater.quitAndInstall).not.toHaveBeenCalled();
+    });
+
+    it('stays silent and installs nothing when the download fails or finds nothing', async () => {
+      for (const downloads of [Promise.reject(new Error('offline')), Promise.resolve(false)]) {
+        const mac = installer(downloads);
+        const updates = new Updates(
+          fake().updater,
+          'darwin',
+          join(folder, 'update-check'),
+          () => {},
+          mac,
+        );
+        updates.check();
+        await flush();
+        updates.willQuit();
+        expect(updates.state().found).toBeNull();
+        expect(mac.installOnQuit).not.toHaveBeenCalled();
+      }
+    });
+
+    it('makes no request and installs nothing with the setting off', async () => {
+      make('darwin', fake().updater).setEnabled(false);
+      const mac = installer(Promise.resolve(true));
+      const updates = new Updates(
+        fake().updater,
+        'darwin',
+        join(folder, 'update-check'),
+        () => {},
+        mac,
+      );
+      updates.check();
+      updates.willQuit();
+      expect(mac.download).not.toHaveBeenCalled();
+      expect(mac.installOnQuit).not.toHaveBeenCalled();
+    });
   });
 
   it('tells the page when the setting changes, and installs on quit by what it says then', () => {

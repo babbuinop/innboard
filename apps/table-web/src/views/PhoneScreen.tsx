@@ -72,7 +72,7 @@ export function PhoneScreen({
               }
             >
               {t('phone.tabs.character')}
-              {unread.size > 0 && <Badge data-testid="unread-count">{unread.size}</Badge>}
+              {unread.size > 0 && <Badge data-testid="unread-count" className="min-w-6 justify-center text-sm">{unread.size}</Badge>}
             </TabsTrigger>
             <TabsTrigger value="map">{t('phone.tabs.map')}</TabsTrigger>
           </TabsList>

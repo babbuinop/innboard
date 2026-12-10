@@ -17,6 +17,10 @@ export default defineConfig({
   projects: [
     { name: 'iPhone (WebKit)', use: { ...devices['iPhone 15'] } },
     { name: 'iPad (WebKit)', use: { ...devices['iPad Pro 11'] } },
-    { name: 'Desktop Safari (WebKit)', use: { ...devices['Desktop Safari'] } },
+    // The console and the TV in dark, the product's default; the iPad keeps Playwright's light, so both themes run.
+    {
+      name: 'Desktop Safari (WebKit)',
+      use: { ...devices['Desktop Safari'], colorScheme: 'dark' },
+    },
   ],
 });

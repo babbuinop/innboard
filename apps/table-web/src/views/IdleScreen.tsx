@@ -19,19 +19,22 @@ const SIZES = {
     gap: 'gap-x-32',
     code: 'w-104',
     title: 'text-7xl',
-    address: 'text-4xl',
-    waiting: 'text-3xl',
-    name: 'text-4xl',
-    initial: 'size-16 text-3xl',
+    address: 'text-5xl',
+    waiting: 'text-4xl',
+    name: 'text-5xl',
+    // Brass rims, like the tablet's plates: the TV is read from a dim sofa.
+    initial: 'size-20 text-4xl border-2 border-input',
+    qr: 'ring-8 ring-input',
   },
   compact: {
     gap: 'gap-x-16',
     code: 'w-80',
     title: 'text-5xl',
     address: 'text-2xl',
-    waiting: 'text-xl',
+    waiting: 'text-2xl',
     name: 'text-2xl',
     initial: 'size-12 text-2xl',
+    qr: '',
   },
 } as const;
 
@@ -54,7 +57,7 @@ export function IdleScreen({
             size={code.qr.size}
             path={code.qr.path}
             label={t('idle.scan')}
-            className={cn('rounded-xl shadow-lg', size.code)}
+            className={cn('rounded-xl shadow-lg', size.code, size.qr)}
           />
         )}
         <h1 className={cn('font-semibold', size.title)}>{t('idle.scan')}</h1>

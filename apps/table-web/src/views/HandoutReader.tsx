@@ -27,7 +27,8 @@ export function HandoutReader({ handout, onClose }: HandoutReaderProps) {
           closeLabel={t('handouts.dismiss')}
           aria-describedby={undefined}
           data-testid="handout-reading"
-          className="inset-0 z-50 max-w-none gap-0 border-0 p-0"
+          // A handout is read on paper (card), not on the slate of the controls (DESIGN_SYSTEM §9.6.1).
+          className="inset-0 z-50 max-w-none gap-0 border-0 bg-card p-0 text-card-foreground"
         >
           <SheetTitle className="sr-only">{handout.title}</SheetTitle>
           <div className="flex-1 overflow-y-auto p-4">

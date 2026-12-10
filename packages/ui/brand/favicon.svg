@@ -1,0 +1,2 @@
+<!-- InnBoard favicon: the app icon without the letter, route and shadow, which vanish at 16–32 px. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#E2DACA"/><g transform="translate(32 32) scale(0.15) translate(-512 -500)"><polygon points="512,330 632,400 632,600 512,670 392,600 392,400" fill="#B0935F" stroke="#2E2A25" stroke-width="18" stroke-linejoin="round"/><polygon points="512,410 584,540 440,540" fill="#F0E8D6" stroke="#2E2A25" stroke-width="12" stroke-linejoin="round"/></g></svg>

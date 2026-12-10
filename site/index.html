@@ -3,195 +3,1264 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>InnBoard: run your tabletop session from your own computer</title>
+    <meta name="color-scheme" content="dark light" />
+    <title data-t="meta.title">InnBoard: run your tabletop session from your own computer</title>
     <meta
       name="description"
+      data-t-content="meta.description"
       content="A free desktop app for game masters: maps, tokens, handouts and notes, shared with a tablet, a TV and the players' phones over your own Wi-Fi."
     />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      // Before the first paint: say JavaScript runs (the carousel's layout needs it), and apply a remembered theme.
+      document.documentElement.className = 'js';
+      try {
+        var saved = localStorage.getItem('innboard.site.theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch (e) {}
+    </script>
     <style>
+      /* Lamplight (DESIGN_SYSTEM §3.4, §4.1): the app's faces and token values, packages/ui/src/styles/tokens.css. */
+      @font-face {
+        font-family: 'Alice';
+        src: url('fonts/alice-latin-400-normal.woff2') format('woff2');
+        unicode-range:
+          U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F,
+          U+2190-2199, U+20AC, U+2122, U+2212, U+2215;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Alice';
+        src: url('fonts/alice-latin-ext-400-normal.woff2') format('woff2');
+        unicode-range:
+          U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+          U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'IM Fell English SC';
+        src: url('fonts/im-fell-english-sc-latin-400-normal.woff2') format('woff2');
+        font-display: swap;
+      }
+      /* light-dark(light, dark): the system's scheme, or the one the toggle forces with data-theme. */
       :root {
+        color-scheme: dark light;
+        --background: light-dark(#f4ecd8, #151b26);
+        --foreground: light-dark(#1e2738, #eee3b0);
+        --muted-foreground: light-dark(#565e70, #a6a28c);
+        --card: light-dark(#fbf6ea, #252c39);
+        --border: light-dark(#c1b6a1, #443d2e);
+        --input: light-dark(#8b7c66, #9f7e3f);
+        --primary: #d4a853;
+        --primary-hover: light-dark(#c99a40, #e2bb6c);
+        --primary-foreground: #151b26;
+        --ring: light-dark(#1e2738, #eee3b0);
+        --glow: light-dark(#a0731f, #e9b44c);
+        --elev-2: light-dark(
+          0 2px 6px -1px rgb(74 56 32 / 0.18),
+          0 6px 18px -6px rgb(5 6 10 / 0.55)
+        );
+        --font-body: 'Alice', Georgia, serif;
+        --font-heading: 'IM Fell English SC', Georgia, serif;
+      }
+      [data-theme='light'] {
+        color-scheme: light;
+      }
+      [data-theme='dark'] {
         color-scheme: dark;
-        --bg: #111318;
-        --text: #f0eee8;
-        --muted: #a6acb7;
-        --line: #343d4a;
-        --gold: #c6a66b;
+      }
+      * {
+        box-sizing: border-box;
       }
       body {
         margin: 0;
-        background: var(--bg);
-        color: var(--text);
-        font:
-          1.0625rem/1.6 system-ui,
-          sans-serif;
+        background: var(--background);
+        color: var(--foreground);
+        font: 1.0625rem/1.6 var(--font-body);
+        font-synthesis: none;
       }
-      main,
-      footer {
-        max-width: 52rem;
-        margin: 0 auto;
-        padding: 1.5rem 1.25rem;
-      }
-      h1 {
-        font-size: 2.5rem;
-        line-height: 1.2;
-        margin: 1rem 0;
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-heading);
+        font-weight: 400;
+        line-height: 1.15;
       }
       h2 {
-        margin-top: 2.5rem;
+        font-size: 2rem;
+        margin: 0 0 0.5rem;
+        text-align: center;
+      }
+      h3 {
+        font-size: 1.25rem;
+        margin: 0.5rem 0 0.25rem;
+      }
+      p {
+        margin: 0.5rem 0;
       }
       a {
-        color: var(--gold);
+        color: inherit;
+        text-decoration-color: var(--glow);
+        text-underline-offset: 0.2em;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
       }
       code {
         overflow-wrap: anywhere;
       }
-      img {
+      .wrap {
+        max-width: 64rem;
+        margin: 0 auto;
+        padding: 0 1.25rem;
+      }
+      section {
+        padding: 3rem 0;
+      }
+      .lead {
+        color: var(--muted-foreground);
+        text-align: center;
+        max-width: 40rem;
+        margin: 0 auto 2rem;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        min-width: 44px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--glow);
+      }
+
+      /* Top bar: the two toggles. */
+      .bar {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        padding-top: 0.75rem;
+      }
+      .bar button {
+        display: none;
+      }
+      .js .bar button {
+        display: inline-grid;
+        place-items: center;
+      }
+      .glyph {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* Hero: the app icon under the lamp. */
+      .hero {
+        text-align: center;
+        padding-top: 1rem;
+      }
+      .lamp {
+        position: relative;
+        width: 11rem;
+        height: 11rem;
+        margin: 0 auto;
+      }
+      .lamp svg,
+      .lamp img {
+        position: absolute;
+      }
+      .lamp svg {
+        inset: -50%;
+        width: 200%;
+        height: 200%;
+      }
+      .lamp img {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .hero h1 {
+        font-size: clamp(2.75rem, 9vw, 4.5rem);
+        margin: 0.5rem 0;
+      }
+      .hero .pitch {
+        font-size: 1.25rem;
+        max-width: 36rem;
+        margin: 0 auto;
+      }
+      .download {
+        display: inline-block;
+        margin-top: 1.5rem;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        padding: 0.8rem 1.75rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 1.125rem;
+        box-shadow: var(--elev-2);
+      }
+      .download:hover {
+        background: var(--primary-hover);
+      }
+      .small {
+        color: var(--muted-foreground);
+        font-size: 0.95rem;
+      }
+
+      /* Carousel. Without JavaScript the slides stack in a column; with it, one device at a time. */
+      .slide {
+        margin: 0 0 2rem;
+        text-align: center;
+      }
+      .slide img {
         max-width: 100%;
         height: auto;
-        border: 1px solid var(--line);
-        border-radius: 0.5rem;
+        border: 1px solid var(--border);
+        border-radius: 12px;
       }
-      figure {
-        margin: 2rem 0;
-      }
-      figure.phone {
+      .slide.phone img {
         max-width: 18rem;
-        margin-inline: auto;
       }
       figcaption {
-        color: var(--muted);
-        font-size: 0.9rem;
+        color: var(--muted-foreground);
+        margin-top: 0.75rem;
       }
-      #download {
+      .controls {
+        display: none;
+      }
+      .js .track {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+      }
+      .js .track::-webkit-scrollbar {
+        display: none;
+      }
+      .js .slide {
+        flex: 0 0 100%;
+        scroll-snap-align: center;
+        margin: 0;
+      }
+      .js .frame {
+        aspect-ratio: 16 / 10;
+        display: grid;
+        place-items: center;
+      }
+      .js .frame picture {
+        display: contents;
+      }
+      .js .slide img {
+        width: auto;
+        max-width: 100%;
+        max-height: 100%;
+        min-height: 0;
+      }
+      .js .controls {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.25rem;
+        margin-top: 1rem;
+      }
+      .dots {
+        display: flex;
+      }
+      .dots button {
+        border: 0;
+        display: grid;
+        place-items: center;
+      }
+      .dots button::before {
+        content: '';
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: 1px solid var(--muted-foreground);
+      }
+      .dots button[aria-current='true']::before {
+        background: var(--glow);
+        border-color: var(--glow);
+      }
+
+      /* How it works, and what it does. */
+      .cards {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+      }
+      .cards .glyph {
+        color: var(--muted-foreground);
+      }
+      .cards p {
+        color: var(--muted-foreground);
+        margin: 0;
+      }
+
+      /* How it works: the four devices on the app icon's dotted route. */
+      .how .cards {
+        position: relative;
+        gap: 2rem;
+        grid-template-columns: repeat(4, 1fr);
+        text-align: center;
+      }
+      .how .cards::before {
+        content: '';
+        position: absolute;
+        top: 28px;
+        left: 12.5%;
+        right: 12.5%;
+        border-top: 2px dotted var(--glow);
+      }
+      .how .glyph {
+        position: relative;
+        box-sizing: content-box;
+        padding: 15px;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        background: var(--background);
+      }
+      .how h3 {
+        margin-top: 1rem;
+      }
+      @media (max-width: 44rem) {
+        .how .cards {
+          grid-template-columns: 1fr;
+          gap: 1.5rem;
+          text-align: left;
+        }
+        .how .cards::before {
+          top: 28px;
+          bottom: 28px;
+          left: 28px;
+          right: auto;
+          border-top: 0;
+          border-left: 2px dotted var(--glow);
+        }
+        .how li {
+          display: grid;
+          grid-template-columns: 56px 1fr;
+          align-content: start;
+          column-gap: 1rem;
+          align-items: start;
+        }
+        .how .glyph {
+          grid-row: span 2;
+        }
+        .how h3 {
+          margin-top: 0.75rem;
+        }
+      }
+
+      /* What it does: a quiet list between hairlines. */
+      .features .cards {
+        grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+        column-gap: 3rem;
+        max-width: 56rem;
+        margin: 1.5rem auto 0;
+      }
+      .features li {
+        display: grid;
+        grid-template-columns: 24px 1fr;
+        align-content: start;
+        column-gap: 1rem;
+        padding: 1.25rem 0;
+        border-top: 1px solid var(--border);
+      }
+      .features .glyph {
+        grid-row: span 2;
+        margin-top: 2px;
+      }
+      .features h3 {
+        margin: 0 0 0.25rem;
+      }
+
+      /* Questions. */
+      .faq {
+        max-width: 44rem;
+        margin: 0 auto;
+      }
+      details {
+        border-bottom: 1px solid var(--border);
+      }
+      summary {
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        cursor: pointer;
+        min-height: 44px;
+        padding: 0.75rem 0;
+        font-size: 1.125rem;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary::after {
+        content: '+';
+        color: var(--muted-foreground);
+        font-size: 1.5rem;
+        line-height: 1;
+      }
+      details[open] summary::after {
+        content: '−';
+      }
+      details p {
+        color: var(--muted-foreground);
+        margin: 0 0 1rem;
+      }
+
+      /* Downloads. */
+      .downloads {
+        max-width: 44rem;
+        margin: 0 auto;
+      }
+      .downloads h2 {
+        text-align: left;
+      }
+      .downloads h2 + ul ~ h2 {
+        margin-top: 2.5rem;
+      }
+      .downloads ul {
+        padding-left: 1.25rem;
+      }
+      .downloads li a {
         display: inline-block;
-        background: var(--gold);
-        color: var(--bg);
-        font-weight: 600;
-        padding: 0.75rem 1.5rem;
-        border-radius: 0.5rem;
-        text-decoration: none;
+        padding: 0.6rem 0;
       }
-      li a,
+      .downloads h3 {
+        margin-top: 1.5rem;
+      }
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 1.5rem 0 2.5rem;
+        text-align: center;
+      }
       footer a {
         display: inline-block;
         padding: 0.6rem 0;
       }
-      footer {
-        border-top: 1px solid var(--line);
+      @media (prefers-reduced-motion: reduce) {
+        .js .track {
+          scroll-behavior: auto;
+        }
       }
     </style>
   </head>
   <body>
-    <main>
-      <h1>InnBoard</h1>
-      <p>
-        A free desktop app for game masters running a tabletop RPG session in person. You prepare in
-        private on your computer, then open the table: maps and tokens on a shared tablet and a TV,
-        handouts on the players' phones. Everything runs on your own Wi-Fi, with no account and no
-        internet needed to play. The players install nothing.
-      </p>
+    <div class="wrap">
+      <div class="bar">
+        <button
+          type="button"
+          id="language"
+          data-t-label="lang.label"
+          aria-label="Leggi in italiano"
+        >
+          <span data-t="lang.toggle">IT</span>
+        </button>
+        <button
+          type="button"
+          id="theme"
+          data-t-label="theme.label"
+          aria-label="Switch between light and dark"
+        >
+          <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 3v18" />
+          </svg>
+        </button>
+      </div>
 
-      <p><a id="download" href="#downloads">Download InnBoard</a></p>
-      <p id="note"></p>
+      <header class="hero">
+        <div class="lamp">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <radialGradient id="lamp-glow">
+                <stop offset="0" style="stop-color: var(--glow); stop-opacity: 0.55" />
+                <stop offset="0.45" style="stop-color: var(--glow); stop-opacity: 0.18" />
+                <stop offset="1" style="stop-color: var(--glow); stop-opacity: 0" />
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="50" fill="url(#lamp-glow)" />
+          </svg>
+          <img src="icon.svg" width="176" height="176" alt="" />
+        </div>
+        <h1>InnBoard</h1>
+        <p class="pitch" data-t="hero.pitch">
+          Run your tabletop session from your own computer: the map on a tablet and a TV, handouts
+          on the players’ phones, all over your own Wi-Fi
+        </p>
+        <p class="small" data-t="hero.free">
+          Free and open source. In beta. No account, and no internet needed to play
+        </p>
+        <a class="download" id="download" href="#downloads" data-t="download.any"
+          >Download InnBoard</a
+        >
+        <p class="small" id="note" data-t="note.any">
+          Pick a file below on the computer you run the game from
+        </p>
+      </header>
 
-      <h2 id="downloads">All downloads</h2>
-      <ul>
-        <li>
-          <a
-            href="https://github.com/babbuinop/innboard/releases/latest/download/InnBoard-arm64.dmg"
-            >macOS, Apple silicon (.dmg)</a
+      <section
+        class="carousel"
+        id="carousel"
+        aria-roledescription="carousel"
+        data-t-label="carousel.label"
+        aria-label="Screenshots"
+      >
+        <div class="track" id="track">
+          <figure class="slide console" id="slide-0" aria-roledescription="slide">
+            <div class="frame">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: light)"
+                  srcset="screenshots/console-light.jpg"
+                />
+                <img
+                  src="screenshots/console-dark.jpg"
+                  width="1920"
+                  height="1200"
+                  data-t-alt="shot.console.alt"
+                  alt="The game master's planning screen: notes in folders, a graph linking a session script to its maps and handouts."
+                />
+              </picture>
+            </div>
+            <figcaption data-t="shot.console">
+              The console on your computer: prepare in private, then run the evening
+            </figcaption>
+          </figure>
+          <figure class="slide tablet" id="slide-1" aria-roledescription="slide">
+            <div class="frame">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: light)"
+                  srcset="screenshots/tablet-light.jpg"
+                />
+                <img
+                  src="screenshots/tablet-dark.jpg"
+                  width="1770"
+                  height="1230"
+                  data-t-alt="shot.tablet.alt"
+                  alt="A battle map with tokens on a tablet, with its controls along the edge."
+                  loading="lazy"
+                />
+              </picture>
+            </div>
+            <figcaption data-t="shot.tablet">
+              The tablet, lying flat on the table: the map, and the players move their own
+              characters
+            </figcaption>
+          </figure>
+          <figure class="slide tv" id="slide-2" aria-roledescription="slide">
+            <div class="frame">
+              <picture>
+                <source media="(prefers-color-scheme: light)" srcset="screenshots/tv-light.jpg" />
+                <img
+                  src="screenshots/tv-dark.jpg"
+                  width="1920"
+                  height="1080"
+                  data-t-alt="shot.tv.alt"
+                  alt="A battle map with tokens and a caption on a TV screen."
+                  loading="lazy"
+                />
+              </picture>
+            </div>
+            <figcaption data-t="shot.tv">
+              The TV: what the players see, from the map to a handout on show
+            </figcaption>
+          </figure>
+          <figure class="slide phone" id="slide-3" aria-roledescription="slide">
+            <div class="frame">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: light)"
+                  srcset="screenshots/phone-light.jpg"
+                />
+                <img
+                  src="screenshots/phone-dark.jpg"
+                  width="786"
+                  height="1318"
+                  data-t-alt="shot.phone.alt"
+                  alt="A letter found in the game, open full screen on a player's phone."
+                  loading="lazy"
+                />
+              </picture>
+            </div>
+            <figcaption data-t="shot.phone">
+              A player's phone: their character, their handouts and the map
+            </figcaption>
+          </figure>
+        </div>
+        <div class="controls">
+          <button
+            type="button"
+            id="prev"
+            data-t-label="carousel.prev"
+            aria-label="Previous screenshot"
           >
-        </li>
-        <li>
-          <a href="https://github.com/babbuinop/innboard/releases/latest/download/InnBoard-x64.dmg"
-            >macOS, Intel (.dmg)</a
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </button>
+          <div class="dots" id="dots">
+            <button
+              type="button"
+              aria-controls="slide-0"
+              data-t-label="carousel.go"
+              aria-label="Show screenshot 1"
+            ></button>
+            <button
+              type="button"
+              aria-controls="slide-1"
+              data-t-label="carousel.go"
+              aria-label="Show screenshot 2"
+            ></button>
+            <button
+              type="button"
+              aria-controls="slide-2"
+              data-t-label="carousel.go"
+              aria-label="Show screenshot 3"
+            ></button>
+            <button
+              type="button"
+              aria-controls="slide-3"
+              data-t-label="carousel.go"
+              aria-label="Show screenshot 4"
+            ></button>
+          </div>
+          <button type="button" id="next" data-t-label="carousel.next" aria-label="Next screenshot">
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="pause"
+            data-t-label="carousel.pause"
+            aria-label="Pause the slideshow"
           >
-        </li>
-        <li>
-          <a href="https://github.com/babbuinop/innboard/releases/latest/download/InnBoard-x64.exe"
-            >Windows (.exe)</a
-          >
-        </li>
-        <li>
-          <a
-            href="https://github.com/babbuinop/innboard/releases/latest/download/InnBoard-x86_64.AppImage"
-            >Linux (.AppImage)</a
-          >
-        </li>
-      </ul>
-      <p>
-        You need macOS 13 or later, Windows 10 22H2 or 11, or a 64-bit Linux with glibc 2.35 or
-        later. InnBoard is in beta.
-      </p>
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6v12M15 6v12" />
+            </svg>
+          </button>
+        </div>
+      </section>
 
-      <figure>
-        <img
-          src="screenshots/console.png"
-          width="2560"
-          height="1600"
-          alt="The game master's planning screen: a list of notes, a graph linking a session script to its maps and handouts, and a timeline."
-        />
-        <figcaption>Planning: notes, maps and handouts, linked to each session.</figcaption>
-      </figure>
-      <figure class="phone">
-        <img
-          src="screenshots/phone.png"
-          width="786"
-          height="1318"
-          alt="A letter found in the game, open full screen on a player's phone."
-        />
-        <figcaption>A handout on a player's phone.</figcaption>
-      </figure>
+      <section class="how">
+        <h2 data-t="how.title">How it works at the table</h2>
+        <p class="lead" data-t="how.lead">
+          One computer runs the game. Everything else joins it over your Wi-Fi, from a browser: the
+          players install nothing.
+        </p>
+        <ul class="cards">
+          <li>
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 5h18v11H3zM8 20h8M12 16v4" />
+            </svg>
+            <h3 data-t="how.console.title">Your computer</h3>
+            <p data-t="how.console.text">
+              The game master’s console: notes, maps and handouts in private, and the whole evening
+              at hand
+            </p>
+          </li>
+          <li>
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 6h20v12H2zM18 12h.01" />
+            </svg>
+            <h3 data-t="how.tablet.title">A tablet</h3>
+            <p data-t="how.tablet.text">
+              The map lying on the table, for everyone to lean over and move their own character
+            </p>
+          </li>
+          <li>
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 5h20v13H2zM8 21h8" />
+            </svg>
+            <h3 data-t="how.tv.title">A TV</h3>
+            <p data-t="how.tv.text">
+              The map for the room, with title cards, revealed rooms and the handouts you show
+            </p>
+          </li>
+          <li>
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 2h10v20H7zM11 18h2" />
+            </svg>
+            <h3 data-t="how.phone.title">The phones</h3>
+            <p data-t="how.phone.text">
+              Each player joins with a QR code and gets their character and the handouts given to
+              them
+            </p>
+          </li>
+        </ul>
+      </section>
 
-      <h2>The first time you open it</h2>
-      <p>The installers are not signed, so your system asks once before running them.</p>
-      <h3>macOS</h3>
-      <p>
-        Drag InnBoard into Applications, right-click it and choose <b>Open</b>. On macOS 15 or
-        later, try to open it (it is blocked), then go to <b>System Settings → Privacy &amp; Security</b> and press
-        <b>Open Anyway</b>. Allow incoming connections when asked.
+      <section class="features">
+        <h2 data-t="features.title">What it does</h2>
+        <ul class="cards">
+          <li>
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15" />
+            </svg>
+            <h3 data-t="features.maps.title">Maps</h3>
+            <p data-t="features.maps.text">
+              Upload a picture or use a drawn map, cut it into rooms, and reveal them as the party
+              walks in
+            </p>
+          </li>
+          <li>
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z" />
+            </svg>
+            <h3 data-t="features.tokens.title">Tokens</h3>
+            <p data-t="features.tokens.text">
+              Characters and creatures on the grid, up to twenty copies of a creature placed at
+              once, dragged on the console or moved on the tablet
+            </p>
+          </li>
+          <li>
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 2h9l4 4v16H6zM14 2v5h5M9 12h7M9 16h7" />
+            </svg>
+            <h3 data-t="features.handouts.title">Handouts</h3>
+            <p data-t="features.handouts.text">
+              Letters, pictures and clues, given to one player’s phone or shown to the whole table
+              on the TV
+            </p>
+          </li>
+          <li>
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 3h11l3 3v15H5zM9 8h6M9 12h6M9 16h3" />
+            </svg>
+            <h3 data-t="features.notes.title">Notes</h3>
+            <p data-t="features.notes.text">
+              Markdown files in your campaign folder, linked to each other, with a graph, session
+              scripts and a timeline
+            </p>
+          </li>
+          <li>
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4h16v5H4zM4 9h16v11H4zM10 14h4" />
+            </svg>
+            <h3 data-t="features.backups.title">Backups</h3>
+            <p data-t="features.backups.text">
+              A backup at the end of every session, and a whole campaign exported to one file to
+              carry it elsewhere
+            </p>
+          </li>
+          <li>
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2l9 5v10l-9 5-9-5V7zM12 7l4.5 7.5h-9z" />
+            </svg>
+            <h3 data-t="features.demo.title">The demo table</h3>
+            <p data-t="features.demo.text">
+              A ready fictional campaign, in English or Italian, to try every screen before you
+              prepare your own
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="faq">
+        <h2 data-t="faq.title">Questions</h2>
+        <details>
+          <summary data-t="faq.warning.q">Why does my computer warn me about the app?</summary>
+          <p data-t="faq.warning.a">
+            The installers are not signed with a paid developer certificate, so macOS and Windows
+            ask once before the first start. The steps are below. Updates after that install without
+            the warning.
+          </p>
+        </details>
+        <details>
+          <summary data-t="faq.offline.q">Does it need the internet?</summary>
+          <p data-t="faq.offline.a">
+            Not to play. Everything runs on your computer and your Wi-Fi. At start the app asks once
+            whether a newer version exists; you can turn that off in its settings.
+          </p>
+        </details>
+        <details>
+          <summary data-t="faq.privacy.q">Where do my campaigns go?</summary>
+          <p data-t="faq.privacy.a">
+            Into a folder on your computer, and nowhere else. There is no account, and secrets stay
+            on your computer: a player’s phone only receives what that player may see.
+          </p>
+        </details>
+      </section>
+
+      <section class="downloads" id="downloads">
+        <h2 data-t="downloads.title">All downloads</h2>
+        <ul>
+          <li>
+            <a
+              href="https://github.com/babbuinop/innboard/releases/latest/download/InnBoard-arm64.dmg"
+              data-t="downloads.mac.arm"
+              >macOS, Apple silicon (.dmg)</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://github.com/babbuinop/innboard/releases/latest/download/InnBoard-x64.dmg"
+              data-t="downloads.mac.intel"
+              >macOS, Intel (.dmg)</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://github.com/babbuinop/innboard/releases/latest/download/InnBoard-x64.exe"
+              data-t="downloads.win"
+              >Windows (.exe)</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://github.com/babbuinop/innboard/releases/latest/download/InnBoard-x86_64.AppImage"
+              data-t="downloads.linux"
+              >Linux (.AppImage)</a
+            >
+          </li>
+        </ul>
+        <p data-t="downloads.needs">
+          You need macOS 13 or later, Windows 10 22H2 or 11, or a 64-bit Linux with glibc 2.35 or
+          later. The tablet, the TV and the phones must be on the same network as the computer.
+        </p>
+        <h2 data-t="first.title">The first time you open it</h2>
+        <h3>macOS</h3>
+        <p data-t="first.mac">
+          Open the .dmg and drag InnBoard into Applications. The first start is blocked: go to
+          System Settings → Privacy &amp; Security and press Open Anyway. Allow incoming connections
+          when asked.
+        </p>
+        <h3>Windows</h3>
+        <p data-t="first.win">
+          When SmartScreen appears, press More info, then Run anyway. When the firewall asks, allow
+          InnBoard on private networks.
+        </p>
+        <h3>Linux</h3>
+        <p data-t="first.linux">
+          Make the file executable (chmod +x InnBoard-*.AppImage) and run it. If it does not start,
+          install FUSE 2 (libfuse2, or libfuse2t64 on Ubuntu 24.04).
+        </p>
+      </section>
+    </div>
+    <footer>
+      <a href="https://github.com/babbuinop/innboard" data-t="footer.source"
+        >Source code and contributing</a
+      >
+      <p class="small" data-t="footer.licence">
+        MIT licence. Made for game masters who play in person.
       </p>
-      <h3>Windows</h3>
-      <p>
-        When SmartScreen appears, press <b>More info</b>, then <b>Run anyway</b>. When the firewall
-        asks, allow InnBoard on <b>private</b> networks.
-      </p>
-      <h3>Linux</h3>
-      <p>
-        Make the file executable (<code>chmod +x InnBoard-*.AppImage</code>) and run it. If it does
-        not start, install FUSE 2 (<code>libfuse2</code>, or <code>libfuse2t64</code> on Ubuntu
-        24.04).
-      </p>
-    </main>
-    <footer><a href="https://github.com/babbuinop/innboard">Contribute / Source code</a></footer>
-    <script>
+    </footer>
+    <script id="app">
+      // Every text of the page, in both languages; the HTML above carries the English for a browser without JavaScript.
+      const TEXT = {
+        en: {
+          'meta.title': 'InnBoard: run your tabletop session from your own computer',
+          'meta.description':
+            "A free desktop app for game masters: maps, tokens, handouts and notes, shared with a tablet, a TV and the players' phones over your own Wi-Fi.",
+          'lang.toggle': 'IT',
+          'lang.label': 'Leggi in italiano',
+          'theme.label': 'Switch between light and dark',
+          'hero.pitch':
+            'Run your tabletop session from your own computer: the map on a tablet and a TV, handouts on the players’ phones, all over your own Wi-Fi',
+          'hero.free': 'Free and open source. In beta. No account, and no internet needed to play',
+          'download.any': 'Download InnBoard',
+          'download.mac': 'Download for macOS',
+          'download.win': 'Download for Windows',
+          'download.linux': 'Download for Linux',
+          'note.any': 'Pick a file below on the computer you run the game from',
+          'note.mac': 'For Apple silicon. On an Intel Mac, take the other macOS file below.',
+          'note.win': '',
+          'note.linux': '',
+          'carousel.label': 'Screenshots',
+          'carousel.prev': 'Previous screenshot',
+          'carousel.next': 'Next screenshot',
+          'carousel.pause': 'Pause the slideshow',
+          'carousel.play': 'Play the slideshow',
+          'carousel.go': 'Show screenshot',
+          'shot.console': 'The console on your computer: prepare in private, then run the evening',
+          'shot.console.alt':
+            "The game master's planning screen: notes in folders, a graph linking a session script to its maps and handouts.",
+          'shot.tablet':
+            'The tablet, lying flat on the table: the map, and the players move their own characters',
+          'shot.tablet.alt':
+            'A battle map with tokens on a tablet, with its controls along the edge.',
+          'shot.tv': 'The TV: what the players see, from the map to a handout on show',
+          'shot.tv.alt': 'A battle map with tokens and a caption on a TV screen.',
+          'shot.phone': "A player's phone: their character, their handouts and the map",
+          'shot.phone.alt': "A letter found in the game, open full screen on a player's phone.",
+          'how.title': 'How it works at the table',
+          'how.lead':
+            'One computer runs the game. Everything else joins it over your Wi-Fi, from a browser: the players install nothing.',
+          'how.console.title': 'Your computer',
+          'how.console.text':
+            'The game master’s console: notes, maps and handouts in private, and the whole evening at hand',
+          'how.tablet.title': 'A tablet',
+          'how.tablet.text':
+            'The map lying on the table, for everyone to lean over and move their own character',
+          'how.tv.title': 'A TV',
+          'how.tv.text':
+            'The map for the room, with title cards, revealed rooms and the handouts you show',
+          'how.phone.title': 'The phones',
+          'how.phone.text':
+            'Each player joins with a QR code and gets their character and the handouts given to them',
+          'features.title': 'What it does',
+          'features.maps.title': 'Maps',
+          'features.maps.text':
+            'Upload a picture or use a drawn map, cut it into rooms, and reveal them as the party walks in',
+          'features.tokens.title': 'Tokens',
+          'features.tokens.text':
+            'Characters and creatures on the grid, up to twenty copies of a creature placed at once, dragged on the console or moved on the tablet',
+          'features.handouts.title': 'Handouts',
+          'features.handouts.text':
+            'Letters, pictures and clues, given to one player’s phone or shown to the whole table on the TV',
+          'features.notes.title': 'Notes',
+          'features.notes.text':
+            'Markdown files in your campaign folder, linked to each other, with a graph, session scripts and a timeline',
+          'features.backups.title': 'Backups',
+          'features.backups.text':
+            'A backup at the end of every session, and a whole campaign exported to one file to carry it elsewhere',
+          'features.demo.title': 'The demo table',
+          'features.demo.text':
+            'A ready fictional campaign, in English or Italian, to try every screen before you prepare your own',
+          'faq.title': 'Questions',
+          'faq.warning.q': 'Why does my computer warn me about the app?',
+          'faq.warning.a':
+            'The installers are not signed with a paid developer certificate, so macOS and Windows ask once before the first start. The steps are below. Updates after that install without the warning.',
+          'faq.offline.q': 'Does it need the internet?',
+          'faq.offline.a':
+            'Not to play. Everything runs on your computer and your Wi-Fi. At start the app asks once whether a newer version exists; you can turn that off in its settings.',
+          'faq.privacy.q': 'Where do my campaigns go?',
+          'faq.privacy.a':
+            'Into a folder on your computer, and nowhere else. There is no account, and secrets stay on your computer: a player’s phone only receives what that player may see.',
+          'downloads.title': 'All downloads',
+          'downloads.mac.arm': 'macOS, Apple silicon (.dmg)',
+          'downloads.mac.intel': 'macOS, Intel (.dmg)',
+          'downloads.win': 'Windows (.exe)',
+          'downloads.linux': 'Linux (.AppImage)',
+          'downloads.needs':
+            'You need macOS 13 or later, Windows 10 22H2 or 11, or a 64-bit Linux with glibc 2.35 or later. The tablet, the TV and the phones must be on the same network as the computer.',
+          'first.title': 'The first time you open it',
+          'first.mac':
+            'Open the .dmg and drag InnBoard into Applications. The first start is blocked: go to System Settings → Privacy & Security and press Open Anyway. Allow incoming connections when asked.',
+          'first.win':
+            'When SmartScreen appears, press More info, then Run anyway. When the firewall asks, allow InnBoard on private networks.',
+          'first.linux':
+            'Make the file executable (chmod +x InnBoard-*.AppImage) and run it. If it does not start, install FUSE 2 (libfuse2, or libfuse2t64 on Ubuntu 24.04).',
+          'footer.source': 'Source code and contributing',
+          'footer.licence': 'MIT licence. Made for game masters who play in person.',
+        },
+        it: {
+          'meta.title': 'InnBoard: conduci la tua sessione di gioco di ruolo dal tuo computer',
+          'meta.description':
+            'Un’app desktop gratuita per master: mappe, segnalini, handout e note, condivisi con un tablet, una TV e i telefoni dei giocatori sul tuo Wi-Fi.',
+          'lang.toggle': 'EN',
+          'lang.label': 'Read in English',
+          'theme.label': 'Passa da chiaro a scuro',
+          'hero.pitch':
+            'Conduci la tua sessione di gioco di ruolo dal tuo computer: la mappa su un tablet e una TV, gli handout sui telefoni dei giocatori, tutto sul tuo Wi-Fi',
+          'hero.free':
+            'Gratuito e open source. In beta. Nessun account, e niente internet per giocare',
+          'download.any': 'Scarica InnBoard',
+          'download.mac': 'Scarica per macOS',
+          'download.win': 'Scarica per Windows',
+          'download.linux': 'Scarica per Linux',
+          'note.any': 'Scegli un file qui sotto dal computer con cui conduci la partita',
+          'note.mac': 'Per Apple silicon. Su un Mac Intel, prendi l’altro file macOS qui sotto.',
+          'note.win': '',
+          'note.linux': '',
+          'carousel.label': 'Schermate',
+          'carousel.prev': 'Schermata precedente',
+          'carousel.next': 'Schermata successiva',
+          'carousel.pause': 'Metti in pausa la presentazione',
+          'carousel.play': 'Avvia la presentazione',
+          'carousel.go': 'Mostra la schermata',
+          'shot.console': 'La console sul tuo computer: prepari in privato, poi conduci la serata',
+          'shot.console.alt':
+            'La schermata di preparazione del master: note in cartelle, un grafo che collega una scaletta di sessione a mappe e handout.',
+          'shot.tablet':
+            'Il tablet, appoggiato sul tavolo: la mappa, e i giocatori muovono il proprio personaggio',
+          'shot.tablet.alt':
+            'Una mappa di battaglia con i segnalini su un tablet, con i comandi lungo il bordo.',
+          'shot.tv': 'La TV: ciò che vedono i giocatori, dalla mappa a un handout mostrato',
+          'shot.tv.alt':
+            'Una mappa di battaglia con i segnalini e una didascalia sullo schermo di una TV.',
+          'shot.phone':
+            'Il telefono di un giocatore: il suo personaggio, i suoi handout e la mappa',
+          'shot.phone.alt':
+            'Una lettera trovata in gioco, aperta a tutto schermo sul telefono di un giocatore.',
+          'how.title': 'Come funziona al tavolo',
+          'how.lead':
+            'Un computer fa girare la partita. Tutto il resto si collega dal browser, sul tuo Wi-Fi: i giocatori non installano niente.',
+          'how.console.title': 'Il tuo computer',
+          'how.console.text':
+            'La console del master: note, mappe e handout in privato, e tutta la serata a portata di mano',
+          'how.tablet.title': 'Un tablet',
+          'how.tablet.text':
+            'La mappa appoggiata sul tavolo, su cui tutti si sporgono per muovere il proprio personaggio',
+          'how.tv.title': 'Una TV',
+          'how.tv.text':
+            'La mappa per tutta la stanza, con titoli, stanze rivelate e gli handout che mostri',
+          'how.phone.title': 'I telefoni',
+          'how.phone.text':
+            'Ogni giocatore entra con un codice QR e riceve il suo personaggio e gli handout dati a lui',
+          'features.title': 'Cosa fa',
+          'features.maps.title': 'Mappe',
+          'features.maps.text':
+            'Carica un’immagine o usa una mappa disegnata, dividila in stanze e rivelale man mano che il gruppo entra',
+          'features.tokens.title': 'Segnalini',
+          'features.tokens.text':
+            'Personaggi e creature sulla griglia, fino a venti copie di una creatura piazzate in una volta, trascinati sulla console o mossi sul tablet',
+          'features.handouts.title': 'Handout',
+          'features.handouts.text':
+            'Lettere, immagini e indizi, dati al telefono di un giocatore o mostrati a tutto il tavolo sulla TV',
+          'features.notes.title': 'Note',
+          'features.notes.text':
+            'File Markdown nella cartella della campagna, collegati tra loro, con un grafo, le scalette di sessione e una linea del tempo',
+          'features.backups.title': 'Backup',
+          'features.backups.text':
+            'Un backup alla fine di ogni sessione, e un’intera campagna esportata in un solo file da portare altrove',
+          'features.demo.title': 'Il tavolo demo',
+          'features.demo.text':
+            'Una campagna inventata già pronta, in italiano o in inglese, per provare ogni schermo prima di preparare la tua',
+          'faq.title': 'Domande',
+          'faq.warning.q': 'Perché il computer mi avvisa dell’app?',
+          'faq.warning.a':
+            'Gli installer non sono firmati con un certificato da sviluppatore a pagamento, quindi macOS e Windows chiedono conferma una volta, al primo avvio. I passi sono qui sotto. Gli aggiornamenti successivi si installano senza avviso.',
+          'faq.offline.q': 'Serve internet?',
+          'faq.offline.a':
+            'Non per giocare. Tutto gira sul tuo computer e sul tuo Wi-Fi. All’avvio l’app chiede una volta se esiste una versione più recente; puoi disattivarlo nelle impostazioni.',
+          'faq.privacy.q': 'Dove finiscono le mie campagne?',
+          'faq.privacy.a':
+            'In una cartella sul tuo computer, e da nessun’altra parte. Non c’è nessun account, e i segreti restano sul tuo computer: il telefono di un giocatore riceve solo ciò che quel giocatore può vedere.',
+          'downloads.title': 'Tutti i download',
+          'downloads.mac.arm': 'macOS, Apple silicon (.dmg)',
+          'downloads.mac.intel': 'macOS, Intel (.dmg)',
+          'downloads.win': 'Windows (.exe)',
+          'downloads.linux': 'Linux (.AppImage)',
+          'downloads.needs':
+            'Servono macOS 13 o successivo, Windows 10 22H2 o 11, oppure un Linux a 64 bit con glibc 2.35 o successiva. Il tablet, la TV e i telefoni devono essere sulla stessa rete del computer.',
+          'first.title': 'La prima volta che lo apri',
+          'first.mac':
+            'Apri il .dmg e trascina InnBoard in Applicazioni. Il primo avvio viene bloccato: vai in Impostazioni di Sistema → Privacy e sicurezza e premi Apri comunque. Consenti le connessioni in entrata quando richiesto.',
+          'first.win':
+            'Quando compare SmartScreen, premi Ulteriori informazioni, poi Esegui comunque. Quando il firewall lo chiede, consenti InnBoard sulle reti private.',
+          'first.linux':
+            'Rendi il file eseguibile (chmod +x InnBoard-*.AppImage) e avvialo. Se non parte, installa FUSE 2 (libfuse2, oppure libfuse2t64 su Ubuntu 24.04).',
+          'footer.source': 'Codice sorgente e come contribuire',
+          'footer.licence': 'Licenza MIT. Fatto per i master che giocano dal vivo.',
+        },
+      };
+      const LATEST = 'https://github.com/babbuinop/innboard/releases/latest/download/';
+      const STORE = { theme: 'innboard.site.theme', language: 'innboard.site.language' };
+
       // Which installer suits this visitor, or null (a phone, a tablet, anything else).
       function pick(agent, touchPoints) {
         if (/iPhone|iPad|Android/.test(agent) || (/Macintosh/.test(agent) && touchPoints > 1))
           return null;
         // A browser cannot tell the two kinds of Mac apart: offer the newer one and say so.
-        if (/Macintosh/.test(agent))
-          return {
-            file: 'InnBoard-arm64.dmg',
-            label: 'Download for macOS',
-            note: 'For Apple silicon. On an Intel Mac, take the other macOS file below.',
-          };
-        if (/Windows/.test(agent))
-          return { file: 'InnBoard-x64.exe', label: 'Download for Windows', note: '' };
+        if (/Macintosh/.test(agent)) return { file: 'InnBoard-arm64.dmg', system: 'mac' };
+        if (/Windows/.test(agent)) return { file: 'InnBoard-x64.exe', system: 'win' };
         if (/Linux x86_64/.test(agent))
-          return { file: 'InnBoard-x86_64.AppImage', label: 'Download for Linux', note: '' };
+          return { file: 'InnBoard-x86_64.AppImage', system: 'linux' };
         return null;
       }
-      const found = pick(navigator.userAgent, navigator.maxTouchPoints);
-      if (found) {
-        const button = document.getElementById('download');
-        button.href =
-          'https://github.com/babbuinop/innboard/releases/latest/download/' + found.file;
-        button.textContent = found.label;
-        document.getElementById('note').textContent = found.note;
-      } else {
-        document.getElementById('note').textContent =
-          'Pick a file below on the computer you run the game from.';
+
+      // A remembered choice wins; otherwise Italian for a browser that speaks it first, English for the rest.
+      function startLanguage(saved, browser) {
+        if (saved === 'en' || saved === 'it') return saved;
+        return /^it\b/i.test(browser || '') ? 'it' : 'en';
+      }
+
+      // The slideshow's clock. It runs while it plays and nothing holds it (the pointer over it, focus inside);
+      // stop() is for good, as after any interaction, until the visitor presses play.
+      function autoplay(tick, reducedMotion, timers, every) {
+        let playing = !reducedMotion;
+        let timer = null;
+        const holds = new Set();
+        const sync = () => {
+          const run = playing && holds.size === 0;
+          if (run && timer === null) timer = timers.set(tick, every);
+          if (!run && timer !== null) {
+            timers.clear(timer);
+            timer = null;
+          }
+        };
+        sync();
+        return {
+          stop: () => ((playing = false), sync()),
+          play: () => ((playing = true), holds.clear(), sync()),
+          hold: (why) => (holds.add(why), sync()),
+          release: (why) => (holds.delete(why), sync()),
+          get playing() {
+            return playing;
+          },
+          get running() {
+            return timer !== null;
+          },
+        };
+      }
+
+      if (typeof document === 'object') {
+        const root = document.documentElement;
+        const $ = (id) => document.getElementById(id);
+        const read = (key) => {
+          try {
+            return localStorage.getItem(key);
+          } catch (e) {
+            return null;
+          }
+        };
+        const keep = (key, value) => {
+          try {
+            localStorage.setItem(key, value);
+          } catch (e) {
+            /* The choice just will not be remembered. */
+          }
+        };
+        const media = (query) => window.matchMedia(query).matches;
+
+        // Language: every text is set as text, never as markup.
+        let language = startLanguage(read(STORE.language), navigator.language);
+        const found = pick(navigator.userAgent, navigator.maxTouchPoints);
+        if (found) {
+          $('download').href = LATEST + found.file;
+          $('download').dataset.t = 'download.' + found.system;
+          $('note').dataset.t = 'note.' + found.system;
+        }
+        const showLanguage = () => {
+          const text = TEXT[language];
+          root.lang = language;
+          for (const node of document.querySelectorAll('[data-t]'))
+            node.textContent = text[node.dataset.t];
+          for (const node of document.querySelectorAll('[data-t-alt]'))
+            node.alt = text[node.dataset.tAlt];
+          for (const node of document.querySelectorAll('[data-t-content]'))
+            node.content = text[node.dataset.tContent];
+          for (const node of document.querySelectorAll('[data-t-label]'))
+            node.setAttribute('aria-label', text[node.dataset.tLabel]);
+          document
+            .querySelectorAll('#dots button')
+            .forEach((dot, i) =>
+              dot.setAttribute('aria-label', text['carousel.go'] + ' ' + (i + 1)),
+            );
+          showPause();
+        };
+        $('language').addEventListener('click', () => {
+          language = language === 'it' ? 'en' : 'it';
+          keep(STORE.language, language);
+          showLanguage();
+        });
+
+        // Theme: the system's until the toggle picks one; the screenshots follow it.
+        const showTheme = () => {
+          const forced = root.dataset.theme;
+          for (const source of document.querySelectorAll('#track source'))
+            source.media = forced
+              ? forced === 'light'
+                ? 'all'
+                : 'not all'
+              : '(prefers-color-scheme: light)';
+        };
+        $('theme').addEventListener('click', () => {
+          const now =
+            root.dataset.theme || (media('(prefers-color-scheme: light)') ? 'light' : 'dark');
+          root.dataset.theme = now === 'light' ? 'dark' : 'light';
+          keep(STORE.theme, root.dataset.theme);
+          showTheme();
+        });
+        showTheme();
+
+        // Carousel: native scrolling gives the swipe; the buttons, dots and arrow keys move it too.
+        const carousel = $('carousel');
+        const track = $('track');
+        const dots = [...document.querySelectorAll('#dots button')];
+        const reduced = media('(prefers-reduced-motion: reduce)');
+        const current = () => Math.round(track.scrollLeft / track.clientWidth);
+        const go = (index) => {
+          const to = (index + dots.length) % dots.length;
+          track.scrollTo({ left: to * track.clientWidth, behavior: reduced ? 'auto' : 'smooth' });
+        };
+        const showDots = () =>
+          dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === current())));
+        track.addEventListener('scroll', () => requestAnimationFrame(showDots), { passive: true });
+        showDots();
+        const timers = { set: (fn, ms) => setInterval(fn, ms), clear: (id) => clearInterval(id) };
+        const clock = autoplay(() => go(current() + 1), reduced, timers, 6000);
+        function showPause() {
+          const key = clock.playing ? 'carousel.pause' : 'carousel.play';
+          $('pause').dataset.tLabel = key;
+          $('pause').setAttribute('aria-label', TEXT[language][key]);
+          $('pause')
+            .querySelector('path')
+            .setAttribute('d', clock.playing ? 'M9 6v12M15 6v12' : 'M8 5l11 7-11 7z');
+        }
+        // Any interaction stops the slideshow for good, except the pause button, which is the way back. Scrolling the
+        // page past it is not one: only a sideways wheel or swipe, a mouse or pen press, or a key counts.
+        const interacted = (event) => {
+          if (event.target.closest('#pause')) return;
+          clock.stop();
+          showPause();
+        };
+        let touch = null;
+        carousel.addEventListener(
+          'pointerdown',
+          (event) => event.pointerType !== 'touch' && interacted(event),
+        );
+        carousel.addEventListener('keydown', interacted);
+        carousel.addEventListener(
+          'wheel',
+          (event) => Math.abs(event.deltaX) > Math.abs(event.deltaY) && interacted(event),
+          { passive: true },
+        );
+        carousel.addEventListener('touchstart', (event) => (touch = event.touches[0]), {
+          passive: true,
+        });
+        carousel.addEventListener(
+          'touchmove',
+          (event) => {
+            const now = event.touches[0];
+            if (
+              touch &&
+              Math.abs(now.clientX - touch.clientX) > Math.abs(now.clientY - touch.clientY)
+            )
+              interacted(event);
+            touch = null;
+          },
+          { passive: true },
+        );
+        $('pause').addEventListener('click', () => {
+          clock.playing ? clock.stop() : clock.play();
+          showPause();
+        });
+        $('prev').addEventListener('click', () => go(current() - 1));
+        $('next').addEventListener('click', () => go(current() + 1));
+        dots.forEach((dot, i) => dot.addEventListener('click', () => go(i)));
+        carousel.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            event.preventDefault();
+            go(current() + (event.key === 'ArrowLeft' ? -1 : 1));
+          }
+        });
+        carousel.addEventListener(
+          'pointerenter',
+          (event) => event.pointerType === 'mouse' && clock.hold('pointer'),
+        );
+        carousel.addEventListener('pointerleave', () => clock.release('pointer'));
+        carousel.addEventListener('focusin', () => clock.hold('focus'));
+        carousel.addEventListener('focusout', (event) => {
+          if (!carousel.contains(event.relatedTarget)) clock.release('focus');
+        });
+
+        showLanguage();
       }
     </script>
   </body>

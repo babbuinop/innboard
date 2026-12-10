@@ -244,6 +244,9 @@ test('no text is clipped in Italian on any surface', async ({ browser, table }, 
   await gm.getByTestId('handout-card').getByRole('button').first().click();
   await consoleFits('a handout');
   await go('notes');
+  // The tree starts collapsed: open every folder, as the longest case for the layout.
+  for (const folder of await gm.locator('[data-testid^="notes-tree-folder-"]').all())
+    await folder.click();
   await gm.getByRole('button', { name: 'Serata' }).first().click();
   await consoleFits('a note');
   await go('sessions');

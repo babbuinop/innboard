@@ -74,8 +74,6 @@
         "en": "Long tables, half flooded.",
         "it": "Lunghi tavoli, mezzo allagati."
       },
-      "playerVersion": false,
-      "areas": [],
       "tokens": [
         {
           "definition": {
@@ -87,7 +85,7 @@
           "count": 3
         }
       ],
-      "art": "reading-room"
+      "drawingRef": "demo/reading-room"
     }
   ],
   "drawnMap": {
@@ -323,6 +321,20 @@
     "barricade": {
       "en": "Fallen shelves in the annex",
       "it": "Scaffali crollati nell'ala"
+    },
+    "readingLabels": {
+      "reading": {
+        "en": "Reading room",
+        "it": "Sala di lettura"
+      },
+      "stacks": {
+        "en": "The stacks",
+        "it": "Gli scaffali"
+      },
+      "study": {
+        "en": "Archivist's study",
+        "it": "Studio dell'archivista"
+      }
     }
   }
 }

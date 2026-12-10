@@ -1,6 +1,6 @@
 import type { Browser, ConsoleMessage, Locator, Page } from '@playwright/test';
 import { decodePng, pngBytes, quadrants, type Rgb } from '@innboard/test-utils';
-import { expect, test, type TableServer } from '../fixtures.js';
+import { expect, test, tokenRgb, type TableServer } from '../fixtures.js';
 
 /*
  * The console's Session mode (DESIGN_SYSTEM §9.4.1) in the real engine: the map in the whole window, rooms revealed
@@ -12,14 +12,16 @@ const WIDTH = 420;
 const HEIGHT = 280;
 const PICTURE = pngBytes(WIDTH, HEIGHT, quadrants(WIDTH, HEIGHT));
 const WHITE: Rgb = [255, 255, 255];
-const COVER: Rgb = [7, 7, 10];
 /** A point of the map inside the hidden area, and inside the white quadrant: clear of the panes' default places. */
 const IN_ROOM = [315, 175] as const;
 
 // ---- the fictional drawn map: squares of 40 drawing units, a vault below a hall --------------------------------
 const DRAWN = { width: 1660, height: 880 };
-/** Inside the vault's rectangle (and what the drawing puts there is not on a wall). */
-const IN_VAULT = [440, 640] as const;
+/**
+ * Inside the vault's rectangle, in the middle of a square: not on a wall, and off the grid lines, whose colour differs
+ * between the console and the table's surfaces (tokens.css).
+ */
+const IN_VAULT = [420, 580] as const;
 
 const DESKTOP = 'Desktop Safari (WebKit)';
 const IPAD = 'iPad (WebKit)';
@@ -272,7 +274,7 @@ test.describe('Session mode on the GM’s computer', () => {
       await openSession(page, `${table.planningUrl}/gm/`);
       const window = page.viewportSize()!;
       expect(await box(canvasOf(page))).toEqual({ x: 0, y: 0, ...window });
-      for (const screen of screens) await expectDrawn(screen.page, IN_ROOM, COVER);
+      for (const screen of screens) await expectDrawn(screen.page, IN_ROOM, await tokenRgb(screen.page, '--map-cover'));
 
       const room = await onScreen(page, IN_ROOM);
       await page.mouse.click(room.x, room.y);
@@ -282,7 +284,7 @@ test.describe('Session mode on the GM’s computer', () => {
       await expectDrawn(page, IN_ROOM, WHITE);
 
       await page.mouse.click(room.x, room.y);
-      for (const screen of screens) await expectDrawn(screen.page, IN_ROOM, COVER);
+      for (const screen of screens) await expectDrawn(screen.page, IN_ROOM, await tokenRgb(screen.page, '--map-cover'));
       await expect.poll(async () => (await listed(table, mapId)).areas[0]!.hidden).toBe(true);
 
       // A drag that starts on a room moves the map and reveals nothing.
@@ -322,7 +324,7 @@ test.describe('Session mode on the GM’s computer', () => {
         .click();
       await expectDrawn(page, IN_ROOM, BLUE);
       await expect(badge).toContainText('On the table: Gate hall');
-      await expectDrawn(tv.page, IN_ROOM, COVER);
+      await expectDrawn(tv.page, IN_ROOM, await tokenRgb(tv.page, '--map-cover'));
       expect((await table.api('GET', `${table.scope}/maps`)).json!.data).toMatchObject({
         activeMapId: mapId,
       });

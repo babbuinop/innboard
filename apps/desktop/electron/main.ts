@@ -14,6 +14,8 @@ import { decideQuit, quitDialogText, type QuitAnswer } from './quit-guard.js';
 import { isSameOrigin, isTrustedSender, originOf } from './security.js';
 import { TvWindows } from './tv-window.js';
 import { Updates } from './updates.js';
+import { UPDATE_PUBLIC_KEY } from './update-key.js';
+import { bundlePathOf, bundleReplaceable, createMacInstaller } from './mac-update.js';
 
 app.setName('InnBoard');
 
@@ -115,7 +117,7 @@ function createWindow(pageUrl: string): BrowserWindow {
     minWidth: 900,
     minHeight: 600,
     show: !smoke,
-    backgroundColor: '#111318',
+    backgroundColor: '#151b26', // --background in packages/ui tokens.css, so the window opens without a flash
     webPreferences: {
       preload: join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -546,6 +548,20 @@ async function bootstrap(): Promise<void> {
   });
 
   const window = createWindow(pageUrl);
+  const bundle = process.platform === 'darwin' ? bundlePathOf(process.execPath) : null;
+  const mac =
+    bundle !== null && bundleReplaceable(bundle)
+      ? createMacInstaller({
+          version: app.getVersion(),
+          arch: process.arch,
+          pid: process.pid,
+          bundle,
+          dir: join(app.getPath('userData'), 'update'),
+          // A shell cannot read inside the asar archive: electron-builder unpacks the script.
+          script: join(__dirname, 'swap-update.sh').replace('app.asar', 'app.asar.unpacked'),
+          publicKey: UPDATE_PUBLIC_KEY,
+        })
+      : null;
   const updates = new Updates(
     autoUpdater,
     process.platform,
@@ -553,8 +569,10 @@ async function bootstrap(): Promise<void> {
     () => {
       if (!window.isDestroyed()) window.webContents.send(IPC.updateChanged);
     },
+    mac,
   );
   app.on('before-quit', () => updates.beforeQuit());
+  app.on('will-quit', () => updates.willQuit());
   ipcMain.handle(IPC.updateState, (event) => {
     if (!isTrustedSender(event.senderFrame?.url, trustedOrigins))
       throw new Error('Untrusted IPC sender.');

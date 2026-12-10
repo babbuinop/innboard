@@ -1,12 +1,20 @@
 // The release job's two checks (ADR-040, amendment "delivery"): the draft's notes, and the updater feed.
 // `node scripts/release-assets.mjs notes <version>` prints the notes; `feed <dir> <version>` fails on a broken feed.
-import { createHash } from 'node:crypto';
+import { createHash, verify } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-/** The updater files of the systems that install updates by themselves (macOS only shows a banner). */
-const REQUIRED_FEEDS = ['latest.yml', 'latest-linux.yml'];
+/** The updater file of each system; every system installs updates by itself, macOS through our own signed zips (ADR-040). */
+const REQUIRED_FEEDS = ['latest.yml', 'latest-linux.yml', 'latest-mac.yml'];
+
+/** The public key (PEM) in the app's source, the one the macOS updater checks signatures against. */
+export function updatePublicKey(source) {
+  // shortcut: reads the template literal of electron/update-key.ts, not any TypeScript.
+  const key = source.match(/`(-----BEGIN PUBLIC KEY-----[^`]+)`/)?.[1];
+  if (!key) throw new Error('no public key in update-key.ts');
+  return key;
+}
 
 /** The CHANGELOG section of `version`, without its heading. Throws when there is none. */
 export function releaseNotes(changelog, version) {
@@ -20,8 +28,8 @@ export function releaseNotes(changelog, version) {
     .trim();
 }
 
-/** What is wrong with the updater files in `dir`: each must carry `version` and name files present there, with their size and sha512. */
-export function feedProblems(dir, version) {
+/** What is wrong with the updater files in `dir`: each must carry `version` and name files present there, with their size and sha512; each .zip needs a .sig that verifies against `publicKey`. */
+export function feedProblems(dir, version, publicKey) {
   const names = readdirSync(dir).sort();
   const problems = REQUIRED_FEEDS.filter((feed) => !names.includes(feed)).map(
     (feed) => `${feed} is missing`,
@@ -44,6 +52,15 @@ export function feedProblems(dir, version) {
       if (actual !== sha512) problems.push(`${feed}: ${url} has another checksum`);
     }
   }
+  for (const zip of names.filter((name) => name.endsWith('.zip'))) {
+    if (!names.includes(`${zip}.sig`)) {
+      problems.push(`${zip} has no .sig`);
+      continue;
+    }
+    const signature = Buffer.from(readFileSync(join(dir, `${zip}.sig`), 'utf8').trim(), 'base64');
+    if (!verify(null, readFileSync(join(dir, zip)), publicKey, signature))
+      problems.push(`${zip}: the signature does not verify`);
+  }
   return problems;
 }
 
@@ -52,7 +69,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (command === 'notes') {
     console.log(releaseNotes(readFileSync('CHANGELOG.md', 'utf8'), args[0]));
   } else if (command === 'feed') {
-    const problems = feedProblems(args[0], args[1]);
+    const key = updatePublicKey(readFileSync('apps/desktop/electron/update-key.ts', 'utf8'));
+    const problems = feedProblems(args[0], args[1], key);
     if (problems.length > 0) {
       console.error(`updater feed: broken\n- ${problems.join('\n- ')}`);
       process.exit(1);

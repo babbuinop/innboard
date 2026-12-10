@@ -226,12 +226,7 @@ test.describe('the campaign library', () => {
       '3 tokens',
       'Calibrate the grid',
     ]);
-    await expect(badges('Reading room')).toHaveText([
-      'Picture',
-      '3 tokens',
-      'Calibrate the grid',
-      'No rooms',
-    ]);
+    await expect(badges('Reading room')).toHaveText(['Drawn', '3 rooms', '3 tokens']);
     await expect(badges('The drowned gallery')).toHaveText(['Drawn', '3 rooms']);
     await page.getByTestId('nav-campaign').click();
 

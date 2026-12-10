@@ -164,7 +164,7 @@ describe('an evening on the demo campaign', () => {
     });
     expect(at(t.tv, 'Bram')).toMatchObject({ column: 3, row: 5 });
 
-    // Beat 6: a switch to an image map and back. Its three skeletons are on it; the drawn map still has its four tokens.
+    // Beat 6: a switch to the other drawn map and back. Its three skeletons are on it; the drawn map still has its four tokens.
     await t.setTableMap(reading.id);
     await t.everyScreen(
       'the reading room with its three skeletons',

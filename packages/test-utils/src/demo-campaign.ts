@@ -24,16 +24,21 @@ function inLanguage(value: unknown, language: DemoLanguage): unknown {
 
 interface DemoInput {
   /** The words the pack draws with: written as `pack/texts.js`, so the pack's code is one for every language. */
-  packTexts: { labels: Record<string, string>; barricade: string };
+  packTexts: {
+    labels: Record<string, string>;
+    barricade: string;
+    readingLabels: Record<string, string>;
+  };
   name: string;
   dungeon: string;
+  /** In order; a map with a `drawingRef` is drawn by the demo's pack, any other is a picture of `demo-art.ts`. */
   maps: Array<{
     name: string;
     caption: string;
-    /** Which picture of `demo-art.ts` it is. */
-    art: DemoMapArt;
-    playerVersion: boolean;
-    areas: Array<{
+    art?: DemoMapArt;
+    drawingRef?: string;
+    playerVersion?: boolean;
+    areas?: Array<{
       name: string;
       column: number;
       row: number;
@@ -175,17 +180,22 @@ export async function buildDemoCampaign(
 
   const mapIds: string[] = [];
   for (const map of input.maps) {
-    const query = new URLSearchParams({ name: map.name, dungeonId, caption: map.caption });
-    const id = await gm.idOf('POST', `${scope}/maps?${query}`, {
-      bytes: demoMapPicture(map.art),
-    });
+    const id = map.drawingRef
+      ? await gm.idOf('POST', `${scope}/maps/drawn`, {
+          json: { name: map.name, caption: map.caption, drawingRef: map.drawingRef, dungeonId },
+        })
+      : await gm.idOf(
+          'POST',
+          `${scope}/maps?${new URLSearchParams({ name: map.name, dungeonId, caption: map.caption })}`,
+          { bytes: demoMapPicture(map.art!) },
+        );
     mapIds.push(id);
     if (map.playerVersion) {
       await gm.call('PUT', `${scope}/maps/${id}/player-asset`, {
-        bytes: demoMapPicture(map.art, true),
+        bytes: demoMapPicture(map.art!, true),
       });
     }
-    for (const area of map.areas)
+    for (const area of map.areas ?? [])
       await gm.call('POST', `${scope}/maps/${id}/areas`, { json: area });
     for (const token of map.tokens ?? []) {
       await gm.call('POST', `${scope}/maps/${id}/tokens`, {

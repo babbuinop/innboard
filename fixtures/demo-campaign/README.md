@@ -1,6 +1,6 @@
 # Demo campaign
 
-A small **fictional** campaign: what a new GM tries first, and what the automated tests play on. Nothing in this folder is generated: `demo.json` holds the inputs, and the builder (`packages/test-utils/src/demo-campaign.ts`) turns them into a real campaign **through the application's HTTP API only**. No database file and no picture file is committed; the pictures are drawn by code (`packages/test-utils/src/demo-art.ts`) and the drawn map by the demo's own pack (`pack/`).
+A small **fictional** campaign: what a new GM tries first, and what the automated tests play on. Nothing in this folder is generated: `demo.json` holds the inputs, and the builder (`packages/test-utils/src/demo-campaign.ts`) turns them into a real campaign **through the application's HTTP API only**. No database file and no picture file is committed; the pictures are painted by code (`packages/test-utils/src/demo-art.ts`: textured stone, wood, water and lamplight) and the drawn maps by the demo's own pack (`pack/`), with the engine's drawing toolkit.
 
 No real campaign content belongs in this repository: names, places, plots and maps of our own campaign stay outside it.
 
@@ -12,8 +12,8 @@ A campaign named **Demo campaign**, created in the library and opened:
 
 - one dungeon, **The Sunken Archive**, with **three maps**:
   - **Entrance hall** is **on the table**: a picture map with a **player version** (no trapdoor), two **hidden areas** (**Hidden vault**, **Collapsed stair**), two **Archive rats** and a hidden **Water wraith**;
-  - **Reading room** has no player version and no area;
-  - **The drowned gallery** is a **drawn map**: the demo's pack (`pack/`, copied into the campaign folder before the campaign opens) draws it from `demo/gallery`, with three rooms (**Gallery**, **Flooded annex** and **Reliquary**, none revealed yet) and one overlay, **Fallen shelves in the annex**;
+  - **Reading room** is a **drawn map**: the demo's pack (`pack/`, copied into the campaign folder before the campaign opens) draws it from `demo/reading-room`, with three rooms (**Reading room**, **The stacks** and **Archivist's study**, none revealed yet) and no overlay;
+  - **The drowned gallery** is a **drawn map** too, from `demo/gallery`, with three rooms (**Gallery**, **Flooded annex** and **Reliquary**, none revealed yet) and one overlay, **Fallen shelves in the annex**;
 - **two characters**, **Ada** and **Bram**, free, each with a portrait (each brings its own token definition, as every character does);
 - three more token definitions: **Archive rat** (its name shows on the TV), **Water wraith** and **Skeleton**, placed three times on the Reading room: **numbered instances** 1 to 3 of one definition;
 - **two handouts**: a document, **A water-stained letter**, published and granted to nobody, and a picture, **A torn plan**, still a draft;

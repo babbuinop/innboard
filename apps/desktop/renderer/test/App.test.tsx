@@ -418,6 +418,20 @@ describe('the language', () => {
   });
 });
 
+describe('the theme', () => {
+  it('switches to light from Settings at once, and the chosen button says so', async () => {
+    const { push } = mount('en');
+    act(() => push(gmModule()));
+    goTo('settings');
+    fireEvent.click(screen.getByRole('button', { name: 'Light' }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(screen.getByTestId('theme-light').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Dark' }));
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    expect(screen.getByTestId('theme-dark').getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
 describe('the realtime connection', () => {
   it('connects as the GM view and closes with the console', () => {
     const rt = fakeGmRealtime();

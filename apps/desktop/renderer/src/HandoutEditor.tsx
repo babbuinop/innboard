@@ -285,8 +285,7 @@ export function HandoutEditor({
                 <Button
                   key={option}
                   size="touch"
-                  variant={size === option ? 'outline' : 'ghost'}
-                  className={cn(size === option && 'bg-background')}
+                  variant={size === option ? 'secondary' : 'ghost'}
                   aria-pressed={size === option}
                   onClick={() => setSize(option)}
                 >

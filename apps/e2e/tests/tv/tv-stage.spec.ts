@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { decodePng, pngBytes, type Rgb } from '@innboard/test-utils';
-import { droppableConnection, expect, test, type TableServer } from '../fixtures.js';
+import { droppableConnection, expect, test, tokenRgb, type TableServer } from '../fixtures.js';
 
 /*
  * The TV's Stage (DESIGN_SYSTEM §9.7.1) in real WebKit, for what a test without a browser cannot show: the classes
@@ -16,7 +16,6 @@ const WIDTH = 420;
 const HEIGHT = 280;
 const CELL = 70;
 const SKY: Rgb = [10, 90, 200];
-const COVER: Rgb = [7, 7, 10];
 const GOBLIN_HEX = '#d62828';
 const GOBLIN: Rgb = [0xd6, 0x28, 0x28];
 const MAP = pngBytes(WIDTH, HEIGHT, () => SKY);
@@ -160,7 +159,7 @@ const movedFor = (page: Page) =>
     return from >= 0 && to ? to.at - motionLog[from]!.at : 0;
   });
 
-/** How many pixels inside a rectangle of the map are close to white, and how many close to black. */
+/** How many pixels inside a rectangle of the map are close to the names' colour (a token), and how many close to black. */
 async function inkIn(canvas: Locator, [left, top, right, bottom]: readonly number[]) {
   const box = (await canvas.boundingBox())!;
   const zoom = Math.min((box.width - 16) / WIDTH, (box.height - 16) / HEIGHT);
@@ -168,11 +167,12 @@ async function inkIn(canvas: Locator, [left, top, right, bottom]: readonly numbe
   const scale = png.width / box.width;
   const onScreen = (value: number, length: number, size: number) =>
     Math.round(((size - length * zoom) / 2 + value * zoom) * scale);
-  const ink = { white: 0, black: 0 };
+  const letters = await tokenRgb(canvas.page(), '--map-letters');
+  const ink = { cream: 0, black: 0 };
   for (let y = onScreen(top!, HEIGHT, box.height); y < onScreen(bottom!, HEIGHT, box.height); y++)
     for (let x = onScreen(left!, WIDTH, box.width); x < onScreen(right!, WIDTH, box.width); x++) {
       const seen = png.rgb(x, y);
-      if (seen.every((channel) => channel > 225)) ink.white += 1;
+      if (seen.every((channel, i) => Math.abs(channel - letters[i]!) < 30)) ink.cream += 1;
       if (seen.every((channel) => channel < 40)) ink.black += 1;
     }
   return ink;
@@ -214,14 +214,14 @@ test("writes a PC's name under its token, outlined, and only the glyph of any ot
   await settled(page);
   await expect(hostOf(page)).toHaveAttribute('data-token-count', '2');
 
-  // White letters with a black outline under the character's token...
+  // Cream letters with a dark outline under the character's token...
   await expect(async () => {
     const ink = await inkIn(canvasOf(page), under(PC));
-    expect(ink.white, 'white letters under the PC').toBeGreaterThan(100);
+    expect(ink.cream, 'cream letters under the PC').toBeGreaterThan(100);
     expect(ink.black, 'their black outline').toBeGreaterThan(100);
   }).toPass({ timeout: 10_000 });
   // ...and nothing but the floor under the goblin.
-  expect(await inkIn(canvasOf(page), under(START))).toEqual({ white: 0, black: 0 });
+  expect(await inkIn(canvasOf(page), under(START))).toEqual({ cream: 0, black: 0 });
 
   // On the last row there is no room underneath: the name goes above the token, not over it.
   const last: Cell = [PC[0], HEIGHT / CELL - 1];
@@ -230,7 +230,7 @@ test("writes a PC's name under its token, outlined, and only the glyph of any ot
   });
   await expect(async () => {
     const ink = await inkIn(canvasOf(page), above(last));
-    expect(ink.white, 'white letters above the PC on the last row').toBeGreaterThan(100);
+    expect(ink.cream, 'cream letters above the PC on the last row').toBeGreaterThan(100);
     expect(ink.black, 'their black outline').toBeGreaterThan(100);
   }).toPass({ timeout: 10_000 });
 });
@@ -309,7 +309,7 @@ test('glides a moved token to its square and fades a revealed room in', async ({
   await joinAsTv(page, table);
   await settled(page);
   await expectDrawn(page, onDisc(START), GOBLIN);
-  await expectDrawn(page, HIDDEN_POINT, COVER);
+  await expectDrawn(page, HIDDEN_POINT, await tokenRgb(page, '--map-cover'));
 
   await recordMotion(page);
   await table.api('PATCH', `${table.scope}/map-tokens/${tokenId}`, {

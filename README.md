@@ -32,7 +32,7 @@ The installers are not signed, so each system asks once before it runs them. The
 - **Windows:** run the installer. When SmartScreen appears, press **More info**, then **Run anyway**. When the firewall asks, allow InnBoard on **private** networks. If phones still cannot join, check that the Wi-Fi is set as a private network, then allow the app under **Windows Security → Firewall & network protection → Allow an app through firewall**.
 - **Linux:** make the file executable (`chmod +x InnBoard-*.AppImage`) and run it. If it does not start, install FUSE 2 (`libfuse2` on Ubuntu 22.04, `libfuse2t64` on 24.04). With a firewall on, allow the TCP port in the address the app shows, for example `sudo ufw allow 47820/tcp`.
 
-Phones, the tablet and the TV must be on the same network as the computer. There is no automatic update: install the newer version over the old one.
+Phones, the tablet and the TV must be on the same network as the computer. On Windows and Linux a newer version installs itself when the app quits; on macOS too, unless the app cannot replace itself (it runs from the mounted `.dmg` or from a folder you cannot write to): then a banner links to the download page, and you install the newer version over the old one. Either way, **Check for updates** in the settings turns the check off.
 
 ## Commands
 

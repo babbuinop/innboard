@@ -1,52 +1,187 @@
 /*
- * Design tokens (DESIGN_SYSTEM §3 and §16). The values repeat the design decision; a test checks
- * them against DESIGN_SYSTEM.md. Dark is the default. Components never branch on the theme.
+ * Design tokens (DESIGN_SYSTEM §3 and §16): Lamplight, variant C, chosen 2026-12-09 (E20).
+ * The values repeat the design decision; a test checks the dark ones against DESIGN_SYSTEM §3.1.
+ * Dark (Midnight brass) is the default; light (Paper & brass) is the light-theme block below. Components never branch on the theme.
  */
 :root {
-  --background: #111318;
-  --foreground: #f0eee8;
-  --foreground-secondary: #a6acb7;
-  --muted-foreground: #747d8b;
+  --background: #151b26;
+  --foreground: #eee3b0;
+  --foreground-secondary: #a9a58e;
+  --muted-foreground: #a6a28c;
 
-  --card: #191d24;
-  --card-foreground: #f0eee8;
-  --secondary: #222833;
-  --secondary-foreground: #f0eee8;
-  --muted: #222833;
-  --popover: #2c3441;
-  --popover-foreground: #f0eee8;
+  --card: #252c39;
+  --card-foreground: #eee3b0;
+  --secondary: #303641;
+  --secondary-foreground: #eee3b0;
+  --muted: #303641;
+  --popover: #2b3850;
+  --popover-foreground: #eee3b0;
 
-  --border: #343d4a;
-  --input: #343d4a;
+  --border: #443d2e;
+  /* Inputs need 3:1 against their surface (WCAG 1.4.11); the decorative border does not. */
+  --input: #9f7e3f;
 
-  --primary: #c6a66b;
-  --primary-hover: #d7b981;
-  --primary-foreground: #111318;
-  --accent: #3a3022;
-  --accent-foreground: #f0eee8;
-  --ring: #c6a66b;
+  /* Brass fills the one action that matters, always with dark text. */
+  --primary: #d4a853;
+  --primary-hover: #e2bb6c;
+  --primary-foreground: #151b26;
+  --accent: #34363b;
+  --accent-foreground: #eee3b0;
+  /* The focus ring is not brass, so a focused item never looks like the current one. */
+  --ring: #eee3b0;
+  /* The lamp glow marks what is current or chosen; never text. */
+  --glow: #e9b44c;
 
-  --destructive: #cf6f72;
-  --destructive-foreground: #111318;
-  --success: #65a985;
-  --warning: #d5a75d;
-  --info: #76a9d4;
+  --destructive: #ea866e;
+  --destructive-foreground: #151b26;
+  --success: #8fb47e;
+  --success-foreground: #151b26;
+  --warning: #e0a458;
+  --warning-foreground: #151b26;
+  --info: #8fb0d4;
+
+  /* Campaign graph communities (§3.4): ink-and-pigment, never brass; each 3:1 on the background (a test checks). */
+  --graph-1: #5fa3a0;
+  --graph-2: #c0756b;
+  --graph-3: #8497d0;
+  --graph-4: #a98bb5;
+  --graph-5: #8fae8a;
+  --graph-6: #c28f6a;
 
   --radius: 8px;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --radius-float: 16px;
+
+  /* Elevation (DESIGN_SYSTEM §5.3): three levels; the floating one carries a faint brass edge. */
+  --elev-1: 0 1px 2px 0 rgb(5 6 10 / 0.4);
+  --elev-2: 0 6px 18px -6px rgb(5 6 10 / 0.55);
+  --elev-3:
+    0 14px 32px -10px rgb(5 6 10 / 0.6), 0 0 0 1px color-mix(in srgb, var(--glow) 18%, transparent);
+
+  --font-body: 'Alice', Georgia, serif;
+  --font-heading: 'IM Fell English SC', Georgia, serif;
+
+  /* Materials (§2.3): lamp light pooling on the page, brushed metal on the rail only, calm panels. */
+  --texture-page: radial-gradient(
+    ellipse 70% 60% at 0% 0%,
+    color-mix(in srgb, var(--glow) 9%, transparent),
+    transparent 70%
+  );
+  --texture-panel: none;
+  --texture-rail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .89 0 0 0 0 .69 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --glow-current: 0 0 0 1px var(--glow), 0 0 18px -6px var(--glow);
+  --glow-tab: inset 0 -2px 0 0 var(--glow), 0 8px 16px -10px var(--glow);
 
   /* A QR code stays dark on light in every theme, with a quiet zone, or scanners fail. */
   --qr-background: #ffffff;
   --qr-foreground: #000000;
+
+  /* The map canvas (map-engine reads these): covers over what is hidden (always opaque), the grid, and the letters of
+     names and labels, outlined so they read on any floor. */
+  --map-cover: #0e131b;
+  --map-grid: #eee3b0;
+  --map-letters: #eee3b0;
+  --map-letters-outline: #0e131b;
+  /* A token's glyph sits on its own colour, which can be pale or dark: dark letters, cream outline, in every theme. */
+  --map-glyph: #151b26;
+  --map-glyph-outline: #eee3b0;
+
+  /* What the Stage puts behind a handout or a title card (with a blur): dark dims toward night. */
+  --stage-dim-brightness: 0.5;
+  --stage-dim-opacity: 1;
 }
 
+/* Paper & brass: plain paper tones, grain and cloudy fibres, sepia ink, short paper shadows. */
 [data-theme='light'] {
-  --background: #edeae2;
-  --foreground: #282722;
-  --foreground-secondary: #66645c;
-  --card: #f8f6f0;
-  --secondary: #e5e1d7;
-  --popover: #d9d4c8;
-  --border: #c8c1b4;
-  --primary: #80643a;
-  /* The remaining light values are defined when the light theme is scheduled. */
+  --background: #f4ecd8;
+  --foreground: #1e2738;
+  --foreground-secondary: #4f5b70;
+  --muted-foreground: #565e70;
+
+  --card: #fbf6ea;
+  --card-foreground: #1e2738;
+  --secondary: #f1e7cf;
+  --secondary-foreground: #1e2738;
+  --muted: #f1e7cf;
+  --popover: #d6deea;
+  --popover-foreground: #1e2738;
+
+  --border: #c1b6a1;
+  --input: #8b7c66;
+
+  --primary: #d4a853;
+  --primary-hover: #c99a40;
+  --primary-foreground: #151b26;
+  --accent: #ebdfc2;
+  --accent-foreground: #1e2738;
+  --ring: #1e2738;
+  --glow: #a0731f;
+
+  --destructive: #a8341f;
+  --destructive-foreground: #fbf6ea;
+  --success: #357043;
+  --success-foreground: #fbf6ea;
+  --warning: #8a5a12;
+  --warning-foreground: #fbf6ea;
+  --info: #2f5f8a;
+
+  --graph-1: #2f7773;
+  --graph-2: #9a4a41;
+  --graph-3: #3f5a9a;
+  --graph-4: #7a4f8a;
+  --graph-5: #4f7a45;
+  --graph-6: #8a5a35;
+
+  --elev-1: 0 1px 1px 0 rgb(74 56 32 / 0.14);
+  --elev-2: 0 2px 6px -1px rgb(74 56 32 / 0.18);
+  --elev-3: 0 8px 20px -6px rgb(74 56 32 / 0.24);
+
+  --texture-page:
+    var(--texture-panel),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .012' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --texture-panel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.45' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --texture-rail: var(--texture-panel);
+
+  --map-cover: #e8dcbe;
+  --map-grid: #1e2738;
+  --map-letters: #1e2738;
+  --map-letters-outline: #fbf6ea;
+
+  /* Light dims toward paper: the map fades into the page, so the ink title over it reads. */
+  --stage-dim-brightness: 1;
+  --stage-dim-opacity: 0.35;
+}
+
+/*
+ * The table's surfaces (tablet and phone, and the TV until its own session; `data-surface="table"` from table-web):
+ * Brass and ink, chosen for the tablet 2026-12-09. Engraved brass grid (sepia on paper), hidden rooms dissolve into
+ * the page, controls are raised plates with a brass rim, and the lamp hangs over the middle of a table lying flat.
+ * The light block repeats every property of the dark one.
+ */
+[data-surface='table'] {
+  --secondary: #2b3850;
+  --card: #1e2738;
+  --radius-float: 20px;
+  --elev-3:
+    0 14px 32px -10px rgb(5 6 10 / 0.6), 0 0 0 1.5px color-mix(in srgb, var(--primary) 55%, transparent);
+  --map-grid: #d4a853;
+  --map-cover: #151b26;
+}
+/* The lamp hangs over the middle of a table lying flat (dark only: light keeps its paper). */
+[data-surface='table']:not([data-theme='light']) {
+  --texture-page: radial-gradient(
+    ellipse 60% 55% at 50% 50%,
+    color-mix(in srgb, var(--glow) 9%, transparent),
+    transparent 70%
+  );
+}
+[data-surface='table'][data-theme='light'] {
+  --secondary: #d6deea;
+  --card: #fbf6ea;
+  --radius-float: 20px;
+  /* The rim is the plate's edge on paper (WCAG 1.4.11): the full glow, 3.6:1, since the plate itself is 1.15:1. */
+  --elev-3: 0 8px 20px -6px rgb(74 56 32 / 0.24), 0 0 0 1.5px var(--glow);
+  --map-grid: #4a3820;
+  --map-cover: #f4ecd8;
 }

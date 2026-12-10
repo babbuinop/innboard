@@ -1,5 +1,7 @@
-/* Inter is bundled with the application, never loaded from a CDN. Browsers fetch only the subsets a page uses. */
-@import '@fontsource-variable/inter/wght.css';
+/* Lamplight faces (DESIGN_SYSTEM §4.1), bundled, never from a CDN; single weight; Latin covers the Italian accents. */
+@import '@fontsource/alice/latin-400.css';
+@import '@fontsource/alice/latin-ext-400.css';
+@import '@fontsource/im-fell-english-sc/latin-400.css';
 @import 'tailwindcss';
 @import './tokens.css';
 @import './theme.css';
@@ -13,10 +15,52 @@
   [data-theme='light'] {
     color-scheme: light;
   }
+  html {
+    /* Alice and IM Fell have one weight: never fake a bold. */
+    font-synthesis: none;
+    /* A ticked box is filled with brass, not the system blue (§3.4). */
+    accent-color: var(--primary);
+  }
   body {
     @apply bg-background font-sans text-base text-foreground antialiased;
+    background-image: var(--texture-page);
+    background-attachment: fixed;
+  }
+  :is(h1, h2, h3) {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+  .bg-card {
+    background-image: var(--texture-panel);
+  }
+  [data-rail] {
+    background-image: var(--texture-rail);
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-ring;
+    @apply outline-2 outline-ring;
+    outline-offset: 3px;
+  }
+}
+
+/* Lamplight glow (§2.3): unlayered so it sits over the utilities' shadow-sm. */
+/* Brass fills the one action that matters; what is current or chosen gets the glowing edge instead. */
+/* Only the page glows; the mode (aria-current="true") keeps its plain surface step. */
+/* It gives way to the focus ring (a box-shadow too) and never lights a disabled control. */
+:is([aria-current='page'], [aria-pressed='true']):not(:focus-visible, :disabled) {
+  box-shadow: var(--glow-current);
+}
+[role='tab'][data-state='active']:not(:focus-visible) {
+  box-shadow: var(--glow-tab);
+}
+
+/* The glow fades in with the colours buttons and tabs already fade (150 ms), instead of popping. */
+/* In a layer, so a component's own transition utility still wins over it. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(button, [role='tab']) {
+      transition-property: color, background-color, border-color, box-shadow;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
   }
 }

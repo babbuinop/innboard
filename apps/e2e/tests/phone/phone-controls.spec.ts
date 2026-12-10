@@ -13,8 +13,8 @@ const HEIGHT = 280;
 const CELL = 70;
 const MAP = pngBytes(WIDTH, HEIGHT, () => SKY);
 const MIN_TARGET = 44;
-/** `--primary`, the accent gold. */
-const ACCENT: Rgb = [0xc6, 0xa6, 0x6b];
+/** `--primary`, the brass (tokens.css). */
+const ACCENT: Rgb = [0xd4, 0xa8, 0x53];
 
 const idOf = (reply: { json: { data?: unknown } | null }) =>
   (reply.json!.data as { id: string }).id;

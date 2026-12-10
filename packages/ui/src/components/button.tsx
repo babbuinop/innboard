@@ -13,7 +13,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground hover:bg-primary-hover',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-popover',
+        secondary: 'bg-secondary text-secondary-foreground hover:bg-popover active:bg-accent',
         outline: 'border border-border bg-transparent text-foreground hover:bg-accent',
         ghost: 'text-foreground hover:bg-accent',
         destructive: 'bg-destructive text-destructive-foreground hover:opacity-90',

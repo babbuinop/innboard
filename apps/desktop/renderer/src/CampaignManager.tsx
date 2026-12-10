@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Folder, GripVertical, Lock, LockOpen } from 'lucide-react';
+import { GripVertical, Lock, LockOpen } from 'lucide-react';
 import type { Api } from '@innboard/client';
 import type { NoteIndexEntryResponse, SceneMarksResponse } from '@innboard/contracts';
 import {
@@ -13,11 +13,17 @@ import {
 } from '@innboard/domain';
 import { useTranslation } from '@innboard/i18n/react';
 import { Button } from '@innboard/ui';
-import { buildGraph, focusGraph, nodeId, type GraphKind, type GraphNode } from './campaignGraph.js';
+import { FolderTree } from './FolderTree.js';
+import { HoverRow, NotePreviewProvider } from './NoteHover.js';
+import { useNoteHover } from './noteHoverContext.js';
+import { buildGraph, focusGraph, nodeId, type GraphNode } from './campaignGraph.js';
+import { KINDS, Shape } from './GraphShape.js';
 import { layoutGraph, type GraphLayout } from './graphLayout.js';
 import type { NoteTarget } from './NotePreview.js';
 
 export interface CampaignManagerProps {
+  /** Which campaign's open folders to remember. */
+  campaignId: string;
   api: Api;
   /** A dot or a file: the console opens its editor. */
   onOpen(target: NoteTarget): void;
@@ -25,29 +31,8 @@ export interface CampaignManagerProps {
   sessionLive: boolean;
 }
 
-function polygon(sides: number, radius: number, turn = 0) {
-  return Array.from({ length: sides }, (_, i) => {
-    const angle = turn + (i * 2 * Math.PI) / sides - Math.PI / 2;
-    return `${(Math.cos(angle) * radius).toFixed(1)},${(Math.sin(angle) * radius).toFixed(1)}`;
-  }).join(' ');
-}
-const box = (w: number, h: number) =>
-  `${-w / 2},${-h / 2} ${w / 2},${-h / 2} ${w / 2},${h / 2} ${-w / 2},${h / 2}`;
-/** The kinds differ by shape, not by colour alone (the colour is the community). `null` is a circle. */
-const SHAPES: Record<GraphKind, string | null> = {
-  npc: null,
-  location: polygon(4, 12, Math.PI / 4),
-  item: polygon(3, 12),
-  enemy: box(18, 18),
-  'session-script': polygon(8, 15),
-  'key-moment': polygon(5, 12),
-  free: polygon(6, 11),
-  dungeon: polygon(7, 12),
-  map: box(24, 15),
-  handout: box(15, 22),
-};
-const KINDS = Object.keys(SHAPES) as GraphKind[];
-const hue = (community: number) => `hsl(${(community * 67 + 200) % 360} 65% 62%)`;
+const GRAPH_COLOURS = 6; // --graph-1 … --graph-6 in tokens.css; more communities reuse them by index.
+const hue = (community: number) => `var(--graph-${(community % GRAPH_COLOURS) + 1})`;
 
 type Point = { x: number; y: number };
 function hullOf(points: Point[]): Point[] {
@@ -68,17 +53,13 @@ function hullOf(points: Point[]): Point[] {
   return [...half(sorted), ...half([...sorted].reverse())];
 }
 
+const NO_NOTES: NoteIndexEntryResponse[] = [];
+
 const targetOf = (node: GraphNode): NoteTarget => ({
   type:
     node.kind === 'dungeon' || node.kind === 'map' || node.kind === 'handout' ? node.kind : 'note',
   name: node.name,
 });
-
-function Shape({ kind, fill }: { kind: GraphKind; fill: string }) {
-  const points = SHAPES[kind];
-  const common = { fill, stroke: 'currentColor', strokeWidth: 1.5 };
-  return points ? <polygon points={points} {...common} /> : <circle r={9} {...common} />;
-}
 
 function GraphView({
   nodes,
@@ -135,6 +116,7 @@ function GraphView({
       .filter(([, points]) => points.length > 1)
       .map(([c, points]) => ({ c, points: hullOf(points) }));
   }, [nodes, layout]);
+  const preview = useNoteHover();
   const lit = hover ?? selected;
   const near = lit ? new Set([lit, ...(neighbours.get(lit) ?? [])]) : null;
   const labelAll = nodes.length <= 30 || view.k >= 1.8;
@@ -170,7 +152,7 @@ function GraphView({
             stroke={hue(c)}
             strokeWidth={nodes.length > 80 ? 28 : 44}
             strokeLinejoin="round"
-            opacity={0.13}
+            opacity={0.18}
           />
         ))}
         {edges.map(([a, b]) => {
@@ -195,6 +177,7 @@ function GraphView({
         {nodes.map((node) => {
           const p = layout.pos[node.id];
           if (!p) return null;
+          const card = preview(targetOf(node).type === 'note' ? node.name : null);
           return (
             <g
               key={node.id}
@@ -213,10 +196,22 @@ function GraphView({
                   onOpen(node);
                 }
               }}
-              onPointerEnter={() => setHover(node.id)}
-              onPointerLeave={() => setHover(null)}
-              onFocus={() => setHover(node.id)}
-              onBlur={() => setHover(null)}
+              onPointerEnter={(event) => {
+                setHover(node.id);
+                card.onPointerEnter?.(event);
+              }}
+              onPointerLeave={() => {
+                setHover(null);
+                card.onPointerLeave?.();
+              }}
+              onFocus={(event) => {
+                setHover(node.id);
+                card.onFocus?.(event);
+              }}
+              onBlur={(event) => {
+                setHover(null);
+                card.onBlur?.(event);
+              }}
             >
               {/* A 44 px target around the dot, whatever the zoom. */}
               <circle r={22} fill="transparent" />
@@ -232,11 +227,10 @@ function GraphView({
               <Shape kind={node.kind} fill={hue(layout.comm[node.id] ?? 0)} />
               {(labelAll || (near?.has(node.id) ?? false)) && (
                 <text
-                  y={26}
+                  y={36}
                   textAnchor="middle"
-                  fontSize={11}
-                  fill="currentColor"
-                  className="pointer-events-none"
+                  fontSize={15} /* ~12 px rendered at the graph's scale */
+                  className={`pointer-events-none ${node.id === lit ? 'fill-foreground' : 'fill-foreground-secondary'}`}
                   style={{ paintOrder: 'stroke', stroke: 'var(--background)', strokeWidth: 3 }}
                 >
                   {node.name}
@@ -255,7 +249,7 @@ function GraphView({
  * handouts link, and the session scripts. Picking a script narrows the graph to it and what it links; picking a dot
  * or a file opens it.
  */
-export function CampaignManager({ api, onOpen, sessionLive }: CampaignManagerProps) {
+export function CampaignManager({ api, onOpen, sessionLive, campaignId }: CampaignManagerProps) {
   const { t } = useTranslation(['notes']);
   const [index, setIndex] = useState<NoteIndexEntryResponse[] | null>(null);
   const [scenes, setScenes] = useState<Record<string, Scene[]>>({});
@@ -356,240 +350,257 @@ export function CampaignManager({ api, onOpen, sessionLive }: CampaignManagerPro
   const focusedName = full.nodes.find((node) => node.id === focused)?.name;
 
   return (
-    <main className="flex h-full min-h-0" data-testid="campaign-manager">
-      <h1 className="sr-only">{t('manager.title')}</h1>
-      <nav
-        aria-label={t('tree.label')}
-        className="w-64 shrink-0 overflow-y-auto border-r border-border p-3"
-        data-testid="manager-tree"
-      >
-        {index?.length === 0 && (
-          <p className="text-sm text-foreground-secondary">{t('tree.empty')}</p>
-        )}
-        {folders.map((folder) => (
-          <section key={folder} className="mb-2">
-            <h2 className="flex items-center gap-1 text-sm font-medium text-muted-foreground">
-              <Folder className="size-4" aria-hidden="true" />
-              {folder === '' ? t('tree.top') : folder}
-            </h2>
-            <ul>
-              {(index ?? [])
-                .filter((note) => note.folder === folder)
-                .map((note) => (
-                  <li key={note.name}>
+    <NotePreviewProvider
+      api={api}
+      index={index ?? NO_NOTES}
+      onOpen={(name) => onOpen({ type: 'note', name })}
+    >
+      <main className="flex h-full min-h-0" data-testid="campaign-manager">
+        <h1 className="sr-only">{t('manager.title')}</h1>
+        <FolderTree
+          campaignId={campaignId}
+          scope="manager"
+          label={t('tree.label')}
+          testId="manager-tree"
+          folders={folders}
+          folderLabel={(folder) => (folder === '' ? t('tree.top') : folder)}
+          count={(folder) => (index ?? []).filter((note) => note.folder === folder).length}
+          activeFolder={
+            (index ?? []).find((note) => nodeId(note.kind, note.name) === focused)?.folder ?? null
+          }
+          empty={<p className="text-sm text-foreground-secondary">{t('tree.empty')}</p>}
+          renderNotes={(folder) =>
+            (index ?? [])
+              .filter((note) => note.folder === folder)
+              .map((note) => (
+                <HoverRow key={note.name} name={note.name}>
+                  {(hover) => (
                     <Button
                       variant="ghost"
-                      className="h-11 w-full justify-start gap-2"
+                      className="h-auto min-h-11 min-w-0 flex-1 justify-start gap-2 whitespace-normal py-1 text-left"
+                      data-tree-row
                       data-testid={`manager-note-${note.name}`}
                       onClick={() => onOpen({ type: 'note', name: note.name })}
+                      {...hover}
                     >
                       <span
-                        className={`size-2 shrink-0 rounded-full ${inGraph.has(nodeId(note.kind, note.name)) ? 'bg-primary' : 'border border-border'}`}
+                        className={`size-2 shrink-0 rounded-full ${inGraph.has(nodeId(note.kind, note.name)) ? 'bg-primary' : 'border-2 border-input'}`}
                         aria-hidden="true"
                       />
-                      <span className="truncate">{note.name}</span>
+                      <span className="min-w-0 break-words">{note.name}</span>
                       {inGraph.has(nodeId(note.kind, note.name)) && (
                         <span className="sr-only">{t('manager.inGraph')}</span>
                       )}
                     </Button>
+                  )}
+                </HoverRow>
+              ))
+          }
+        />
+
+        {/* Below xl the scripts and timeline go under the graph, so a small window keeps a usable map. */}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col xl:flex-row">
+          <section aria-label={t('manager.graph')} className="relative min-h-0 min-w-0 flex-1">
+            <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-2">
+              <p className="mr-auto text-sm" role="status" data-testid="manager-focus">
+                {focusedName ? t('manager.focused', { name: focusedName }) : t('manager.all')}
+              </p>
+              <Button
+                size="touch"
+                variant="outline"
+                disabled={!focused}
+                data-testid="manager-show-all"
+                onClick={() => setChosen(null)}
+              >
+                {t('manager.showAll')}
+              </Button>
+              <ul
+                aria-label={t('manager.legend')}
+                className="flex w-full flex-wrap gap-x-3 text-xs text-muted-foreground"
+              >
+                {KINDS.map((kind) => (
+                  <li key={kind} className="flex items-center gap-1">
+                    <svg
+                      viewBox="-16 -16 32 32"
+                      className="size-4 text-foreground"
+                      aria-hidden="true"
+                    >
+                      <Shape kind={kind} fill="none" />
+                    </svg>
+                    {t(
+                      kind === 'dungeon' || kind === 'map' || kind === 'handout'
+                        ? `manager.kind.${kind}`
+                        : `kind.${kind}`,
+                    )}
                   </li>
                 ))}
-            </ul>
+              </ul>
+            </div>
+            <GraphView
+              // Another focus is another picture: it starts from the whole of it.
+              key={focused ?? 'all'}
+              nodes={shown.nodes}
+              edges={shown.edges}
+              layout={layout}
+              selected={focused}
+              label={t('manager.graph')}
+              onOpen={(node) => onOpen(targetOf(node))}
+            />
           </section>
-        ))}
-      </nav>
 
-      <section aria-label={t('manager.graph')} className="relative min-h-0 min-w-0 flex-1">
-        <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-2">
-          <p className="mr-auto text-sm" role="status" data-testid="manager-focus">
-            {focusedName ? t('manager.focused', { name: focusedName }) : t('manager.all')}
-          </p>
-          <Button
-            size="touch"
-            variant="outline"
-            disabled={!focused}
-            data-testid="manager-show-all"
-            onClick={() => setChosen(null)}
-          >
-            {t('manager.showAll')}
-          </Button>
-          <ul
-            aria-label={t('manager.legend')}
-            className="flex w-full flex-wrap gap-x-3 text-xs text-muted-foreground"
-          >
-            {KINDS.map((kind) => (
-              <li key={kind} className="flex items-center gap-1">
-                <svg viewBox="-16 -16 32 32" className="size-4 text-foreground" aria-hidden="true">
-                  <Shape kind={kind} fill="none" />
-                </svg>
-                {t(
-                  kind === 'dungeon' || kind === 'map' || kind === 'handout'
-                    ? `manager.kind.${kind}`
-                    : `kind.${kind}`,
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <GraphView
-          // Another focus is another picture: it starts from the whole of it.
-          key={focused ?? 'all'}
-          nodes={shown.nodes}
-          edges={shown.edges}
-          layout={layout}
-          selected={focused}
-          label={t('manager.graph')}
-          onOpen={(node) => onOpen(targetOf(node))}
-        />
-      </section>
+          <div className="flex h-48 shrink-0 border-t border-border xl:h-auto xl:w-72 xl:flex-col xl:border-l xl:border-t-0">
+            <section
+              aria-label={t('manager.scripts')}
+              className="min-h-0 min-w-0 flex-1 overflow-y-auto p-3"
+              data-testid="manager-scripts"
+            >
+              <h2 className="mb-2 mt-1 text-base text-foreground-secondary">
+                {t('manager.scripts')}
+              </h2>
+              {!sessionLive && scripts.length > 0 && (
+                <p className="mb-2 text-xs text-foreground-secondary">
+                  {t('manager.markNeedsSession')}
+                </p>
+              )}
+              {scripts.length === 0 && (
+                <p className="text-sm text-foreground-secondary">{t('manager.noScripts')}</p>
+              )}
+              <ul className="flex flex-col gap-3">
+                {scripts.map((script) => {
+                  const id = nodeId('session-script', script.name);
+                  return (
+                    <li key={script.name}>
+                      <Button
+                        variant={focused === id ? 'secondary' : 'outline'}
+                        className="h-11 w-full justify-start"
+                        aria-pressed={focused === id}
+                        data-testid={`manager-script-${script.name}`}
+                        onClick={() => setChosen(id)}
+                      >
+                        <span className="truncate">{script.name}</span>
+                      </Button>
+                      <ul className="mt-1 text-sm text-foreground-secondary">
+                        {(scenes[script.name] ?? []).map((scene, i) => {
+                          const done = isPlayed(script.name, scene.title);
+                          return (
+                            <li key={i}>
+                              <label className="flex min-h-11 items-center gap-2">
+                                <input
+                                  type="checkbox"
+                                  className="size-5 shrink-0"
+                                  checked={done}
+                                  // Marking needs a running session; taking a mark away never does.
+                                  disabled={!done && !sessionLive}
+                                  data-testid={`manager-played-${script.name}-${scene.title}`}
+                                  onChange={(event) =>
+                                    void toggle(script.name, scene.title, event.target.checked)
+                                  }
+                                />
+                                <span className={done ? 'line-through' : undefined}>
+                                  {scene.title}
+                                </span>
+                                {done && <span className="sr-only">{t('manager.played')}</span>}
+                              </label>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
 
-      <div className="flex w-72 shrink-0 flex-col border-l border-border">
-        <section
-          aria-label={t('manager.scripts')}
-          className="min-h-0 flex-1 overflow-y-auto p-3"
-          data-testid="manager-scripts"
-        >
-          <h2 className="mb-2 text-sm font-medium text-muted-foreground">{t('manager.scripts')}</h2>
-          {!sessionLive && scripts.length > 0 && (
-            <p className="mb-2 text-xs text-foreground-secondary">
-              {t('manager.markNeedsSession')}
-            </p>
-          )}
-          {scripts.length === 0 && (
-            <p className="text-sm text-foreground-secondary">{t('manager.noScripts')}</p>
-          )}
-          <ul className="flex flex-col gap-3">
-            {scripts.map((script) => {
-              const id = nodeId('session-script', script.name);
-              return (
-                <li key={script.name}>
-                  <Button
-                    variant={focused === id ? 'default' : 'outline'}
-                    className="h-11 w-full justify-start"
-                    aria-pressed={focused === id}
-                    data-testid={`manager-script-${script.name}`}
-                    onClick={() => setChosen(id)}
-                  >
-                    <span className="truncate">{script.name}</span>
-                  </Button>
-                  <ul className="mt-1 text-sm text-foreground-secondary">
-                    {(scenes[script.name] ?? []).map((scene, i) => {
-                      const done = isPlayed(script.name, scene.title);
-                      return (
-                        <li key={i}>
-                          <label className="flex min-h-11 items-center gap-2">
-                            <input
-                              type="checkbox"
-                              className="size-5 shrink-0"
-                              checked={done}
-                              // Marking needs a running session; taking a mark away never does.
-                              disabled={!done && !sessionLive}
-                              data-testid={`manager-played-${script.name}-${scene.title}`}
-                              onChange={(event) =>
-                                void toggle(script.name, scene.title, event.target.checked)
-                              }
-                            />
-                            <span className={done ? 'line-through' : undefined}>{scene.title}</span>
-                            {done && <span className="sr-only">{t('manager.played')}</span>}
-                          </label>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <section
-          aria-label={t('manager.timeline')}
-          className="min-h-0 flex-1 overflow-y-auto border-t border-border p-3"
-          data-testid="manager-timeline"
-        >
-          <h2 className="mb-2 text-sm font-medium text-muted-foreground">
-            {t('manager.timeline')}
-          </h2>
-          {moments.length === 0 && (
-            <p className="text-sm text-foreground-secondary">{t('manager.noMoments')}</p>
-          )}
-          {momentError && (
-            <p role="alert" className="text-sm text-destructive">
-              {t('manager.momentFailed')}
-            </p>
-          )}
-          <ol className="flex flex-col gap-2 border-l border-border pl-2">
-            {moments.map((moment, i) => {
-              const id = nodeId('key-moment', moment.name);
-              return (
-                <li
-                  key={moment.name}
-                  ref={(el) => {
-                    items.current[moment.name] = el;
-                  }}
-                  className="flex items-center gap-1"
-                  data-testid={`manager-moment-${moment.name}`}
-                >
-                  {!moment.locked && (
-                    <Button
-                      variant="ghost"
-                      size="touch"
-                      className="size-11 shrink-0 cursor-grab touch-none p-0"
-                      aria-label={t('manager.drag', { name: moment.name })}
-                      data-testid={`manager-drag-${moment.name}`}
-                      onPointerDown={(event) =>
-                        event.currentTarget.setPointerCapture(event.pointerId)
-                      }
-                      onPointerUp={(event) =>
-                        move(moment.name, dropIndex(moment.name, event.clientY))
-                      }
-                      onKeyDown={(event) => {
-                        if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-                        event.preventDefault();
-                        move(moment.name, i + (event.key === 'ArrowUp' ? -1 : 1));
+            <section
+              aria-label={t('manager.timeline')}
+              className="min-h-0 min-w-0 flex-1 overflow-y-auto border-l border-border p-3 xl:border-l-0 xl:border-t"
+              data-testid="manager-timeline"
+            >
+              <h2 className="mb-2 mt-1 text-base text-foreground-secondary">
+                {t('manager.timeline')}
+              </h2>
+              {moments.length === 0 && (
+                <p className="text-sm text-foreground-secondary">{t('manager.noMoments')}</p>
+              )}
+              {momentError && (
+                <p role="alert" className="text-sm text-destructive">
+                  {t('manager.momentFailed')}
+                </p>
+              )}
+              <ol className="flex flex-col gap-2 border-l border-border pl-2">
+                {moments.map((moment, i) => {
+                  const id = nodeId('key-moment', moment.name);
+                  return (
+                    <li
+                      key={moment.name}
+                      ref={(el) => {
+                        items.current[moment.name] = el;
                       }}
+                      className="flex items-center gap-1"
+                      data-testid={`manager-moment-${moment.name}`}
                     >
-                      <GripVertical className="size-4" aria-hidden="true" />
-                    </Button>
-                  )}
-                  <Button
-                    variant={focused === id ? 'default' : 'outline'}
-                    className="h-auto min-h-11 min-w-0 flex-1 flex-col items-start py-1"
-                    aria-pressed={focused === id}
-                    data-testid={`manager-moment-focus-${moment.name}`}
-                    onClick={() => setChosen(id)}
-                  >
-                    <span className="w-full truncate text-left">{moment.name}</span>
-                    {moment.when && (
-                      <span className="w-full truncate text-left text-xs opacity-80">
-                        {moment.when}
-                      </span>
-                    )}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="touch"
-                    className="size-11 shrink-0 p-0"
-                    aria-label={t(moment.locked ? 'manager.unlock' : 'manager.lock', {
-                      name: moment.name,
-                    })}
-                    data-testid={`manager-lock-${moment.name}`}
-                    onClick={() =>
-                      void rewrite(moment.name, 'locked', moment.locked ? 'false' : null)
-                    }
-                  >
-                    {moment.locked ? (
-                      <Lock className="size-4" aria-hidden="true" />
-                    ) : (
-                      <LockOpen className="size-4" aria-hidden="true" />
-                    )}
-                  </Button>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      </div>
-    </main>
+                      {!moment.locked && (
+                        <Button
+                          variant="ghost"
+                          size="touch"
+                          className="size-11 shrink-0 cursor-grab touch-none p-0"
+                          aria-label={t('manager.drag', { name: moment.name })}
+                          data-testid={`manager-drag-${moment.name}`}
+                          onPointerDown={(event) =>
+                            event.currentTarget.setPointerCapture(event.pointerId)
+                          }
+                          onPointerUp={(event) =>
+                            move(moment.name, dropIndex(moment.name, event.clientY))
+                          }
+                          onKeyDown={(event) => {
+                            if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+                            event.preventDefault();
+                            move(moment.name, i + (event.key === 'ArrowUp' ? -1 : 1));
+                          }}
+                        >
+                          <GripVertical className="size-4" aria-hidden="true" />
+                        </Button>
+                      )}
+                      <Button
+                        variant={focused === id ? 'secondary' : 'outline'}
+                        className="h-auto min-h-11 min-w-0 flex-1 flex-col items-start py-1"
+                        aria-pressed={focused === id}
+                        data-testid={`manager-moment-focus-${moment.name}`}
+                        onClick={() => setChosen(id)}
+                      >
+                        <span className="w-full truncate text-left">{moment.name}</span>
+                        {moment.when && (
+                          <span className="w-full truncate text-left text-xs opacity-80">
+                            {moment.when}
+                          </span>
+                        )}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="touch"
+                        className="size-11 shrink-0 p-0"
+                        aria-label={t(moment.locked ? 'manager.unlock' : 'manager.lock', {
+                          name: moment.name,
+                        })}
+                        data-testid={`manager-lock-${moment.name}`}
+                        onClick={() =>
+                          void rewrite(moment.name, 'locked', moment.locked ? 'false' : null)
+                        }
+                      >
+                        {moment.locked ? (
+                          <Lock className="size-4" aria-hidden="true" />
+                        ) : (
+                          <LockOpen className="size-4" aria-hidden="true" />
+                        )}
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          </div>
+        </div>
+      </main>
+    </NotePreviewProvider>
   );
 }

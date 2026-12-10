@@ -463,9 +463,12 @@ importers:
 
   packages/ui:
     dependencies:
-      '@fontsource-variable/inter':
-        specifier: 5.3.0
-        version: 5.3.0
+      '@fontsource/alice':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/im-fell-english-sc':
+        specifier: 5.3.1
+        version: 5.3.1
       '@innboard/map-engine':
         specifier: workspace:*
         version: link:../map-engine
@@ -1187,8 +1190,11 @@ packages:
   '@fastify/static@10.1.12':
     resolution: {integrity: sha512-D0pmf8OgurIsKiIjxC8ZJP/bCYnUSAiU6PS/se/6Me63UoliAu8FqrzDRX8FdgJMqFMXy45ISlfUZ1Gi6AJnqA==}
 
-  '@fontsource-variable/inter@5.3.0':
-    resolution: {integrity: sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==}
+  '@fontsource/alice@5.3.1':
+    resolution: {integrity: sha512-EDtRBQnZy4QBBQz9zB5Pv3LcmFl9swg1VGw5YtFAXr1dA9PjKCDWBiJzq6pw196dJbUPBGXF0GzCU7gIOyE8Zw==}
+
+  '@fontsource/im-fell-english-sc@5.3.1':
+    resolution: {integrity: sha512-6G8jLuHBdpNbTy0TwMFD1hJ0GrTFtngbEwWOfY5ZhCds5P51Z2UsAfsS6Y0dO07pb/cXePr7mJXn0/hfPVNIaw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4915,7 +4921,9 @@ snapshots:
       fastq: 1.20.3
       glob: 14.0.6
 
-  '@fontsource-variable/inter@5.3.0': {}
+  '@fontsource/alice@5.3.1': {}
+
+  '@fontsource/im-fell-english-sc@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

@@ -1,14 +1,15 @@
 import { readLayoutFile, writeLayoutFile } from './layout-file.js';
 import type { UpdateState } from './ipc.js';
 
-/** What an update may do here (ADR-040): nothing, a link (macOS, unsigned), a restart offer, or wait for the quit. */
+/** What an update may do here (ADR-040): nothing, a link (macOS when the bundle cannot be replaced), a restart offer, or wait for the quit. */
 export function updateAction(
   platform: string,
   sessionRunning: boolean,
   enabled: boolean,
+  bundleReplaceable = true,
 ): 'none' | 'link' | 'restart' | 'on-quit' {
   if (!enabled) return 'none';
-  if (platform === 'darwin') return 'link';
+  if (platform === 'darwin' && !bundleReplaceable) return 'link';
   return sessionRunning ? 'on-quit' : 'restart';
 }
 
@@ -23,6 +24,15 @@ export interface Updater {
   quitAndInstall(): void;
 }
 
+/** macOS's own download, check and swap (`mac-update.ts`); the Windows and Linux path is electron-updater's. */
+export interface MacInstaller {
+  /** Downloads and verifies a newer release; false when there is none or it did not verify. */
+  download(): Promise<boolean>;
+  installOnQuit(): void;
+  /** For "Restart now": the swap reopens the app. The caller quits. */
+  restart(): void;
+}
+
 /** The one check per start, and the GM's "Check for updates" setting, kept in the application's folder. */
 export class Updates {
   private enabled: boolean;
@@ -35,21 +45,23 @@ export class Updates {
     private readonly platform: string,
     private readonly settingFile: string,
     changed: () => void,
+    /** Set only on macOS when the bundle can be replaced; otherwise macOS keeps the link. */
+    private readonly mac: MacInstaller | null = null,
   ) {
     this.enabled = readLayoutFile(settingFile) !== 'off';
-    const mac = platform === 'darwin';
+    const isMac = platform === 'darwin';
     // The updater turns this on for a -beta.n version, and then reads the release tags as versions: `public-v…` is not one.
     updater.allowPrerelease = false;
     updater.logger = null;
-    updater.autoDownload = !mac;
+    updater.autoDownload = !isMac;
     // Left on while running: electron-updater registers its install-on-quit only when this is on as a download ends.
-    updater.autoInstallOnAppQuit = !mac;
+    updater.autoInstallOnAppQuit = !isMac;
     this.changed = changed;
     const report = (found: UpdateState['found']) => {
       this.found = found;
       changed();
     };
-    if (mac) updater.on('update-available', () => report('available'));
+    if (isMac && !this.mac) updater.on('update-available', () => report('available'));
     else updater.on('update-downloaded', () => report('ready'));
     // A network failure is silent; without a listener the event would crash the app.
     updater.on('error', () => undefined);
@@ -60,8 +72,21 @@ export class Updates {
   }
 
   check(): void {
-    if (this.checked || updateAction(this.platform, false, this.enabled) === 'none') return;
+    if (this.checked || updateAction(this.platform, false, this.enabled, !!this.mac) === 'none')
+      return;
     this.checked = true;
+    if (this.mac) {
+      this.mac
+        .download()
+        .then((downloaded) => {
+          if (downloaded) {
+            this.found = 'ready';
+            this.changed();
+          }
+        })
+        .catch(() => undefined);
+      return;
+    }
     // The download is its own promise: a network lost half-way is as silent as one missing.
     void this.updater
       .checkForUpdates()
@@ -80,14 +105,20 @@ export class Updates {
     this.updater.autoInstallOnAppQuit = this.enabled && this.platform !== 'darwin';
   }
 
+  /** Called once the quit is really going ahead (not at `before-quit`, which the quit guard may cancel): macOS starts its swap. */
+  willQuit(): void {
+    if (this.enabled && this.found === 'ready') this.mac?.installOnQuit();
+  }
+
   mayRestart(sessionRunning: boolean): boolean {
     return (
       this.found === 'ready' &&
-      updateAction(this.platform, sessionRunning, this.enabled) === 'restart'
+      updateAction(this.platform, sessionRunning, this.enabled, !!this.mac) === 'restart'
     );
   }
 
   restart(): void {
-    this.updater.quitAndInstall();
+    if (this.mac) this.mac.restart();
+    else this.updater.quitAndInstall();
   }
 }

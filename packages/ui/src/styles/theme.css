@@ -22,18 +22,20 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-info: var(--info);
   --color-qr-background: var(--qr-background);
   --color-qr-foreground: var(--qr-foreground);
 
   --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-panel);
+  --radius-xl: var(--radius-float);
 
-  --font-sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-heading);
 }
 
 /*
@@ -73,9 +75,15 @@
   }
 }
 
-/* Elevation (DESIGN_SYSTEM §5.3): subtle, three levels. */
-@theme {
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.35);
-  --shadow-lg: 0 12px 28px -6px rgb(0 0 0 / 0.45);
+/* What the Stage puts behind a handout or a title card: blurred, and dimmed toward night (dark) or paper (light). */
+@utility stage-dimmed {
+  filter: blur(var(--blur-sm)) brightness(var(--stage-dim-brightness));
+  opacity: var(--stage-dim-opacity);
+}
+
+/* Elevation (DESIGN_SYSTEM §5.3): three levels, values in tokens.css. */
+@theme inline {
+  --shadow-sm: var(--elev-1);
+  --shadow-md: var(--elev-2);
+  --shadow-lg: var(--elev-3);
 }

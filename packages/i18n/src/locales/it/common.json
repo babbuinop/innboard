@@ -23,6 +23,7 @@
   },
   "actions": { "retry": "Riprova" },
   "language": { "label": "Lingua", "en": "English", "it": "Italiano" },
+  "theme": { "label": "Tema", "current": "Tema: {{choice}}", "system": "Come il sistema", "dark": "Scuro", "light": "Chiaro" },
   "nav": {
     "rail": "Console",
     "menu": "Menu",

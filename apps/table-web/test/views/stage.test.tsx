@@ -11,10 +11,21 @@ import {
 } from '../support/testing.js';
 import { TableViewScreen } from '../../src/views/TableViewScreen.js';
 
-beforeEach(() => void vi.useFakeTimers());
+beforeEach(() => {
+  vi.useFakeTimers();
+  // A system that prefers dark: jsdom has no matchMedia.
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+  window.localStorage.clear();
+  delete document.documentElement.dataset.theme;
+});
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 const generic = {
@@ -139,20 +150,19 @@ describe('a handout shown on the TV', () => {
     const tv = openTv();
     tv.send(tableMapExample);
     wait(5000);
-    expect(behind()).not.toMatch(/blur|brightness/);
+    expect(behind()).not.toMatch(/stage-dimmed/);
 
     tv.send(tableMapExample, letter);
     expect(screen.getByTestId('shown-handout').textContent).toContain('Meet me at the pier');
     expect(screen.getByTestId('handout-document').dataset.size).toBe('screen');
     expect(screen.getByRole('region', { name: 'Map' })).toBeTruthy();
-    expect(behind()).toMatch(/blur/);
-    expect(behind()).toMatch(/brightness/);
+    expect(behind()).toMatch(/stage-dimmed/);
     expect(banner()).toBeNull();
     expect(screen.queryAllByRole('button')).toHaveLength(0);
 
     tv.send(tableMapExample, null);
     expect(screen.queryByTestId('shown-handout')).toBeNull();
-    expect(behind()).not.toMatch(/blur|brightness/);
+    expect(behind()).not.toMatch(/stage-dimmed/);
     expect(banner()?.textContent).toBe('The cellar');
     // The same map view all along: closing a handout neither redraws nor announces the map again.
     expect(tv.engine.state.created).toBe(1);
@@ -171,7 +181,7 @@ describe('a handout shown on the TV', () => {
     tv.send(null, letter);
     expect(screen.getByTestId('shown-handout').textContent).toContain('Meet me at the pier');
     expect(screen.getByTestId('stage-backdrop').textContent).toContain('Scan to join');
-    expect(screen.getByTestId('stage-backdrop').className).toMatch(/blur/);
+    expect(screen.getByTestId('stage-backdrop').className).toMatch(/stage-dimmed/);
   });
 
   it('holds back the title card of a map put out underneath, until the handout is gone', () => {
@@ -427,18 +437,33 @@ describe('the tablet is the TV with hands on it', () => {
     });
   });
 
-  it('has one control on the map, Whole map, 56 px with its icon at the bottom right', async () => {
+  it('has two controls on the map, its theme and Whole map, 56 px with their icons at the bottom right', async () => {
     const t = tablet();
     t.send(tableMapExample);
     await act(async () => undefined);
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getAllByRole('button')).toHaveLength(2);
     const button = whole()!;
     expect(button.className).toMatch(/(^| )h-14( |$)/);
-    expect(button.className).toMatch(/bottom-/);
-    expect(button.className).toMatch(/right-/);
+    expect(button.parentElement!.className).toMatch(/bottom-/);
+    expect(button.parentElement!.className).toMatch(/right-/);
     expect(button.querySelector('svg')).not.toBeNull();
     act(() => button.click());
     expect(t.engine.state.fits).toBe(1);
+  });
+
+  it('goes from the system theme to dark, light and back with its theme button, and keeps the choice', () => {
+    tablet();
+    const theme = () => screen.getByTestId('theme-button');
+    expect(theme().getAttribute('aria-label')).toBe('Theme: Like the system');
+    act(() => theme().click());
+    expect(theme().getAttribute('aria-label')).toBe('Theme: Dark');
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    act(() => theme().click());
+    expect(theme().getAttribute('aria-label')).toBe('Theme: Light');
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(window.localStorage.getItem('innboard.theme')).toBe('light');
+    act(() => theme().click());
+    expect(theme().getAttribute('aria-label')).toBe('Theme: Like the system');
   });
 
   it('shows a handout as a card over the dimmed map, with Back to the map in place of Whole map', () => {
@@ -447,7 +472,7 @@ describe('the tablet is the TV with hands on it', () => {
     wait(5000);
     t.send(tableMapExample, letter);
     expect(screen.getByTestId('shown-handout').textContent).toContain('Meet me at the pier');
-    expect(behind()).toMatch(/blur/);
+    expect(behind()).toMatch(/stage-dimmed/);
     expect(screen.getByRole('region', { name: 'Map' })).toBeTruthy();
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'Back to the map',
@@ -465,7 +490,8 @@ describe('the tablet is the TV with hands on it', () => {
     expect(code()).not.toBeNull();
     expect(screen.getByTestId('idle-address').textContent).toBe('http://192.168.1.50:47821');
     expect(waitingNames()).toEqual(['Ada']);
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    // Only its theme: with no map there is nothing to fit.
+    expect(screen.queryAllByRole('button')).toEqual([screen.getByTestId('theme-button')]);
   });
 
   it('says goodbye like the TV when the session ends', () => {

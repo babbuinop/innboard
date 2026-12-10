@@ -153,13 +153,6 @@ export interface MapView {
   destroy(): void;
 }
 
-const BACKGROUND = 0x101014;
-const COVER = 0x07070a;
-const GRID = 0xffffff;
-const OUTLINE = 0xf2b134;
-const OUTLINE_SELECTED = 0x4cc2ff;
-const DRAFT = 0x4cc2ff;
-const SPOT = 0x4cc2ff;
 /** How much of a token in the page's hand still shows on the square it was lifted from. */
 const LIFTED_ALPHA = 0.35;
 /** Screen pixels left around the whole map. */
@@ -177,14 +170,45 @@ const MAX_DENSITY = 2;
 /** A name is drawn as sharp as it is shown, up to this many pixels for each of the map's own. */
 const MAX_NAME_RESOLUTION = 4;
 
-/** White letters with a black outline, which read on any floor. */
-function outlined(fontSize: number, stroke: number) {
+/**
+ * The map's colours and face, read from the page's tokens (DESIGN_SYSTEM §16.6), so a theme or a design variant
+ * reaches the canvas too. A token the page does not define comes out grey rather than failing.
+ */
+function paletteOf(element: HTMLElement) {
+  const style = getComputedStyle(element);
+  const token = (name: string) => style.getPropertyValue(name).trim();
+  const color = (name: string) => colorOf(token(name));
+  return {
+    background: color('--background'),
+    cover: color('--map-cover'),
+    grid: color('--map-grid'),
+    outline: color('--primary'),
+    selected: color('--info'),
+    spot: color('--glow'),
+    ownRing: color('--primary'),
+    letters: color('--map-letters'),
+    lettersOutline: color('--map-letters-outline'),
+    glyph: color('--map-glyph'),
+    glyphOutline: color('--map-glyph-outline'),
+    font: token('--font-body') || 'Georgia, serif',
+  };
+}
+type Palette = ReturnType<typeof paletteOf>;
+
+/**
+ * Letters with an outline of the opposite tone, which read on any floor (names) or any disc (glyphs). One weight:
+ * never a fake bold.
+ */
+function outlined(paint: Palette, fontSize: number, stroke: number, onDisc = false) {
   return {
     fontSize,
-    fontWeight: '700' as const,
-    fill: 0xffffff,
-    stroke: { color: 0x000000, width: stroke, join: 'round' as const },
-    fontFamily: 'system-ui, sans-serif',
+    fill: onDisc ? paint.glyph : paint.letters,
+    stroke: {
+      color: onDisc ? paint.glyphOutline : paint.lettersOutline,
+      width: stroke,
+      join: 'round' as const,
+    },
+    fontFamily: paint.font,
   };
 }
 
@@ -204,9 +228,10 @@ function loadImage(url: string): Promise<HTMLImageElement> {
  * is unit-tested in `view-math.ts`.
  */
 export async function createMapView(host: HTMLElement, options: MapViewOptions): Promise<MapView> {
+  let paint = paletteOf(host);
   const application = new Application();
   await application.init({
-    background: BACKGROUND,
+    background: paint.background,
     resizeTo: host,
     antialias: true,
     autoDensity: true,
@@ -360,7 +385,7 @@ export async function createMapView(host: HTMLElement, options: MapViewOptions):
       const rect = cellRectToWorld(grid, cover);
       const veil = new Graphics()
         .rect(rect.x, rect.y, rect.width, rect.height)
-        .fill({ color: COVER, alpha: 1 });
+        .fill({ color: paint.cover, alpha: 1 });
       veils.addChild(veil);
       startFade(
         (t) => (veil.alpha = 1 - t),
@@ -380,8 +405,6 @@ export async function createMapView(host: HTMLElement, options: MapViewOptions):
   function drawTokens() {
     emptyLayer(tokenLayer);
     tokenNodes.clear();
-    // The accent colour, read from the page so that the palette has one copy (DESIGN_SYSTEM §16.6).
-    const ownRing = colorOf(getComputedStyle(host).getPropertyValue('--primary').trim());
     const grid = gridConfig();
     const tokens = shownTokens();
     host.dataset.tokenCount = String(tokens.length);
@@ -399,7 +422,7 @@ export async function createMapView(host: HTMLElement, options: MapViewOptions):
       const shape = new Graphics();
       shape.circle(0, 0, disc.radius).fill({ color: colorOf(token.color), alpha: dim ? 0.45 : 1 });
       const ring = {
-        color: token.own ? ownRing : 0xffffff,
+        color: token.own ? paint.ownRing : 0xffffff,
         alpha: dim ? 0.6 : 0.95,
         width: Math.max(2, grid.cellSize * (token.own ? 0.09 : 0.04)),
       };
@@ -413,7 +436,12 @@ export async function createMapView(host: HTMLElement, options: MapViewOptions):
       } else shape.circle(0, 0, disc.radius).stroke(ring);
       const glyph = new Text({
         text: token.glyph,
-        style: outlined(Math.max(8, grid.cellSize * 0.5), Math.max(1, grid.cellSize * 0.06)),
+        style: outlined(
+          paint,
+          Math.max(8, grid.cellSize * 0.5),
+          Math.max(1, grid.cellSize * 0.06),
+          true,
+        ),
       });
       glyph.anchor.set(0.5);
       const textAlpha = dim ? 0.6 : 1;
@@ -438,7 +466,7 @@ export async function createMapView(host: HTMLElement, options: MapViewOptions):
   function drawName(name: string, cellSize: number): Text {
     const text = new Text({
       text: name,
-      style: outlined(Math.max(10, cellSize * 0.34), Math.max(2, cellSize * 0.08)),
+      style: outlined(paint, Math.max(10, cellSize * 0.34), Math.max(2, cellSize * 0.08)),
       resolution: Math.min(
         Math.max(viewport.zoom * application.renderer.resolution, 1),
         MAX_NAME_RESOLUTION,
@@ -467,14 +495,14 @@ export async function createMapView(host: HTMLElement, options: MapViewOptions):
     // this is the second guard, so it must really hide.
     for (const cover of model.covers ?? []) {
       const rect = cellRectToWorld(grid, cover);
-      overlay.rect(rect.x, rect.y, rect.width, rect.height).fill({ color: COVER, alpha: 1 });
+      overlay.rect(rect.x, rect.y, rect.width, rect.height).fill({ color: paint.cover, alpha: 1 });
     }
 
     if (showGrid && model.grid.enabled) {
       const lines = gridLines(grid, model.columns, model.rows);
       for (const x of lines.vertical) overlay.moveTo(x, lines.top).lineTo(x, lines.bottom);
       for (const y of lines.horizontal) overlay.moveTo(lines.left, y).lineTo(lines.right, y);
-      overlay.stroke({ color: GRID, alpha: 0.35, width: 1, pixelLine: true });
+      overlay.stroke({ color: paint.grid, alpha: 0.35, width: 1, pixelLine: true });
     }
 
     const line = 2 / viewport.zoom;
@@ -483,25 +511,21 @@ export async function createMapView(host: HTMLElement, options: MapViewOptions):
       const selected = area.id === selectedArea;
       if (area.hidden) {
         // Dimmed and striped: the GM sees what is under it, and sees at once that the players do not.
-        overlay.rect(rect.x, rect.y, rect.width, rect.height).fill({ color: COVER, alpha: 0.55 });
+        overlay.rect(rect.x, rect.y, rect.width, rect.height).fill({ color: paint.cover, alpha: 0.55 });
         const gap = Math.max(grid.cellSize / 3, 12 / viewport.zoom);
         for (const { from, to } of stripeLines(rect, gap))
           overlay.moveTo(from.x, from.y).lineTo(to.x, to.y);
-        overlay.stroke({ color: OUTLINE, alpha: 0.5, width: line });
+        // Stripes in the grid's ink (cream on night, ink on paper), so they stand out over the cover in both themes.
+        overlay.stroke({ color: paint.grid, alpha: 0.5, width: line });
       }
       overlay.rect(rect.x, rect.y, rect.width, rect.height).stroke({
-        color: selected ? OUTLINE_SELECTED : OUTLINE,
+        color: selected ? paint.selected : paint.outline,
         alpha: area.hidden ? 1 : 0.7,
         width: selected ? line * 2 : line,
       });
       const label = new Text({
         text: area.name,
-        style: {
-          fontSize: 14,
-          fill: 0xffffff,
-          stroke: { color: 0x000000, width: 3 },
-          fontFamily: 'system-ui, sans-serif',
-        },
+        style: outlined(paint, 14, 3),
       });
       label.position.set(rect.x + 4 / viewport.zoom, rect.y + 2 / viewport.zoom);
       label.scale.set(1 / viewport.zoom);
@@ -518,8 +542,8 @@ export async function createMapView(host: HTMLElement, options: MapViewOptions):
     const rect = cellRectToWorld(grid, { ...lit, width: 1, height: 1 });
     spotLayer
       .rect(rect.x, rect.y, rect.width, rect.height)
-      .fill({ color: SPOT, alpha: 0.25 })
-      .stroke({ color: SPOT, width: 3 / viewport.zoom });
+      .fill({ color: paint.spot, alpha: 0.25 })
+      .stroke({ color: paint.spot, width: 3 / viewport.zoom });
   }
 
   function apply() {
@@ -563,8 +587,8 @@ export async function createMapView(host: HTMLElement, options: MapViewOptions):
       const world_ = cellRectToWorld(grid, rect);
       draft
         .rect(world_.x, world_.y, world_.width, world_.height)
-        .fill({ color: DRAFT, alpha: 0.25 })
-        .stroke({ color: DRAFT, width: 2 / viewport.zoom });
+        .fill({ color: paint.selected, alpha: 0.25 })
+        .stroke({ color: paint.selected, width: 2 / viewport.zoom });
     }
     invalidate();
   }
@@ -805,6 +829,22 @@ export async function createMapView(host: HTMLElement, options: MapViewOptions):
   });
   observer.observe(host);
 
+  // The theme or the variant changed, or the bundled face arrived: read the colours again and draw with them.
+  function repaint() {
+    if (destroyed) return;
+    paint = paletteOf(host);
+    application.renderer.background.color = paint.background;
+    drawOverlay();
+    drawSpot();
+    invalidate();
+  }
+  const looks = new MutationObserver(repaint);
+  looks.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme', 'data-variant'],
+  });
+  void document.fonts?.ready.then(repaint);
+
   async function show(next: MapModel | null) {
     const token = ++loadToken;
     const sameImage =
@@ -939,6 +979,7 @@ export async function createMapView(host: HTMLElement, options: MapViewOptions):
       pendingMoves.clear();
       if (frame) cancelAnimationFrame(frame);
       observer.disconnect();
+      looks.disconnect();
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerEnd);

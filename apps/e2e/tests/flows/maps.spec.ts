@@ -1,6 +1,6 @@
 import type { ConsoleMessage, Locator, Page } from '@playwright/test';
 import { decodePng, pngBytes, quadrants, type Rgb } from '@innboard/test-utils';
-import { expect, test, type TableServer } from '../fixtures.js';
+import { expect, test, tokenRgb, type TableServer } from '../fixtures.js';
 
 /** The class and view a device of each project plays: a phone, the shared tablet, a TV. */
 const ROLE_BY_PROJECT: Record<
@@ -30,8 +30,6 @@ const RED: Rgb = [255, 0, 0];
 const GREEN: Rgb = [0, 255, 0];
 const BLUE: Rgb = [0, 0, 255];
 const WHITE: Rgb = [255, 255, 255];
-const COVER: Rgb = [7, 7, 10];
-const BACKGROUND: Rgb = [16, 16, 20];
 const SKY: Rgb = [10, 90, 200];
 
 /** Points inside each quadrant, away from grid lines (multiples of 70) and from the quadrant borders. */
@@ -93,6 +91,9 @@ async function colourAt(canvas: Locator, css: { x: number; y: number }): Promise
   const y = Math.min(png.height - 1, Math.max(0, Math.round((css.y / box.height) * png.height)));
   return png.rgb(x, y);
 }
+
+/** A colour the map takes from the page's tokens. */
+const tokenOf = (canvas: Locator, name: '--map-cover' | '--background') => tokenRgb(canvas.page(), name);
 
 /** Waits until the browser has drawn the colour, and says what it saw instead if it never does. */
 async function expectDrawn(canvas: Locator, point: readonly [number, number], expected: Rgb) {
@@ -201,7 +202,7 @@ test.describe('the map on a device at the table', () => {
     await expectDrawn(canvas, POINT.topLeft, GREY); // where the original has red
     await expectDrawn(canvas, POINT.topRight, GREEN);
     await expectDrawn(canvas, POINT.bottomLeft, BLUE);
-    await expectDrawn(canvas, POINT.bottomRight, COVER); // hidden: covered, not white
+    await expectDrawn(canvas, POINT.bottomRight, await tokenOf(canvas, '--map-cover')); // hidden: covered, not white
 
     // What the device downloaded: the player version, whatever it asks for.
     const downloaded = await page.request.get(
@@ -238,7 +239,7 @@ test.describe('the map on a device at the table', () => {
     const { view } = await joinAs(page, table, testInfo.project.name);
     const canvas = canvasOf(page);
     await expect(hostOf(page)).toHaveAttribute('data-map-state', 'ready');
-    await expectDrawn(canvas, POINT.bottomRight, COVER);
+    await expectDrawn(canvas, POINT.bottomRight, await tokenOf(canvas, '--map-cover'));
 
     // Reveal: the cover goes and the picture shows through.
     const area = (
@@ -253,7 +254,7 @@ test.describe('the map on a device at the table', () => {
     await expectDrawn(canvas, POINT.bottomRight, WHITE);
     // ...and hidden again: covered once more.
     await table.api('PATCH', `${table.scope}/map-areas/${area.id}`, { json: { hidden: true } });
-    await expectDrawn(canvas, POINT.bottomRight, COVER);
+    await expectDrawn(canvas, POINT.bottomRight, await tokenOf(canvas, '--map-cover'));
 
     // Another map: a different picture, drawn in the same view.
     expect(
@@ -295,7 +296,7 @@ test.describe('the map on a device at the table', () => {
     await page.mouse.down();
     await page.mouse.move(startX + 120, startY, { steps: 8 });
     await page.mouse.up();
-    const dragged = view === 'display' ? GREY : BACKGROUND;
+    const dragged = view === 'display' ? GREY : await tokenOf(canvas, '--background');
     await expect(async () => {
       const seen = await colourAt(canvas, edge);
       expect(near(seen, dragged), `after the drag: wanted ${dragged}, saw ${seen}`).toBe(true);
@@ -464,8 +465,8 @@ test.describe('building a map in the GM console', () => {
     // Blank in Players' view: nothing of the picture, no stripe and no name.
     const players = page.getByRole('button', { name: 'Players’ view' });
     await players.click();
-    await expectDrawn(canvas, [90, 100], COVER);
-    await expectDrawn(canvas, POINT.topLeft, COVER);
+    await expectDrawn(canvas, [90, 100], await tokenOf(canvas, '--map-cover'));
+    await expectDrawn(canvas, POINT.topLeft, await tokenOf(canvas, '--map-cover'));
     await expectDrawn(canvas, OUTSIDE_THE_AREA, RED);
     await players.click();
 

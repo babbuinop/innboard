@@ -27,16 +27,19 @@ export const HANDOUT_SCALE = {
     label: 'text-sm',
     text: 'text-base',
     quote: 'text-lg',
+    quoteBar: 'border-border',
   },
   screen: {
     gap: 'gap-8',
-    title: 'text-xl',
-    caption: 'text-xl',
+    title: 'text-2xl',
+    caption: 'text-2xl',
     heading: 'text-6xl',
     subtitle: 'text-3xl',
-    label: 'text-xl',
+    label: 'text-2xl',
     text: 'text-3xl',
     quote: 'text-4xl',
+    // Brass, so the quote's bar is seen from across the room.
+    quoteBar: 'border-input',
   },
 } as const;
 
@@ -81,7 +84,7 @@ export function HandoutDocument({
       ))}
       {document.quote && (
         <blockquote
-          className={cn('whitespace-pre-wrap border-l-4 border-border pl-4 italic', scale.quote)}
+          className={cn('whitespace-pre-wrap border-l-4 pl-4 italic', scale.quoteBar, scale.quote)}
         >
           {document.quote}
         </blockquote>

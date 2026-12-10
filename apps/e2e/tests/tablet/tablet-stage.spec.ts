@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { decodePng, pngBytes } from '@innboard/test-utils';
-import { expect, test, type TableServer } from '../fixtures.js';
+import { expect, test, tokenRgb, type TableServer } from '../fixtures.js';
 
 /*
  * The tablet's Stage (DESIGN_SYSTEM §9.8.1) in real WebKit: the TV's Stage with hands on it, on an iPad lying flat.
@@ -98,7 +98,7 @@ const controlsOf = (page: Page) => page.getByTestId('view-interactive').getByRol
 const hostOf = (page: Page) => page.getByTestId('map-host');
 const canvasOf = (page: Page) => page.locator('[data-testid="map-host"] canvas');
 
-/** Waits until a PC's token is drawn on a square: its white name is under it. */
+/** Waits until a PC's token is drawn on a square: its name is under it (light pixels: the letters in dark, their outline in light). */
 async function drawnAt(page: Page, cell: Cell) {
   await expect(async () => {
     const centre = await onScreen(page, cell);
@@ -160,7 +160,7 @@ async function finger(canvas: Locator, type: 'down' | 'move' | 'up', id: number,
   );
 }
 
-/** How many pixels of a part of the window are close to white. */
+/** How many pixels of a part of the window are close to white (a name's light letters or outline). */
 async function whiteIn(page: Page, clip: { x: number; y: number; width: number; height: number }) {
   const png = decodePng(await page.screenshot({ clip }));
   let white = 0;
@@ -239,10 +239,13 @@ test('pans with one finger, pinches with two, and Whole map fits the map again',
   const whole = page.getByRole('button', { name: 'Whole map' });
   const button = (await whole.boundingBox())!;
   expect(button.height).toBeGreaterThanOrEqual(56);
-  // At the bottom right, and the only control there is.
+  // At the bottom right, with the tablet's theme button beside it: the only two controls there are.
   expect(button.x + button.width).toBeGreaterThan(1180 - 32);
   expect(button.y + button.height).toBeGreaterThan(820 - 32);
-  await expect(controlsOf(page)).toHaveCount(1);
+  await expect(controlsOf(page)).toHaveCount(2);
+  const theme = (await page.getByTestId('theme-button').boundingBox())!;
+  expect(theme.height).toBeGreaterThanOrEqual(56);
+  expect(theme.x + theme.width).toBeLessThanOrEqual(button.x);
 
   const fitted = await viewportOf(page);
   // Two fingers spread apart: closer.
@@ -350,4 +353,32 @@ test('drags a token with a finger, highlighting the square it will land on', asy
   await finger(canvas, 'up', 1, from);
   await finger(canvas, 'up', 2, aside);
   expect(await where()).toEqual([4, 2]);
+});
+
+test('repaints the map in the theme its button picks: from the system (light) to dark', async ({
+  page,
+  table,
+}) => {
+  const { mapId } = await makeLevel(table);
+  await putOnTheTable(table, mapId);
+  await joinAsTablet(page, table);
+  await settled(page);
+  // The canvas's own corner is its background: the whole map is fitted with a margin.
+  const corner = async () => {
+    const box = (await canvasOf(page).boundingBox())!;
+    return decodePng(
+      await page.screenshot({ clip: { x: box.x + 1, y: box.y + 1, width: 1, height: 1 } }),
+    ).rgb(0, 0);
+  };
+  const near = (seen: readonly number[], wanted: readonly number[]) =>
+    seen.every((channel, i) => Math.abs(channel - wanted[i]!) < 6);
+  // Playwright's iPad prefers light, and the tablet follows its system.
+  await expect.poll(async () => near(await corner(), await tokenRgb(page, '--background'))).toBe(true);
+  const light = await corner();
+
+  await page.getByTestId('theme-button').click();
+  await expect(page.getByTestId('theme-button')).toHaveAttribute('aria-label', 'Theme: Dark');
+  const dark = await tokenRgb(page, '--background');
+  expect(near(light, dark), 'light and dark backgrounds differ').toBe(false);
+  await expect.poll(async () => near(await corner(), dark)).toBe(true);
 });

@@ -8,7 +8,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { devices, webkit, type Browser } from '@playwright/test';
+import { devices, webkit, type Browser, type Page } from '@playwright/test';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const shot = (name: string) => join(root, 'site/screenshots', name);
@@ -84,30 +84,62 @@ try {
 
   browser = await webkit.launch();
 
+  // Each surface is shot dark, then light: the app follows the system's theme, which the page can switch live.
+  // JPEG keeps each file within the page's budget (scripts/site.test.mjs).
+  const both = async (page: Page, surface: string, settle: number) => {
+    for (const theme of ['dark', 'light'] as const) {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.waitForTimeout(settle);
+      await page.screenshot({ path: shot(`${surface}-${theme}.jpg`), type: 'jpeg', quality: 55 });
+    }
+  };
+  // A table device joins and the GM gives it its class, as from the console's Devices pane.
+  const joinAs = async (page: Page, deviceClass: 'PLAYER' | 'INTERACTIVE' | 'DISPLAY') => {
+    await page.goto(`${session.addresses[0]!.url}/join`);
+    const code = page.getByTestId('device-id').filter({ hasText: /^[A-HJ-NP-Z2-9]{4}$/ });
+    const shortId = await code.textContent();
+    const known = await gm<Array<{ id: string; shortId: string }>>('GET', '/devices');
+    const device = known.find((one) => one.shortId === shortId)!;
+    await gm('POST', `/devices/${device.id}/assign`, { deviceClass });
+  };
+
   // The landing page is English, whatever this computer speaks.
   const english = { locale: 'en-US', deviceScaleFactor: 2 };
+
   const player = await browser.newPage({ ...devices['iPhone 15'], ...english });
-  await player.goto(`${session.addresses[0]!.url}/join`);
-  const code = player.getByTestId('device-id').filter({ hasText: /^[A-HJ-NP-Z2-9]{4}$/ });
-  const shortId = await code.textContent();
-  const known = await gm<Array<{ id: string; shortId: string }>>('GET', '/devices');
-  const device = known.find((one) => one.shortId === shortId)!;
-  await gm('POST', `/devices/${device.id}/assign`, { deviceClass: 'PLAYER' });
+  await joinAs(player, 'PLAYER');
   await player.getByRole('button', { name: `Play ${reader.name}` }).click();
   await player.getByTestId('handout-tile').filter({ hasText: letter.title }).click();
   await player.getByTestId('handout-reading').waitFor();
-  await player.waitForTimeout(1000); // let it finish animating
-  await player.screenshot({ path: shot('phone.png') });
+  await both(player, 'phone', 1000); // let it finish animating
+
+  // The demo opens with its first map on the table.
+  // The two large surfaces at 1.5×: the light theme's paper grain makes 2× files too heavy for the page.
+  const tablet = await browser.newPage({
+    viewport: { width: 1180, height: 820 },
+    hasTouch: true,
+    ...english,
+    deviceScaleFactor: 1.5,
+  });
+  await joinAs(tablet, 'INTERACTIVE');
+  await tablet.locator('[data-testid="map-host"] canvas').waitFor();
+  await both(tablet, 'tablet', 5000); // the caption's title card settles into a banner
+
+  // A TV at its own size (1×). It is dark only (Lamplight), so its light file is the dark one: the page still has a pair.
+  const tv = await browser.newPage({ viewport: { width: 1920, height: 1080 }, locale: 'en-US' });
+  await joinAs(tv, 'DISPLAY');
+  await tv.locator('[data-testid="map-host"] canvas').waitFor();
+  await both(tv, 'tv', 4000); // the caption's title card settles into a banner
 
   const gmPage = await browser.newPage({
     viewport: { width: 1280, height: 800 },
     ...english,
+    deviceScaleFactor: 1.5,
   });
   // The console lands on Planning with the first session script focused.
   await gmPage.goto(`${base}/gm/`);
   await gmPage.locator('[data-testid^="graph-node-"]').first().waitFor();
-  await gmPage.waitForTimeout(3000); // let the graph settle
-  await gmPage.screenshot({ path: shot('console.png') });
+  await both(gmPage, 'console', 3000); // let the graph settle
 } finally {
   await browser?.close();
   if (server && server.exitCode === null) {

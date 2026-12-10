@@ -265,4 +265,16 @@ export async function droppableConnection(page: Page) {
   };
 }
 
+/**
+ * A colour the page takes from its tokens (its theme and surface decide it), as the canvas draws it: `--map-cover`
+ * over what is hidden, `--background` around the map, `--map-letters` for names.
+ */
+export async function tokenRgb(page: Page, token: string): Promise<[number, number, number]> {
+  const hex = await page.evaluate(
+    (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim(),
+    token,
+  );
+  return [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16)) as [number, number, number];
+}
+
 export { expect } from '@playwright/test';

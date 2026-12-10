@@ -92,7 +92,7 @@ function ClassButtons({
         <Button
           key={deviceClass}
           size="touch"
-          variant={device.deviceClass === deviceClass ? 'default' : 'secondary'}
+          variant={device.deviceClass === deviceClass ? 'secondary' : 'outline'}
           disabled={busy || device.deviceClass === deviceClass}
           aria-pressed={device.deviceClass === deviceClass}
           aria-label={t('assignAs', { class: t(`class.${deviceClass}`) })}

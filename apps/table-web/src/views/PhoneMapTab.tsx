@@ -57,7 +57,7 @@ export function PhoneMapTab({ map, onTokenMove, createMapView }: PhoneMapTabProp
       <h1
         className={
           map.caption
-            ? 'pointer-events-none absolute left-3 top-3 max-w-xs truncate rounded-md bg-background/80 px-3 py-1.5 text-sm font-medium'
+            ? 'pointer-events-none absolute left-3 top-3 max-w-xs truncate rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium shadow-sm'
             : 'sr-only'
         }
       >

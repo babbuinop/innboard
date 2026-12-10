@@ -33,7 +33,7 @@ export function PhoneCharacterTab({
         </span>
         <h1 className="min-w-0 break-words text-2xl font-semibold">{name}</h1>
       </div>
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+      <h2 className="font-heading text-base text-foreground-secondary">
         {t('handouts.title')}
       </h2>
       {handouts.length === 0 ? (
@@ -55,16 +55,16 @@ export function PhoneCharacterTab({
                   className="relative flex aspect-3/4 w-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card text-left active:bg-secondary"
                   onClick={() => onRead(handout.id)}
                 >
-                  <span className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden bg-secondary">
+                  <span className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden">
                     {handout.contentType === 'IMAGE' ? (
                       <img src={handout.image.url} alt="" className="size-full object-cover" />
                     ) : (
-                      <span className="line-clamp-4 w-full break-words p-3 text-base font-semibold">
+                      <span className="line-clamp-4 w-full break-words p-3 font-heading text-lg">
                         {handout.document.heading}
                       </span>
                     )}
                   </span>
-                  <span className="line-clamp-2 shrink-0 break-words p-2 text-sm font-medium">
+                  <span className="line-clamp-2 shrink-0 break-words p-2 text-sm text-foreground-secondary">
                     {handout.title}
                   </span>
                   {isNew && (

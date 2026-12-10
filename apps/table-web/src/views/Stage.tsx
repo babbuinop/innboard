@@ -8,11 +8,13 @@ import { Map as MapIcon, Maximize } from 'lucide-react';
 import { ConnectionBadge } from './ConnectionBadge.js';
 import { IdleScreen, type IdleScreenProps } from './IdleScreen.js';
 import { ScreenHandout } from './ShownHandout.js';
+import { ThemeButton } from './ThemeButton.js';
 
 /** How long a new map's caption stays as a title card before it settles into the banner. */
 const TITLE_CARD_MS = 3000;
-/** What is behind the title card or a handout: still in view, but not to be read. */
-const DIMMED = 'blur-sm brightness-50';
+/** What is behind the title card or a handout: still in view, but not to be read. Dark dims toward night, light
+ * toward paper (the tokens' `--stage-dim-*`), so the title over it reads in both themes. */
+const DIMMED = 'stage-dimmed';
 /** Every movement on the Stage sits behind `motion-safe:`: with "reduce motion", changes are instant. */
 const DIMMING = 'motion-safe:transition motion-safe:duration-700';
 
@@ -67,20 +69,22 @@ const SIZES = {
   display: {
     headline: 'p-16',
     title: 'text-8xl',
-    underBanner: 'top-24',
-    banner: 'h-24',
-    caption: 'text-4xl',
+    underBanner: 'top-28',
+    banner: 'h-28',
+    bannerEdge: 'border-b-2 border-input',
+    caption: 'text-5xl',
     around: 'p-16',
-    card: 'max-w-6xl p-12',
+    card: 'max-w-6xl border-2 border-input p-12',
   },
   interactive: {
     headline: 'p-8',
     title: 'text-6xl',
     underBanner: 'top-16',
     banner: 'h-16',
-    caption: 'text-2xl',
+    bannerEdge: 'border-b border-border',
+    caption: 'text-3xl',
     around: 'p-8',
-    card: 'max-w-4xl p-8',
+    card: 'max-w-4xl border border-border p-8',
   },
 } as const;
 
@@ -100,9 +104,9 @@ function Headline({
         className,
       )}
     >
-      <span aria-hidden className="h-1 w-40 rounded-full bg-primary" />
+      <span aria-hidden className="h-px w-40 bg-input" />
       <h1 className={cn('text-balance font-semibold', SIZES[view].title)}>{children}</h1>
-      <span aria-hidden className="h-1 w-40 rounded-full bg-primary" />
+      <span aria-hidden className="h-px w-40 bg-input" />
     </div>
   );
 }
@@ -146,30 +150,28 @@ export function Stage({ view, hands, map, shown, idle, status, createMapView }: 
   return (
     <main data-testid={`view-${view}`} className="relative h-dvh w-full overflow-hidden">
       {drawn ? (
-        // A captioned map leaves the top of the screen to its banner.
+        // A captioned map leaves the top of the screen to its banner. The dimming takes the whole screen, that strip
+        // too, so nothing above a handout or the title card stays sharp.
         <div
           data-testid="stage-map"
-          className={cn(
-            'absolute inset-x-0 bottom-0',
-            caption ? size.underBanner : 'top-0',
-            DIMMING,
-            dimmed,
-          )}
+          className={cn('absolute inset-0 bg-background', DIMMING, dimmed)}
         >
-          <MapStage
-            mode="table"
-            ref={mapStage}
-            fixed={!hands}
-            showLanding={Boolean(hands)}
-            onTokenMove={hands?.onTokenMove}
-            animate
-            map={drawn}
-            label={t('map.label')}
-            loadingText={t('map.loading')}
-            errorText={t('map.error')}
-            create={createMapView}
-            className="absolute inset-0"
-          />
+          <div className={cn('absolute inset-x-0 bottom-0', caption ? size.underBanner : 'top-0')}>
+            <MapStage
+              mode="table"
+              ref={mapStage}
+              fixed={!hands}
+              showLanding={Boolean(hands)}
+              onTokenMove={hands?.onTokenMove}
+              animate
+              map={drawn}
+              label={t('map.label')}
+              loadingText={t('map.loading')}
+              errorText={t('map.error')}
+              create={createMapView}
+              className="absolute inset-0"
+            />
+          </div>
         </div>
       ) : (
         <div
@@ -205,8 +207,9 @@ export function Stage({ view, hands, map, shown, idle, status, createMapView }: 
         <div
           data-testid="caption-banner"
           className={cn(
-            'pointer-events-none absolute inset-x-0 top-0 flex items-center justify-center bg-background/70 px-8 motion-safe:animate-fade-in',
+            'pointer-events-none absolute inset-x-0 top-0 flex items-center justify-center bg-background px-8 motion-safe:animate-fade-in',
             size.banner,
+            size.bannerEdge,
           )}
         >
           <h1 className={cn('truncate font-semibold', size.caption)}>{caption}</h1>
@@ -215,27 +218,33 @@ export function Stage({ view, hands, map, shown, idle, status, createMapView }: 
       {drawn && !card && !banner && (
         <h1 className="sr-only">{caption || t(`view.${view}.title`)}</h1>
       )}
-      {hands && drawn && !covered && (
-        <Button
-          size="touch"
-          variant="secondary"
-          className="absolute bottom-4 right-4 h-14 shadow-lg"
-          onClick={() => mapStage.current?.fit()}
-        >
-          <Maximize aria-hidden className="size-5" />
-          {t('map.whole')}
-        </Button>
+      {/* The tablet's controls, bottom right: its theme, and Whole map while there is a map. */}
+      {hands && !covered && (
+        <div className="absolute bottom-4 right-4 flex gap-3">
+          <ThemeButton />
+          {drawn && (
+            <Button
+              size="touch"
+              variant="secondary"
+              className="h-14 shadow-lg"
+              onClick={() => mapStage.current?.fit()}
+            >
+              <Maximize aria-hidden className="size-6" />
+              {t('map.whole')}
+            </Button>
+          )}
+        </div>
       )}
       {hands?.undo && drawn && !covered && (
         <div
           data-testid="undo-move"
           role="status"
-          className="absolute inset-x-0 bottom-4 mx-auto flex h-14 w-fit max-w-md items-center gap-4 rounded-full border border-border bg-card pl-6 pr-1 shadow-md motion-safe:animate-fade-in"
+          className="absolute inset-x-0 bottom-4 mx-auto flex h-14 w-fit max-w-md items-center gap-4 rounded-xl bg-card pl-6 pr-1 shadow-lg motion-safe:animate-fade-in"
         >
           <span className="truncate">{t('tokens.moved', { name: hands.undo.name })}</span>
           <Button
             size="touch"
-            className="h-12 shrink-0 rounded-full px-6"
+            className="h-12 shrink-0 rounded-lg px-6"
             onClick={hands.undo.onUndo}
           >
             {t('tokens.undo')}
@@ -255,7 +264,7 @@ export function Stage({ view, hands, map, shown, idle, status, createMapView }: 
             key={shown.id}
             data-testid="shown-handout"
             className={cn(
-              'flex max-h-full w-full flex-col overflow-y-auto rounded-xl border border-border bg-card shadow-lg motion-safe:animate-rise-in',
+              'flex max-h-full w-full flex-col overflow-y-auto rounded-xl bg-card shadow-lg motion-safe:animate-rise-in',
               size.card,
               // A picture is fitted to the card, so the card takes all the height there is.
               shown.contentType === 'IMAGE' && 'h-full',
@@ -272,7 +281,7 @@ export function Stage({ view, hands, map, shown, idle, status, createMapView }: 
           className="absolute bottom-4 right-4 h-14 shadow-lg"
           onClick={hands.onBackToMap}
         >
-          <MapIcon aria-hidden className="size-5" />
+          <MapIcon aria-hidden className="size-6" />
           {t('handouts.back')}
         </Button>
       )}

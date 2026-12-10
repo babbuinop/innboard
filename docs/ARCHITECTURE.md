@@ -176,6 +176,7 @@ Use a pnpm monorepo.
 innboard/
 ├── apps/
 │   ├── desktop/
+│   │   ├── build/            # electron-builder resources: icon.png, made by pnpm icons
 │   │   ├── electron/
 │   │   │   ├── main.ts
 │   │   │   ├── preload.ts
@@ -211,6 +212,7 @@ innboard/
 │   │
 │   └── e2e/                  # Playwright (WebKit) against the real server on the LAN address
 │       ├── screenshots.ts    # run by hand: retakes the landing page's screenshots from the demo
+│       ├── icons.ts          # run by hand (pnpm icons): renders the app icon for the installers
 │       └── tests/            # specs by device: console/, tablet/, tv/, phone/, and flows/ for those that cross
 │                             # devices; fixtures.ts at the root. A folder appears with its first spec
 │
@@ -252,6 +254,7 @@ innboard/
 │   │                         # The server loads the pack once, when a campaign opens (`campaign-folders.ts`), and gives the application
 │   │                         # only the `DrawingSource` port (`describe`, `render`) on the open campaign's scope
 │   ├── ui/                   # Tailwind theme, design tokens, shadcn/ui components
+│   │   └── brand/            # app icon and favicon sources (DESIGN_SYSTEM §6.1)
 │   ├── client/               # typed API client and realtime connection, shared by the browser apps
 │   ├── i18n/
 │   ├── config/

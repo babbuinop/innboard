@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Api } from '@innboard/client';
 import { SUPPORTED_LOCALES, type SupportedLocale } from '@innboard/domain';
 import { useTranslation } from '@innboard/i18n/react';
-import { Button } from '@innboard/ui';
+import { Button, setTheme, storedTheme, THEMES, type ThemeChoice } from '@innboard/ui';
 import { storeLocale } from './locale.js';
 import { TryDemo } from './TryDemo.js';
 import { UpdateSetting } from './Updates.js';
@@ -19,7 +19,7 @@ function StatusCard({ label, id, children }: { label: string; id: string; childr
   );
 }
 
-/** Settings: the console's language, how the application is doing, and its name. */
+/** Settings: the console's language and theme, how the application is doing, and its name. */
 export function SettingsPage({
   result,
   mode,
@@ -37,6 +37,12 @@ export function SettingsPage({
   const { t, i18n } = useTranslation('common');
   const ready = result.state === 'ready' ? result.status : null;
 
+  const [theme, setChosenTheme] = useState(storedTheme);
+  const chooseTheme = (choice: ThemeChoice) => {
+    setTheme(choice);
+    setChosenTheme(choice);
+  };
+
   const choose = (locale: SupportedLocale) => {
     storeLocale(locale);
     void i18n.changeLanguage(locale);
@@ -52,11 +58,29 @@ export function SettingsPage({
             <Button
               key={locale}
               size="touch"
-              variant={i18n.language === locale ? 'default' : 'outline'}
+              variant={i18n.language === locale ? 'secondary' : 'outline'}
               aria-pressed={i18n.language === locale}
               onClick={() => choose(locale)}
             >
               {t(`language.${locale}`)}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <p className="text-sm text-foreground-secondary">{t('theme.label')}</p>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t('theme.label')}>
+          {THEMES.map((choice) => (
+            <Button
+              key={choice}
+              size="touch"
+              variant={theme === choice ? 'secondary' : 'outline'}
+              aria-pressed={theme === choice}
+              data-testid={`theme-${choice}`}
+              onClick={() => chooseTheme(choice)}
+            >
+              {t(`theme.${choice}`)}
             </Button>
           ))}
         </div>
