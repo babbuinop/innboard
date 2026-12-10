@@ -28,7 +28,15 @@ test('a beta version is accepted', () => {
   assert.deepEqual(releaseProblems({ ...good, version: '1.0.0-beta.1', versions }), []);
 });
 
+test('a held-back story version (beta.N.M) is accepted', () => {
+  const versions = Object.fromEntries(
+    Object.keys(good.versions).map((file) => [file, '1.0.0-beta.3.1']),
+  );
+  assert.deepEqual(releaseProblems({ ...good, version: '1.0.0-beta.3.1', versions }), []);
+});
+
 test('refuses a version that is not a version', () => {
+  assert.match(releaseProblems({ ...good, version: '1.0.0-beta.3.1.1' }).join('\n'), /not a version/);
   assert.match(releaseProblems({ ...good, version: 'latest' }).join('\n'), /not a version/);
   assert.match(releaseProblems({ ...good, version: undefined }).join('\n'), /not a version/);
 });

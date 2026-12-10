@@ -317,6 +317,16 @@ _Avoid_: stray backups
 To export is to pack a campaign into one file to hand to someone or keep elsewhere. To import is to make a **new** campaign from such a file, with its own identity, even when the original is already in the library. An imported campaign's pack code stays off until the GM trusts it.
 _Avoid_: share, duplicate, clone
 
+## Merlin and the tour
+
+**Merlin**:
+The GM's AI assistant, as the GM meets it: one helper, shown as a small magician's hat, however many parts work behind it. GM-only, off until the GM turns it on, and it only proposes. Before it can answer anything it still lives in the console's corner and guides the tour.
+_Avoid_: AI, bot, the assistant (in what the GM reads)
+
+**Tour**:
+Merlin's guided walk through the GM console, on a copy of the demo campaign: fixed steps in the console's language, with no AI behind them. It starts by itself the first time a demo copy is opened and can be replayed; the GM can skip it at any step. Other surfaces are named, not driven.
+_Avoid_: tutorial, onboarding, walkthrough
+
 ## Sharing the project
 
 **Public branch**:
@@ -332,7 +342,7 @@ To port a change is to apply a contributor's commits to `master` as patches, kee
 _Avoid_: merge (a pull request is never merged), cherry-pick
 
 **Beta**:
-A public release not yet declared stable (`v1.x.y-beta.n`). Every 1.x release is a beta until the GM declares one stable.
+A public release not yet declared stable (`v1.0.0-beta.n`, or `v1.0.0-beta.n.m` for a story held back from milestone `n`). Every 1.x release is a beta until the GM declares one stable.
 _Avoid_: preview, prerelease
 
 **Update**:
@@ -342,3 +352,9 @@ _Avoid_: upgrade (a campaign's schema is migrated, the application is updated), 
 **Landing page**:
 The public web page a visitor reaches first: what the product is, its download links and how to open it the first time. The source code is one link away, never the first thing shown.
 _Avoid_: website, homepage, repo page
+
+## Building the product
+
+**User story**:
+The unit of work: one change a GM or a player can see, with its ID in the backlog (`E18-US03`). It is finished only when it meets the Definition of Done; a ticket is an optional technical step inside it.
+_Avoid_: feature, ticket (for the whole change), task

@@ -8,7 +8,7 @@ import { withHeavyLock } from './lib/lock.mjs';
 import { repoRoot, runSteps } from './lib/quiet.mjs';
 
 const VERSION_FILES = ['package.json', 'apps/server/package.json', 'apps/desktop/package.json'];
-const VERSION = /^\d+\.\d+\.\d+(?:-beta\.\d+)?$/;
+const VERSION = /^\d+\.\d+\.\d+(?:-beta\.\d+(?:\.\d+)?)?$/; // beta.N, or beta.N.M for a story held back (ADR-027)
 
 /** Everything that stops a release, as readable sentences; empty means the tag may be made. */
 export function releaseProblems({ version, status, head, stamp, versions, tagExists, allowSkips }) {

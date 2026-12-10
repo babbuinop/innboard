@@ -22,6 +22,8 @@ describe('isNewer', () => {
   it.each([
     ['1.0.0-beta.3', '1.0.0-beta.2', true],
     ['1.0.0-beta.10', '1.0.0-beta.9', true],
+    ['1.0.0-beta.3.1', '1.0.0-beta.3', true],
+    ['1.0.0-beta.4', '1.0.0-beta.3.1', true],
     ['1.0.0', '1.0.0-beta.9', true],
     ['1.0.1', '1.0.0', true],
     ['1.0.0-beta.2', '1.0.0-beta.2', false],
