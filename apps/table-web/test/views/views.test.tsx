@@ -78,6 +78,8 @@ describe('the join view', () => {
       withLocale('en', <JoinView api={fakeApi({ join })} realtime={realtime} navigate={vi.fn()} />),
     );
     await waitFor(() => expect(screen.getByTestId('device-id').textContent).toBe('K7P2'));
+    // The connection opens in an effect after K7P2 renders; a slow runner can get here first.
+    await waitFor(() => expect(state.connections).toBe(1));
     act(() => state.options!.onDisconnected());
     await waitFor(() => expect(screen.getByTestId('device-id').textContent).toBe('M4N9'));
     expect(join).toHaveBeenCalledTimes(2);
