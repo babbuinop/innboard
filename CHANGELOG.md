@@ -2,6 +2,17 @@
 
 Releases follow ADR-027. Dates are the day the release was committed.
 
+## v1.0.0-beta.3 — Lamplight (2026-12-10)
+
+- **Lamplight.** One visual language on the console, the tablet, the phone and the TV, in a dark and a light theme: the console has a Theme setting, the tablet a theme button on the map, the phone follows the system with a Theme row in its menu, the TV stays dark.
+- **Campaign manager.** The folder tree starts collapsed and opens on click; a preview card shows a note on hover, focus or tap, in the tree, the graph or a link; the graph uses the Lamplight palette and keeps a usable size in small windows.
+- **App icon.** A brass d20 on a battle map, with its favicon.
+- **Demo art.** Painted pictures and two drawn maps in the demo campaign.
+- **Landing page.** Redesigned in Lamplight, with a carousel of screenshots.
+- **macOS updates.** The app downloads the new release, checks its signature and replaces itself on quit, still unsigned.
+
+**Known limits.** The in-app tour (E20-US02) is not in this beta.
+
 ## v1.0.0-beta.2 — The Demo Table (2026-12-09)
 
 - **The Demo Table.** **Try the demo campaign** in the library (and later in Settings) makes a separate, numbered, ordinary copy of a fictional campaign in the console's language (`en` or `it`) and opens it: a drawn map and a picture map, hidden rooms and tokens, two free characters, one published handout, a session script with linked notes. Its pack code runs without confirmation; a demo exported and imported by hand still asks. Built through the public API at build time and carried by the installers.
